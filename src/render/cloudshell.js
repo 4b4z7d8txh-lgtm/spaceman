@@ -7,12 +7,23 @@ export class CloudShell {
   /** Shares the planet's uniforms. height is in planet radii. */
   constructor(planet, { height = 0.0014, cover = 0.5, scale = 900, stretch = 3, opacity = 0.85, seed = 0 } = {}) {
     const p = planet.u;
-    this.u = { uH: { value: height }, uCover: { value: cover }, uScale: { value: scale }, uStretch: { value: stretch }, uOpacity: { value: opacity }, uSeed: { value: seed }, uTime: p.uTime, uAmb: { value: new THREE.Color(0, 0, 0) } };
+    this.u = {
+      uH: { value: height },
+      uCover: { value: cover },
+      uScale: { value: scale },
+      uStretch: { value: stretch },
+      uOpacity: { value: opacity },
+      uSeed: { value: seed },
+      uTime: p.uTime,
+      uAmb: { value: new THREE.Color(0, 0, 0) }
+    };
     for (const k of ['uCam', 'uSun', 'uSunE', ...ATMOSPHERE_KEYS]) this.u[k] = p[k];
     const r = ((planet.look.atmosphere?.top || 1.01) * 1.002).toFixed(5);
-    this.object = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 48), new THREE.ShaderMaterial({
-      vertexShader: `varying vec3 vP; void main() { vP = position * ${r}; gl_Position = projectionMatrix * modelViewMatrix * vec4(vP, 1.0); }`,
-      fragmentShader: /* glsl */`
+    this.object = new THREE.Mesh(
+      new THREE.SphereGeometry(1, 96, 48),
+      new THREE.ShaderMaterial({
+        vertexShader: `varying vec3 vP; void main() { vP = position * ${r}; gl_Position = projectionMatrix * modelViewMatrix * vec4(vP, 1.0); }`,
+        fragmentShader: /* glsl */ `
         precision highp float; varying vec3 vP; uniform vec3 uCam, uSun, uAmb; uniform float uSunE, uH, uCover, uScale, uStretch, uOpacity, uTime, uSeed;
         ${NOISE}
         ${ATMOSPHERE}
@@ -34,13 +45,23 @@ export class CloudShell {
           col = col * T + L * uSunE;
           gl_FragColor = vec4(col * al, al);
         }`,
-      uniforms: this.u, side: THREE.BackSide, transparent: true, depthWrite: false,
-      blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor
-    }));
+        uniforms: this.u,
+        side: THREE.BackSide,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.CustomBlending,
+        blendSrc: THREE.OneFactor,
+        blendDst: THREE.OneMinusSrcAlphaFactor
+      })
+    );
     this.object.scale.copy(planet.mesh.scale);
     this.object.renderOrder = 6;
     planet.spin.add(this.object);
   }
 
-  dispose() { this.object.geometry.dispose(); this.object.material.dispose(); this.object.removeFromParent(); }
+  dispose() {
+    this.object.geometry.dispose();
+    this.object.material.dispose();
+    this.object.removeFromParent();
+  }
 }

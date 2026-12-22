@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { NOISE, ATMOSPHERE, ATMOSPHERE_KEYS, atmosphereUniforms } from './glsl.js';
 import { loadTexture, releaseTexture } from '../app/assets.js';
 
-const VERT = /* glsl */`
+const VERT = /* glsl */ `
 varying vec3 vP;
 #ifdef SHAPE
 varying vec3 vN;
@@ -20,12 +20,12 @@ gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
 #include <logdepthbuf_vertex>
 }`;
 
-const RING_COMMON = /* glsl */`
+const RING_COMMON = /* glsl */ `
 uniform sampler2D tRing; uniform vec2 uRingR; uniform float uHasRing;
 vec4 ringAt(float r) { float u = (r - uRingR.x) / (uRingR.y - uRingR.x); if (u < 0.0 || u > 1.0) return vec4(0.0); return texture2D(tRing, vec2(u, 0.5)); }
 `;
 
-const SURFACE_FRAG = /* glsl */`
+const SURFACE_FRAG = /* glsl */ `
 precision highp float;
 #include <common>
 #include <logdepthbuf_pars_fragment>
@@ -175,7 +175,7 @@ void main() {
   gl_FragColor = vec4(max(col, 0.0), 1.0);
 }`;
 
-const SHELL_FRAG = /* glsl */`
+const SHELL_FRAG = /* glsl */ `
 precision highp float;
 #include <common>
 #include <logdepthbuf_pars_fragment>
@@ -205,7 +205,7 @@ void main() {
   gl_FragColor = vec4(L, 1.0 - dot(T, vec3(0.3333))) * (1.0 - uAlt);
 }`;
 
-const RING_VERT = /* glsl */`
+const RING_VERT = /* glsl */ `
 varying vec3 vP;
 #include <common>
 #include <logdepthbuf_pars_vertex>
@@ -213,7 +213,7 @@ void main() { vP = position; gl_Position = projectionMatrix * modelViewMatrix * 
 #include <logdepthbuf_vertex>
 }`;
 
-const RING_FRAG = /* glsl */`
+const RING_FRAG = /* glsl */ `
 precision highp float;
 #include <common>
 #include <logdepthbuf_pars_fragment>
@@ -256,35 +256,85 @@ export class Planet {
   constructor(look, { segments = 160 } = {}) {
     this.look = look;
     this.object = new THREE.Group();
-    this.spin = new THREE.Group();   // axial tilt is applied to object, rotation to spin
+    this.spin = new THREE.Group(); // axial tilt is applied to object, rotation to spin
     this.object.add(this.spin);
     this.textures = [];
     this.loaded = false;
     const oblate = look.oblate || 1;
     const geo = new THREE.SphereGeometry(1, segments, Math.round(segments / 2));
     const u = {
-      uCam: { value: new THREE.Vector3(0, 0, 5) }, uSun: { value: new THREE.Vector3(1, 0, 0) }, uTime: { value: 0 }, uSunE: { value: look.sunE ?? 3.2 },
-      uRelief: { value: look.relief ?? 1 }, uLunar: { value: look.lunar ?? 0 }, uGas: { value: look.gas ? 1 : 0 }, uHasNormal: { value: 0 }, uHasClouds: { value: 0 }, uHasNight: { value: 0 }, uHasMap: { value: 0 },
-      uAmbient: { value: look.ambient ?? 0.0012 }, uDetail: { value: 0 }, uEdge: { value: look.edge ?? 0.55 }, uMapGain: { value: look.gain ?? 1 }, uAlt: { value: 0 }, uAltGain: { value: look.alt?.gain ?? 1 }, tAlt: { value: null },
-      uTint: { value: new THREE.Color(...(look.tint || [1, 1, 1])) }, uAvg: { value: new THREE.Color().setRGB(...(look.avg || [0.4, 0.4, 0.4])) }, uLimb: { value: new THREE.Color(...(look.limb || [0, 0, 0])) },
-      tMap: { value: null }, tNormal: { value: null }, tClouds: { value: null }, tNight: { value: null }, tWater: { value: null },
-      uShine: { value: new THREE.Vector4(0, 1, 0, 0) }, uShineCol: { value: new THREE.Color(1, 1, 1) }, uEclipse: { value: new THREE.Vector4(0, 0, 0, 0) },
-      tRing: { value: null }, uRingR: { value: new THREE.Vector2(...(look.ring?.range || [1.2, 2.3])) }, uHasRing: { value: 0 },
+      uCam: { value: new THREE.Vector3(0, 0, 5) },
+      uSun: { value: new THREE.Vector3(1, 0, 0) },
+      uTime: { value: 0 },
+      uSunE: { value: look.sunE ?? 3.2 },
+      uRelief: { value: look.relief ?? 1 },
+      uLunar: { value: look.lunar ?? 0 },
+      uGas: { value: look.gas ? 1 : 0 },
+      uHasNormal: { value: 0 },
+      uHasClouds: { value: 0 },
+      uHasNight: { value: 0 },
+      uHasMap: { value: 0 },
+      uAmbient: { value: look.ambient ?? 0.0012 },
+      uDetail: { value: 0 },
+      uEdge: { value: look.edge ?? 0.55 },
+      uMapGain: { value: look.gain ?? 1 },
+      uAlt: { value: 0 },
+      uAltGain: { value: look.alt?.gain ?? 1 },
+      tAlt: { value: null },
+      uTint: { value: new THREE.Color(...(look.tint || [1, 1, 1])) },
+      uAvg: { value: new THREE.Color().setRGB(...(look.avg || [0.4, 0.4, 0.4])) },
+      uLimb: { value: new THREE.Color(...(look.limb || [0, 0, 0])) },
+      tMap: { value: null },
+      tNormal: { value: null },
+      tClouds: { value: null },
+      tNight: { value: null },
+      tWater: { value: null },
+      uShine: { value: new THREE.Vector4(0, 1, 0, 0) },
+      uShineCol: { value: new THREE.Color(1, 1, 1) },
+      uEclipse: { value: new THREE.Vector4(0, 0, 0, 0) },
+      tRing: { value: null },
+      uRingR: { value: new THREE.Vector2(...(look.ring?.range || [1.2, 2.3])) },
+      uHasRing: { value: 0 },
       ...atmosphereUniforms(look.atmosphere)
     };
     this.u = u;
-    this.material = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: SURFACE_FRAG, uniforms: u, defines: look.shape ? { SHAPE: 1 } : {} });
+    this.material = new THREE.ShaderMaterial({
+      vertexShader: VERT,
+      fragmentShader: SURFACE_FRAG,
+      uniforms: u,
+      defines: look.shape ? { SHAPE: 1 } : {}
+    });
     this.mesh = new THREE.Mesh(geo, this.material);
     this.mesh.scale.set(1, oblate, 1);
     this.spin.add(this.mesh);
     if (look.atmosphere) {
-      const su = { uCam: u.uCam, uSun: u.uSun, uSunE: u.uSunE, uLayer: { value: look.atmosphere.layers || 0 }, uStepsF: { value: look.atmosphere.steps || 16 }, uAlt: u.uAlt };
+      const su = {
+        uCam: u.uCam,
+        uSun: u.uSun,
+        uSunE: u.uSunE,
+        uLayer: { value: look.atmosphere.layers || 0 },
+        uStepsF: { value: look.atmosphere.steps || 16 },
+        uAlt: u.uAlt
+      };
       for (const k of ATMOSPHERE_KEYS) su[k] = u[k];
-      this.shell = new THREE.Mesh(new THREE.SphereGeometry(1, 128, 64), new THREE.ShaderMaterial({
-        vertexShader: VERT.replace('vP = position;', 'vP = position * ' + (look.atmosphere.top * 1.004).toFixed(5) + ';').replace('vec4(position, 1.0)', 'vec4(vP, 1.0)'),
-        fragmentShader: SHELL_FRAG, uniforms: su, side: THREE.BackSide, transparent: true, depthWrite: false,
-        blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendEquation: THREE.AddEquation
-      }));
+      this.shell = new THREE.Mesh(
+        new THREE.SphereGeometry(1, 128, 64),
+        new THREE.ShaderMaterial({
+          vertexShader: VERT.replace(
+            'vP = position;',
+            'vP = position * ' + (look.atmosphere.top * 1.004).toFixed(5) + ';'
+          ).replace('vec4(position, 1.0)', 'vec4(vP, 1.0)'),
+          fragmentShader: SHELL_FRAG,
+          uniforms: su,
+          side: THREE.BackSide,
+          transparent: true,
+          depthWrite: false,
+          blending: THREE.CustomBlending,
+          blendSrc: THREE.OneFactor,
+          blendDst: THREE.OneMinusSrcAlphaFactor,
+          blendEquation: THREE.AddEquation
+        })
+      );
       this.shell.scale.set(1, oblate, 1);
       this.shell.renderOrder = 5;
       this.spin.add(this.shell);
@@ -296,10 +346,16 @@ export class Planet {
   setClose(on) {
     if (on && !this.closeMesh) {
       const r = ((this.look.atmosphere?.top || 1.002) * 1.003).toFixed(5);
-      this.closeMesh = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 48), new THREE.ShaderMaterial({
-        vertexShader: VERT.replace('vP = position;', `vP = position * ${r};`).replace('vec4(position, 1.0)', 'vec4(vP, 1.0)'),
-        fragmentShader: '#define RAYCAST\n' + SURFACE_FRAG, uniforms: this.u, side: THREE.BackSide, depthWrite: false
-      }));
+      this.closeMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(1, 96, 48),
+        new THREE.ShaderMaterial({
+          vertexShader: VERT.replace('vP = position;', `vP = position * ${r};`).replace('vec4(position, 1.0)', 'vec4(vP, 1.0)'),
+          fragmentShader: '#define RAYCAST\n' + SURFACE_FRAG,
+          uniforms: this.u,
+          side: THREE.BackSide,
+          depthWrite: false
+        })
+      );
       this.closeMesh.scale.copy(this.mesh.scale);
       this.closeMesh.renderOrder = -1;
       this.spin.add(this.closeMesh);
@@ -311,13 +367,28 @@ export class Planet {
   _buildRing(ring) {
     const tex = ring.texture();
     this.ringTexture = tex;
-    this.u.tRing.value = tex; this.u.uHasRing.value = ring.shadow === false ? 0 : 1;
+    this.u.tRing.value = tex;
+    this.u.uHasRing.value = ring.shadow === false ? 0 : 1;
     const g = new THREE.RingGeometry(ring.range[0], ring.range[1], 256, 1);
     g.rotateX(-Math.PI / 2);
     const m = new THREE.ShaderMaterial({
-      vertexShader: RING_VERT, fragmentShader: RING_FRAG, transparent: true, side: THREE.DoubleSide, depthWrite: false,
-      blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
-      uniforms: { uCam: this.u.uCam, uSun: this.u.uSun, uSunE: this.u.uSunE, tRing: this.u.tRing, uRingR: this.u.uRingR, uHasRing: { value: 1 }, uRingGain: { value: ring.gain ?? 1 } }
+      vertexShader: RING_VERT,
+      fragmentShader: RING_FRAG,
+      transparent: true,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+      blending: THREE.CustomBlending,
+      blendSrc: THREE.OneFactor,
+      blendDst: THREE.OneMinusSrcAlphaFactor,
+      uniforms: {
+        uCam: this.u.uCam,
+        uSun: this.u.uSun,
+        uSunE: this.u.uSunE,
+        tRing: this.u.tRing,
+        uRingR: this.u.uRingR,
+        uHasRing: { value: 1 },
+        uRingGain: { value: ring.gain ?? 1 }
+      }
     });
     // Rings share the unscaled frame: their radii are true multiples of the equatorial radius.
     this.ring = new THREE.Mesh(g, m);
@@ -331,26 +402,50 @@ export class Planet {
     const want = [];
     const grab = (path, slot, flag, opts) => {
       if (!path) return;
-      want.push(loadTexture(`textures/${path}`, { max, ...opts }).then((tex) => {
-        if (this.disposed) { releaseTexture(tex); return; }
-        this.textures.push(tex); this.u[slot].value = tex; if (flag) this.u[flag].value = 1;
-      }));
+      want.push(
+        loadTexture(`textures/${path}`, { max, ...opts }).then((tex) => {
+          if (this.disposed) {
+            releaseTexture(tex);
+            return;
+          }
+          this.textures.push(tex);
+          this.u[slot].value = tex;
+          if (flag) this.u[flag].value = 1;
+        })
+      );
     };
     grab(t.map, 'tMap', 'uHasMap', { srgb: true });
     grab(t.normal, 'tNormal', 'uHasNormal', {});
     grab(t.night, 'tNight', 'uHasNight', { srgb: true });
     grab(t.water, 'tWater', null, {});
     grab(t.clouds, 'tClouds', 'uHasClouds', {});
-    if (this.look.shape) want.push(this.look.shape().then((g) => { if (this.disposed) { g.dispose(); return; } this.mesh.geometry.dispose(); this.mesh.geometry = g; }));
-    this.loading = Promise.all(want).then(() => { this.u.uDetail.value = this.look.detail === false ? 0 : detail; this.loaded = true; });
+    if (this.look.shape)
+      want.push(
+        this.look.shape().then((g) => {
+          if (this.disposed) {
+            g.dispose();
+            return;
+          }
+          this.mesh.geometry.dispose();
+          this.mesh.geometry = g;
+        })
+      );
+    this.loading = Promise.all(want).then(() => {
+      this.u.uDetail.value = this.look.detail === false ? 0 : detail;
+      this.loaded = true;
+    });
     return this.loading;
   }
 
   /** The map made by radar or infrared, for worlds whose ground is hidden from our eyes. Fade it in with u.uAlt. */
   loadAlt() {
     return (this.altLoading ||= loadTexture(`textures/${this.look.alt.map}`, { srgb: true }).then((tex) => {
-      if (this.disposed) { releaseTexture(tex); return; }
-      this.textures.push(tex); this.u.tAlt.value = tex;
+      if (this.disposed) {
+        releaseTexture(tex);
+        return;
+      }
+      this.textures.push(tex);
+      this.u.tAlt.value = tex;
     }));
   }
 
@@ -372,7 +467,10 @@ export class Planet {
   }
 
   setEclipser(posWorld, radiusWorld) {
-    if (!posWorld) { this.u.uEclipse.value.w = 0; return; }
+    if (!posWorld) {
+      this.u.uEclipse.value.w = 0;
+      return;
+    }
     _inv.copy(this.mesh.matrixWorld).invert();
     _v.copy(posWorld).applyMatrix4(_inv);
     const s = this.object.getWorldScale(new THREE.Vector3()).x;
@@ -381,7 +479,8 @@ export class Planet {
 
   /** Unit vector in body space for a latitude and east longitude in degrees. */
   static direction(lat, lon, out = new THREE.Vector3()) {
-    const la = lat * Math.PI / 180, lo = lon * Math.PI / 180;
+    const la = (lat * Math.PI) / 180,
+      lo = (lon * Math.PI) / 180;
     return out.set(Math.cos(la) * Math.cos(lo), Math.sin(la), -Math.cos(la) * Math.sin(lo));
   }
 
@@ -389,10 +488,21 @@ export class Planet {
     this.disposed = true;
     this.textures.forEach(releaseTexture);
     this.textures = [];
-    this.mesh.geometry.dispose(); this.material.dispose();
-    if (this.closeMesh) { this.closeMesh.geometry.dispose(); this.closeMesh.material.dispose(); }
-    if (this.shell) { this.shell.geometry.dispose(); this.shell.material.dispose(); }
-    if (this.ring) { this.ring.geometry.dispose(); this.ring.material.dispose(); this.ringTexture?.dispose(); }
+    this.mesh.geometry.dispose();
+    this.material.dispose();
+    if (this.closeMesh) {
+      this.closeMesh.geometry.dispose();
+      this.closeMesh.material.dispose();
+    }
+    if (this.shell) {
+      this.shell.geometry.dispose();
+      this.shell.material.dispose();
+    }
+    if (this.ring) {
+      this.ring.geometry.dispose();
+      this.ring.material.dispose();
+      this.ringTexture?.dispose();
+    }
     this.object.removeFromParent();
   }
 }

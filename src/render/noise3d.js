@@ -2,7 +2,7 @@
 // R: billowy Perlin-Worley, G: low Worley fbm, B: high Worley fbm, A: smooth value noise.
 import * as THREE from 'three';
 
-const FRAG = /* glsl */`
+const FRAG = /* glsl */ `
 precision highp float; uniform float uZ, uN; varying vec2 vUv;
 vec3 h33(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.xxy + p.yxx) * p.zyx); }
 float worley(vec3 p, float per) {
@@ -33,22 +33,33 @@ export function noiseVolume(renderer, size = 64) {
   if (volume) return volume;
   const rt = new THREE.WebGL3DRenderTarget(size, size, size, { depthBuffer: false });
   const t = rt.texture;
-  t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType;
-  t.minFilter = THREE.LinearFilter; t.magFilter = THREE.LinearFilter;
+  t.format = THREE.RGBAFormat;
+  t.type = THREE.UnsignedByteType;
+  t.minFilter = THREE.LinearFilter;
+  t.magFilter = THREE.LinearFilter;
   t.wrapS = t.wrapT = t.wrapR = THREE.RepeatWrapping;
   t.generateMipmaps = false;
   const mat = new THREE.ShaderMaterial({
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
-    fragmentShader: FRAG, uniforms: { uZ: { value: 0 }, uN: { value: size } }, depthTest: false, depthWrite: false
+    fragmentShader: FRAG,
+    uniforms: { uZ: { value: 0 }, uN: { value: size } },
+    depthTest: false,
+    depthWrite: false
   });
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat);
   quad.frustumCulled = false;
-  const scene = new THREE.Scene(); scene.add(quad);
+  const scene = new THREE.Scene();
+  scene.add(quad);
   const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const prev = renderer.getRenderTarget();
-  for (let z = 0; z < size; z++) { mat.uniforms.uZ.value = z; renderer.setRenderTarget(rt, z); renderer.render(scene, cam); }
+  for (let z = 0; z < size; z++) {
+    mat.uniforms.uZ.value = z;
+    renderer.setRenderTarget(rt, z);
+    renderer.render(scene, cam);
+  }
   renderer.setRenderTarget(prev);
-  quad.geometry.dispose(); mat.dispose();
+  quad.geometry.dispose();
+  mat.dispose();
   volume = t;
   return t;
 }

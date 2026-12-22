@@ -3,10 +3,35 @@ import { Emitter } from './events.js';
 import { settings } from './settings.js';
 
 const KEYS = {
-  KeyW: 'fwd', ArrowUp: 'fwd', KeyS: 'back', ArrowDown: 'back', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right',
-  Space: 'jump', ShiftLeft: 'run', ShiftRight: 'run', KeyC: 'down', ControlLeft: 'down',
-  KeyE: 'interact', Enter: 'interact', KeyF: 'pulse', KeyV: 'view', KeyM: 'map', KeyB: 'album', KeyL: 'log', KeyT: 'telemetry',
-  KeyN: 'mute', KeyP: 'pause', Escape: 'pause', KeyG: 'autopilot', KeyH: 'home', KeyQ: 'rollLeft', KeyR: 'rollRight', KeyX: 'skip'
+  KeyW: 'fwd',
+  ArrowUp: 'fwd',
+  KeyS: 'back',
+  ArrowDown: 'back',
+  KeyA: 'left',
+  ArrowLeft: 'left',
+  KeyD: 'right',
+  ArrowRight: 'right',
+  Space: 'jump',
+  ShiftLeft: 'run',
+  ShiftRight: 'run',
+  KeyC: 'down',
+  ControlLeft: 'down',
+  KeyE: 'interact',
+  Enter: 'interact',
+  KeyF: 'pulse',
+  KeyV: 'view',
+  KeyM: 'map',
+  KeyB: 'album',
+  KeyL: 'log',
+  KeyT: 'telemetry',
+  KeyN: 'mute',
+  KeyP: 'pause',
+  Escape: 'pause',
+  KeyG: 'autopilot',
+  KeyH: 'home',
+  KeyQ: 'rollLeft',
+  KeyR: 'rollRight',
+  KeyX: 'skip'
 };
 
 export class Input extends Emitter {
@@ -22,10 +47,11 @@ export class Input extends Emitter {
     this._look = { x: 0, y: 0 };
     this.zoom = 0;
     this._zoom = 0;
-    this.enabled = true;       // gameplay controls; menus switch this off
-    this.wantLock = false;     // scenes that use mouse-look set this
+    this.enabled = true; // gameplay controls; menus switch this off
+    this.wantLock = false; // scenes that use mouse-look set this
     this.locked = false;
-    this.isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window && !matchMedia('(pointer: fine)').matches;
+    this.isTouch =
+      matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window && !matchMedia('(pointer: fine)').matches);
     this.lastActive = performance.now();
     this._drag = null;
     this._pointers = new Map();
@@ -33,16 +59,27 @@ export class Input extends Emitter {
 
     addEventListener('keydown', (e) => this._key(e, true));
     addEventListener('keyup', (e) => this._key(e, false));
-    addEventListener('blur', () => { this.keys.clear(); this.touchHeld.clear(); });
+    addEventListener('blur', () => {
+      this.keys.clear();
+      this.touchHeld.clear();
+    });
     surface.addEventListener('pointerdown', (e) => this._down(e));
     addEventListener('pointermove', (e) => this._move(e));
     addEventListener('pointerup', (e) => this._up(e));
     addEventListener('pointercancel', (e) => this._up(e));
     surface.addEventListener('contextmenu', (e) => e.preventDefault());
-    surface.addEventListener('wheel', (e) => { this._zoom += Math.sign(e.deltaY) * Math.min(1, Math.abs(e.deltaY) / 60); e.preventDefault(); }, { passive: false });
+    surface.addEventListener(
+      'wheel',
+      (e) => {
+        this._zoom += Math.sign(e.deltaY) * Math.min(1, Math.abs(e.deltaY) / 60);
+        e.preventDefault();
+      },
+      { passive: false }
+    );
     document.addEventListener('pointerlockchange', () => {
       const was = this.locked;
-      this.locked = document.pointerLockElement === surface; if (this.locked) this._misses = 0;
+      this.locked = document.pointerLockElement === surface;
+      if (this.locked) this._misses = 0;
       if (was && !this.locked && !this._releasing) this.emit('lockLost');
       this._releasing = false;
       this.emit('lock', this.locked);
@@ -52,11 +89,16 @@ export class Input extends Emitter {
 
   _typing(e) {
     const t = e.target;
-    return t && (t.tagName === 'INPUT' && t.type !== 'range' && t.type !== 'checkbox' && t.type !== 'radio' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT');
+    return (
+      t &&
+      ((t.tagName === 'INPUT' && t.type !== 'range' && t.type !== 'checkbox' && t.type !== 'radio') ||
+        t.tagName === 'TEXTAREA' ||
+        t.tagName === 'SELECT')
+    );
   }
 
   _key(e, down) {
-    if (e.ctrlKey && e.code !== 'ControlLeft' || e.metaKey || e.altKey) return;
+    if ((e.ctrlKey && e.code !== 'ControlLeft') || e.metaKey || e.altKey) return;
     const action = KEYS[e.code];
     if (!action || e.defaultPrevented || (this._typing(e) && e.code !== 'Escape')) return;
     this.lastActive = performance.now();
@@ -66,7 +108,10 @@ export class Input extends Emitter {
     if (onControl && (e.code === 'Enter' || e.code === 'Space')) return;
     if (this.enabled && (e.code === 'Space' || e.code.startsWith('Arrow'))) e.preventDefault();
     if (down) {
-      if (!e.repeat) { this.keys.add(action); this.emit('press', action); }
+      if (!e.repeat) {
+        this.keys.add(action);
+        this.emit('press', action);
+      }
     } else {
       this.keys.delete(action);
       this.emit('release', action);
@@ -79,18 +124,25 @@ export class Input extends Emitter {
     this._pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: performance.now() });
     if (e.pointerType === 'mouse' && this.wantLock && !this.locked && !this.lockFailed) this.lock();
     if (this._drag === null) this._drag = e.pointerId;
-    try { this.surface.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
+    try {
+      this.surface.setPointerCapture(e.pointerId);
+    } catch {
+      /* pointer already gone */
+    }
   }
 
   _move(e) {
     if (this.locked) {
-      this._look.x += e.movementX; this._look.y += e.movementY;
+      this._look.x += e.movementX;
+      this._look.y += e.movementY;
       return;
     }
     const p = this._pointers.get(e.pointerId);
     if (!p) return;
-    const dx = e.clientX - p.x, dy = e.clientY - p.y;
-    p.x = e.clientX; p.y = e.clientY;
+    const dx = e.clientX - p.x,
+      dy = e.clientY - p.y;
+    p.x = e.clientX;
+    p.y = e.clientY;
     if (this._pointers.size >= 2) {
       const [a, b] = [...this._pointers.values()];
       const d = Math.hypot(a.x - b.x, a.y - b.y);
@@ -100,13 +152,15 @@ export class Input extends Emitter {
     }
     if (this._drag === e.pointerId) {
       const k = e.pointerType === 'touch' ? 2.0 : 1.5;
-      this._look.x += dx * k; this._look.y += dy * k;
+      this._look.x += dx * k;
+      this._look.y += dy * k;
     }
   }
 
   _up(e) {
     const p = this._pointers.get(e.pointerId);
-    if (p && Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < 6 && performance.now() - p.t < 350) this.emit('tap', { x: e.clientX, y: e.clientY });
+    if (p && Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < 6 && performance.now() - p.t < 350)
+      this.emit('tap', { x: e.clientX, y: e.clientY });
     this._pointers.delete(e.pointerId);
     if (this._drag === e.pointerId) this._drag = null;
     if (this._pointers.size < 2) this._pinch = 0;
@@ -117,24 +171,45 @@ export class Input extends Emitter {
     try {
       const r = this.surface.requestPointerLock();
       r?.catch?.(() => this._missed());
-    } catch { this._missed(); }
+    } catch {
+      this._missed();
+    }
   }
 
   /** Browsers refuse the pointer for a moment after Escape. Only give up, and use dragging, when it keeps failing. */
-  _missed() { const n = performance.now(); if (n - (this._missAt || 0) < 400) return; this._missAt = n; this._misses = (this._misses || 0) + 1; if (this._misses >= 3) this.lockFailed = true; }
+  _missed() {
+    const n = performance.now();
+    if (n - (this._missAt || 0) < 400) return;
+    this._missAt = n;
+    this._misses = (this._misses || 0) + 1;
+    if (this._misses >= 3) this.lockFailed = true;
+  }
 
   unlock() {
-    if (document.pointerLockElement) { this._releasing = true; document.exitPointerLock(); }
+    if (document.pointerLockElement) {
+      this._releasing = true;
+      document.exitPointerLock();
+    }
   }
 
   /** Buttons on the touch overlay call these. */
   hold(action, on) {
     this.lastActive = performance.now();
-    if (on) { if (!this.touchHeld.has(action)) { this.touchHeld.add(action); if (this.enabled) this.emit('press', action); } }
-    else { this.touchHeld.delete(action); this.emit('release', action); }
+    if (on) {
+      if (!this.touchHeld.has(action)) {
+        this.touchHeld.add(action);
+        if (this.enabled) this.emit('press', action);
+      }
+    } else {
+      this.touchHeld.delete(action);
+      this.emit('release', action);
+    }
   }
 
-  trigger(action) { this.emit('press', action); this.emit('release', action); }
+  trigger(action) {
+    this.emit('press', action);
+    this.emit('release', action);
+  }
 
   held(action) {
     return this.enabled && (this.keys.has(action) || this.touchHeld.has(action) || this.pad.held.has(action));
@@ -147,33 +222,70 @@ export class Input extends Emitter {
     let x = on('right') - on('left') + this.stick.x + this.pad.move.x;
     let y = on('fwd') - on('back') + this.stick.y + this.pad.move.y;
     const l = Math.hypot(x, y);
-    if (l > 1) { x /= l; y /= l; }
-    if (!this.enabled) { x = 0; y = 0; this._look.x = 0; this._look.y = 0; this._zoom = 0; }
-    this.move.x = x; this.move.y = y;
+    if (l > 1) {
+      x /= l;
+      y /= l;
+    }
+    if (!this.enabled) {
+      x = 0;
+      y = 0;
+      this._look.x = 0;
+      this._look.y = 0;
+      this._zoom = 0;
+    }
+    this.move.x = x;
+    this.move.y = y;
     const s = 0.0022 * settings.sensitivity;
     this.look.x = this._look.x * s;
     this.look.y = this._look.y * s * (settings.invertY ? -1 : 1);
     this.zoom = this._zoom;
-    this._look.x = 0; this._look.y = 0; this._zoom = 0;
+    this._look.x = 0;
+    this._look.y = 0;
+    this._zoom = 0;
     if (x || y || this.look.x || this.look.y) this.lastActive = performance.now();
   }
 
-  clear() { this.keys.clear(); this.touchHeld.clear(); this.stick.x = 0; this.stick.y = 0; }
+  clear() {
+    this.keys.clear();
+    this.touchHeld.clear();
+    this.stick.x = 0;
+    this.stick.y = 0;
+  }
 
   _gamepad() {
     const pads = navigator.getGamepads?.() || [];
     let gp = null;
-    for (const p of pads) if (p && p.connected && p.mapping === 'standard') { gp = p; break; }
-    if (!gp) { if (this.pad.active) { this.pad.move.x = 0; this.pad.move.y = 0; this.pad.held.clear(); this.pad.active = false; } return; }
+    for (const p of pads)
+      if (p && p.connected && p.mapping === 'standard') {
+        gp = p;
+        break;
+      }
+    if (!gp) {
+      if (this.pad.active) {
+        this.pad.move.x = 0;
+        this.pad.move.y = 0;
+        this.pad.held.clear();
+        this.pad.active = false;
+      }
+      return;
+    }
     this.pad.active = true;
     const dz = (v) => (Math.abs(v) < 0.14 ? 0 : v);
-    this.pad.move.x = dz(gp.axes[0]); this.pad.move.y = -dz(gp.axes[1]);
-    this._look.x += dz(gp.axes[2]) * 11; this._look.y += dz(gp.axes[3]) * 9;
+    this.pad.move.x = dz(gp.axes[0]);
+    this.pad.move.y = -dz(gp.axes[1]);
+    this._look.x += dz(gp.axes[2]) * 11;
+    this._look.y += dz(gp.axes[3]) * 9;
     const map = { 0: 'jump', 1: 'down', 2: 'interact', 3: 'pulse', 4: 'view', 5: 'run', 7: 'run', 8: 'map', 9: 'pause' };
     for (const [i, a] of Object.entries(map)) {
       const b = gp.buttons[i]?.pressed;
-      if (b && !this.pad.held.has(a)) { this.pad.held.add(a); if (this.enabled || a === 'pause') this.emit('press', a); }
-      if (!b && this.pad.held.has(a)) { this.pad.held.delete(a); this.emit('release', a); }
+      if (b && !this.pad.held.has(a)) {
+        this.pad.held.add(a);
+        if (this.enabled || a === 'pause') this.emit('press', a);
+      }
+      if (!b && this.pad.held.has(a)) {
+        this.pad.held.delete(a);
+        this.emit('release', a);
+      }
     }
   }
 }

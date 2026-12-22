@@ -12,15 +12,27 @@ export class Shell {
     this.layer = h('div.layer');
     this.capText = h('p');
     this.captions = h('div.captions', { role: 'status', 'aria-live': 'polite' }, this.capText);
-    this.thirdTitle = h('h2'); this.thirdSub = h('p');
+    this.thirdTitle = h('h2');
+    this.thirdSub = h('p');
     this.thirdEl = h('div.third', { role: 'status' }, this.thirdTitle, h('i'), this.thirdSub);
     this.toasts = h('div.toasts', { role: 'status', 'aria-live': 'polite' });
     this.promptKey = h('span.key', { 'aria-hidden': 'true' });
     this.promptText = h('span');
-    this.promptBtn = h('button.btn', { type: 'button', onclick: () => this.input?.trigger(this.promptAction) }, this.promptKey, this.promptText);
+    this.promptBtn = h(
+      'button.btn',
+      { type: 'button', onclick: () => this.input?.trigger(this.promptAction) },
+      this.promptKey,
+      this.promptText
+    );
     this.promptEl = h('div.prompt', { hidden: true }, this.promptBtn);
-    this.loadTitle = h('h2'); this.loadNote = h('p'); this.loadBar = h('i');
-    this.loadMeter = h('div.bar', { role: 'progressbar', 'aria-label': 'Loading', 'aria-valuemin': '0', 'aria-valuemax': '100' }, this.loadBar);
+    this.loadTitle = h('h2');
+    this.loadNote = h('p');
+    this.loadBar = h('i');
+    this.loadMeter = h(
+      'div.bar',
+      { role: 'progressbar', 'aria-label': 'Loading', 'aria-valuemin': '0', 'aria-valuemax': '100' },
+      this.loadBar
+    );
     this.loader = h('div.loader', { hidden: true }, this.loadTitle, this.loadNote, this.loadMeter);
     this.dialogs = h('div.dialogs');
     root.append(this.layer, this.thirdEl, this.captions, this.promptEl, this.toasts, this.loader, this.dialogs);
@@ -32,12 +44,19 @@ export class Shell {
     const open = this.stack.length > 0;
     for (const el of [this.layer, this.promptEl]) el.inert = open;
     document.body.classList.toggle('has-dialog', open);
-    if (this.input) { this.input.enabled = !open; if (open) { this.input.clear(); this.input.unlock(); } }
+    if (this.input) {
+      this.input.enabled = !open;
+      if (open) {
+        this.input.clear();
+        this.input.unlock();
+      }
+    }
   }
 
   // --- loader ---
   showLoader(title, note = '') {
-    this.loadTitle.textContent = title; this.loadNote.textContent = note;
+    this.loadTitle.textContent = title;
+    this.loadNote.textContent = note;
     this.setProgress(0);
     this.loader.hidden = false;
     requestAnimationFrame(() => this.loader.classList.add('on'));
@@ -48,58 +67,110 @@ export class Shell {
   }
   hideLoader() {
     this.loader.classList.remove('on');
-    setTimeout(() => { if (!this.loader.classList.contains('on')) this.loader.hidden = true; }, 400);
+    setTimeout(() => {
+      if (!this.loader.classList.contains('on')) this.loader.hidden = true;
+    }, 400);
   }
 
   // --- captions ---
   /** Show a line of dialogue. Lines queue unless `now` is set. */
   say(text, { who = 'Mission Control', hold = 0, now = false, log = true } = {}) {
     if (!text) return;
-    if (now) { this.captionQueue.length = 0; this._capTimer = 0; }
+    if (now) {
+      this.captionQueue.length = 0;
+      this._capTimer = 0;
+    }
     if (this.captionQueue.length > 3) this.captionQueue.shift();
-    this.captionQueue.push({ text, who, hold: hold || Math.max(2.8, 1.2 + text.split(/\s+/).length * 0.34 * (settings.textSize > 1.1 ? 1.15 : 1)) });
+    this.captionQueue.push({
+      text,
+      who,
+      hold: hold || Math.max(2.8, 1.2 + text.split(/\s+/).length * 0.34 * (settings.textSize > 1.1 ? 1.15 : 1))
+    });
     if (log) bus.emit('log', { text, who });
     if (!this._capTimer) this._nextCaption();
   }
   _nextCaption() {
-    clearTimeout(this._capTimer); this._capTimer = 0;
+    clearTimeout(this._capTimer);
+    this._capTimer = 0;
     const c = this.captionQueue.shift();
-    if (!c) { this.capText.classList.remove('on'); this._room(false); return; }
+    if (!c) {
+      this.capText.classList.remove('on');
+      this._room(false);
+      return;
+    }
     clear(this.capText).append(...(c.who ? [h('b', c.who)] : []), c.text);
-    this.capText.classList.add('on'); this._room(true);
+    this.capText.classList.add('on');
+    this._room(true);
     if (settings.autoRead) speech.speak(c.text, { id: 'caption', soft: true });
     this._capTimer = setTimeout(() => {
       this._capTimer = 0;
-      if (this.captionQueue.length) { this.capText.classList.remove('on'); this._capTimer = setTimeout(() => this._nextCaption(), 220); } else { this.capText.classList.remove('on'); this._room(false); }
+      if (this.captionQueue.length) {
+        this.capText.classList.remove('on');
+        this._capTimer = setTimeout(() => this._nextCaption(), 220);
+      } else {
+        this.capText.classList.remove('on');
+        this._room(false);
+      }
     }, c.hold * 1000);
   }
-  hush() { this.captionQueue.length = 0; clearTimeout(this._capTimer); this._capTimer = 0; this.capText.classList.remove('on'); this._room(false); }
+  hush() {
+    this.captionQueue.length = 0;
+    clearTimeout(this._capTimer);
+    this._capTimer = 0;
+    this.capText.classList.remove('on');
+    this._room(false);
+  }
   /** Lessons sit above the caption, however many lines it has. */
-  _room(on) { this.root.style.setProperty('--cap', on ? `${this.capText.offsetHeight + 12}px` : '0px'); }
+  _room(on) {
+    this.root.style.setProperty('--cap', on ? `${this.capText.offsetHeight + 12}px` : '0px');
+  }
 
   // --- arrival title ---
   title(main, sub, hold = 6.5) {
-    this.thirdTitle.textContent = main; this.thirdSub.textContent = sub || '';
-    this.thirdEl.classList.remove('on'); const turn = this._turn = (this._turn || 0) + 1;
-    requestAnimationFrame(() => requestAnimationFrame(() => { if (turn === this._turn) { this.thirdEl.classList.add('on'); this.root.classList.add('titled'); } }));
+    this.thirdTitle.textContent = main;
+    this.thirdSub.textContent = sub || '';
+    this.thirdEl.classList.remove('on');
+    const turn = (this._turn = (this._turn || 0) + 1);
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        if (turn === this._turn) {
+          this.thirdEl.classList.add('on');
+          this.root.classList.add('titled');
+        }
+      })
+    );
     clearTimeout(this._thirdTimer);
     this._thirdTimer = setTimeout(() => this.hideTitle(), hold * 1000);
   }
-  hideTitle() { this._turn = (this._turn || 0) + 1; clearTimeout(this._thirdTimer); this.thirdEl.classList.remove('on'); this.root.classList.remove('titled'); }
+  hideTitle() {
+    this._turn = (this._turn || 0) + 1;
+    clearTimeout(this._thirdTimer);
+    this.thirdEl.classList.remove('on');
+    this.root.classList.remove('titled');
+  }
 
   toast(text, hold = 4) {
     const t = h('div.toast', text);
     this.toasts.append(t);
     while (this.toasts.children.length > 3) this.toasts.firstChild.remove();
-    setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 320); }, hold * 1000);
+    setTimeout(() => {
+      t.classList.add('out');
+      setTimeout(() => t.remove(), 320);
+    }, hold * 1000);
   }
 
   // --- interaction prompt ---
   prompt(text, action = 'interact', key = 'E') {
-    if (!text) { this.promptEl.classList.remove('on'); this.promptEl.hidden = true; this._prompt = null; return; }
+    if (!text) {
+      this.promptEl.classList.remove('on');
+      this.promptEl.hidden = true;
+      this._prompt = null;
+      return;
+    }
     const id = text + action;
     if (this._prompt === id) return;
-    this._prompt = id; this.promptAction = action;
+    this._prompt = id;
+    this.promptAction = action;
     this.promptText.textContent = text;
     this.promptKey.textContent = key;
     this.promptKey.hidden = !key || !!this.input?.isTouch;
@@ -122,10 +193,16 @@ export class Shell {
     if (below) below.box.inert = true;
     this.stack.push(entry);
     this._syncInert();
-    if (!sticky) box.addEventListener('pointerdown', (e) => { if (e.target === box) this.close(entry); });
+    if (!sticky)
+      box.addEventListener('pointerdown', (e) => {
+        if (e.target === box) this.close(entry);
+      });
     requestAnimationFrame(() => {
-      box.classList.add('on'); shade?.classList.add('on');
-      (focus && box.querySelector(focus) || box.querySelector('[autofocus]') || focusables(box)[0] || box).focus({ preventScroll: true });
+      box.classList.add('on');
+      shade?.classList.add('on');
+      ((focus && box.querySelector(focus)) || box.querySelector('[autofocus]') || focusables(box)[0] || box).focus({
+        preventScroll: true
+      });
     });
     bus.emit('dialog', this.stack.length);
     entry.close = () => this.close(entry);
@@ -136,9 +213,13 @@ export class Shell {
     const i = this.stack.indexOf(entry);
     if (i < 0) return;
     this.stack.splice(i, 1);
-    entry.box.classList.remove('on'); entry.shade?.classList.remove('on');
+    entry.box.classList.remove('on');
+    entry.shade?.classList.remove('on');
     entry.box.inert = true;
-    setTimeout(() => { entry.box.remove(); entry.shade?.remove(); }, 240);
+    setTimeout(() => {
+      entry.box.remove();
+      entry.shade?.remove();
+    }, 240);
     const below = this.stack[this.stack.length - 1];
     if (below) below.box.inert = false;
     this._syncInert();
@@ -148,9 +229,13 @@ export class Shell {
     bus.emit('dialog', this.stack.length);
   }
 
-  closeAll() { while (this.stack.length) this.close(); }
+  closeAll() {
+    while (this.stack.length) this.close();
+  }
 
-  get blocking() { return this.stack.some((s) => s.pause); }
+  get blocking() {
+    return this.stack.some((s) => s.pause);
+  }
 
   /** Escape or the pause key: closes the top dialog. Returns true when something was closed. */
   back() {
@@ -164,16 +249,33 @@ export class Shell {
     const top = this.stack[this.stack.length - 1];
     if (!top || e.key !== 'Tab') return;
     const f = focusables(top.box);
-    if (!f.length) { e.preventDefault(); return; }
-    const first = f[0], last = f[f.length - 1];
-    if (e.shiftKey && (document.activeElement === first || !top.box.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
-    else if (!e.shiftKey && (document.activeElement === last || !top.box.contains(document.activeElement))) { e.preventDefault(); first.focus(); }
+    if (!f.length) {
+      e.preventDefault();
+      return;
+    }
+    const first = f[0],
+      last = f[f.length - 1];
+    if (e.shiftKey && (document.activeElement === first || !top.box.contains(document.activeElement))) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && (document.activeElement === last || !top.box.contains(document.activeElement))) {
+      e.preventDefault();
+      first.focus();
+    }
   }
 }
 
 /** Standard dialog panel with a title and a close button. */
 export function panel(title, body, { cls = 'narrow', onclose, tools } = {}) {
-  return h('section.panel', { class: cls },
-    h('header', h('h2', title), tools, h('button.iconbtn', { type: 'button', 'aria-label': 'Close', title: 'Close (Esc)', onclick: onclose }, icon('close'))),
-    body);
+  return h(
+    'section.panel',
+    { class: cls },
+    h(
+      'header',
+      h('h2', title),
+      tools,
+      h('button.iconbtn', { type: 'button', 'aria-label': 'Close', title: 'Close (Esc)', onclick: onclose }, icon('close'))
+    ),
+    body
+  );
 }

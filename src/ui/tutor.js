@@ -8,27 +8,89 @@ import { bus } from '../app/events.js';
 export class Tutor {
   /** steps: [{ id, text, touch, icon, when(), done(), least }] */
   constructor(app, steps) {
-    this.app = app; this.steps = steps.filter((s) => !save.tutorial[s.id]);
-    this.text = h('p'); this.ic = h('span.ic'); this.el = h('div.tutor', { role: 'status', hidden: true }, this.ic, this.text, this.ok = h('button.btn.quiet', { type: 'button', onclick: () => this._finish() }, 'Got it'));
-    app.ui.layer.append(this.el); this.t = 0; this.wait = 1.2;
+    this.app = app;
+    this.steps = steps.filter((s) => !save.tutorial[s.id]);
+    this.text = h('p');
+    this.ic = h('span.ic');
+    this.el = h(
+      'div.tutor',
+      { role: 'status', hidden: true },
+      this.ic,
+      this.text,
+      (this.ok = h('button.btn.quiet', { type: 'button', onclick: () => this._finish() }, 'Got it'))
+    );
+    app.ui.layer.append(this.el);
+    this.t = 0;
+    this.wait = 1.2;
   }
 
   update(dt) {
-    if (!settings.hints || !this.steps.length) { if (this.cur) this._hide(); return; }
-    if (this.wait > 0) { this.wait -= dt; return; }
+    if (!settings.hints || !this.steps.length) {
+      if (this.cur) this._hide();
+      return;
+    }
+    if (this.wait > 0) {
+      this.wait -= dt;
+      return;
+    }
     // One thing at a time: lessons wait for the arrival title to clear.
-    if (this.app.ui.root.classList.contains('titled')) { if (this.cur) { this._hide(); this.cur = null; } this.wait = 0.8; return; }
-    if (!this.cur) { const i = this.steps.findIndex((s) => !s.when || s.when()); if (i < 0) return; this.cur = this.steps[i]; this.t = 0; this._show(); return; }
-    this.ok.hidden = this.app.input.locked;       // a captured mouse cannot press it; doing the thing is enough
-    this.t += dt; if (this.cur.when && !this.cur.when() && !this.cur.done?.()) { this._hide(); this.cur = null; this.wait = 0.6; return; }
+    if (this.app.ui.root.classList.contains('titled')) {
+      if (this.cur) {
+        this._hide();
+        this.cur = null;
+      }
+      this.wait = 0.8;
+      return;
+    }
+    if (!this.cur) {
+      const i = this.steps.findIndex((s) => !s.when || s.when());
+      if (i < 0) return;
+      this.cur = this.steps[i];
+      this.t = 0;
+      this._show();
+      return;
+    }
+    this.ok.hidden = this.app.input.locked; // a captured mouse cannot press it; doing the thing is enough
+    this.t += dt;
+    if (this.cur.when && !this.cur.when() && !this.cur.done?.()) {
+      this._hide();
+      this.cur = null;
+      this.wait = 0.6;
+      return;
+    }
     if (this.cur.done?.() && this.t > (this.cur.least ?? 1.6)) this._finish();
   }
 
   _show() {
-    const s = this.cur, t = this.app.input.isTouch && s.touch ? s.touch : s.text; this.text.textContent = t; this.ic.replaceChildren(icon(s.icon || 'info')); this.el.hidden = false; requestAnimationFrame(() => this.el.classList.add('on'));
+    const s = this.cur,
+      t = this.app.input.isTouch && s.touch ? s.touch : s.text;
+    this.text.textContent = t;
+    this.ic.replaceChildren(icon(s.icon || 'info'));
+    this.el.hidden = false;
+    requestAnimationFrame(() => this.el.classList.add('on'));
     if (settings.autoRead) speech.speak(t, { id: 'tutor', soft: true });
   }
-  _hide() { this.el.classList.remove('on'); clearTimeout(this._h); this._h = setTimeout(() => { if (!this.el.classList.contains('on')) this.el.hidden = true; }, 260); }
-  _finish() { const s = this.cur; if (!s) return; save.tutorial[s.id] = 1; persist(); this.steps = this.steps.filter((k) => k !== s); this.cur = null; this.wait = 1.1; this._hide(); this.app.audio.play('click'); bus.emit('tutor', s.id); }
-  dispose() { clearTimeout(this._h); this.el.remove(); }
+  _hide() {
+    this.el.classList.remove('on');
+    clearTimeout(this._h);
+    this._h = setTimeout(() => {
+      if (!this.el.classList.contains('on')) this.el.hidden = true;
+    }, 260);
+  }
+  _finish() {
+    const s = this.cur;
+    if (!s) return;
+    save.tutorial[s.id] = 1;
+    persist();
+    this.steps = this.steps.filter((k) => k !== s);
+    this.cur = null;
+    this.wait = 1.1;
+    this._hide();
+    this.app.audio.play('click');
+    bus.emit('tutor', s.id);
+  }
+  dispose() {
+    clearTimeout(this._h);
+    this.el.remove();
+  }
 }

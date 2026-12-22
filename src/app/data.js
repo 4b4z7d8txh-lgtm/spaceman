@@ -2,10 +2,19 @@
 export const data = { worlds: {}, order: [], cards: {}, byWorld: {}, total: 0, quizzes: {}, notes: {} };
 
 export function indexData(json) {
-  data.worlds = json.worlds; data.order = json.order; data.notes = json.notes || {}; data.rarities = json.rarities; data.categories = json.categories;
+  data.worlds = json.worlds;
+  data.order = json.order;
+  data.notes = json.notes || {};
+  data.rarities = json.rarities;
+  data.categories = json.categories;
   for (const id of json.order) {
-    const w = json.worlds[id]; w.id = id;
-    data.byWorld[id] = (w.cards || []).map((c) => { c.world = id; data.cards[c.id] = c; return c; });
+    const w = json.worlds[id];
+    w.id = id;
+    data.byWorld[id] = (w.cards || []).map((c) => {
+      c.world = id;
+      data.cards[c.id] = c;
+      return c;
+    });
     data.quizzes[id] = w.quiz || null;
   }
   data.total = Object.keys(data.cards).length;

@@ -5,9 +5,11 @@
 import * as THREE from 'three';
 import { noiseVolume } from './noise3d.js';
 
-const DECKS = 3, BOLTS = 3, MOONS = 2;
+const DECKS = 3,
+  BOLTS = 3,
+  MOONS = 2;
 
-const COMMON = /* glsl */`
+const COMMON = /* glsl */ `
 precision highp float; precision highp sampler3D;
 uniform sampler3D tN;
 uniform vec3 uEye, uSun, uSunC, uZen, uFogHi, uFogLo;
@@ -61,7 +63,7 @@ float overhead(int k, vec3 p) {
 }
 `;
 
-const MARCH = /* glsl */`
+const MARCH = /* glsl */ `
 layout(location = 0) out vec4 oCol; layout(location = 1) out vec4 oDist;
 uniform vec3 uR, uU, uF, uTintA[${DECKS}], uTintB[${DECKS}], uAmbHi, uAmbLo, uDeep, uBoltC; uniform vec4 uBolt[${BOLTS}];
 uniform vec2 uRes, uPix; uniform float uFar, uFrame; uniform vec2 uStep; uniform int uSteps, uTaps;
@@ -95,7 +97,7 @@ void main() {
   oCol = vec4(L, T); oDist = vec4(zw > 1e-3 ? zs / zw : uFar);
 }`;
 
-const BLEND = /* glsl */`
+const BLEND = /* glsl */ `
 precision highp float; layout(location = 0) out vec4 oCol; uniform sampler2D tCur, tDist, tOld; uniform vec3 uR, uU, uF, uMove; uniform mat4 uLast; uniform vec2 uRes; uniform float uKeep; in vec2 vUv;
 void main() {
   ivec2 I = ivec2(gl_FragCoord.xy), M = ivec2(uRes) - 1; vec4 c = texelFetch(tCur, I, 0), lo = c, hi = c, m1 = c; float z = texelFetch(tDist, I, 0).r;
@@ -106,7 +108,7 @@ void main() {
   vec4 o = texture(tOld, q), e = (hi - lo) * 0.25; o = clamp(o, lo - e, hi + e); oCol = mix(c, o, ok);
 }`;
 
-const SKY = /* glsl */`
+const SKY = /* glsl */ `
 uniform sampler2D tCloud, tRing; uniform vec3 uR, uU, uF; uniform vec2 uTexel; uniform float uTopY, uDisc, uGlow; uniform vec4 uRingR; uniform vec3 uRingO, uRingS; uniform mat3 uToPole; uniform vec4 uMoon[${MOONS}]; uniform vec3 uMoonC[${MOONS}]; varying vec2 vUv;
 /** Catmull-Rom enlargement in five taps keeps cloud edges crisp. */
 vec4 enlarge(vec2 uv) {
@@ -129,7 +131,7 @@ void main() {
   gl_FragColor = vec4(o, 1.0);
 }`;
 
-const PROBE = /* glsl */`
+const PROBE = /* glsl */ `
 layout(location = 0) out vec4 oCol; uniform vec3 uAhead;
 void main() {
   int k = -1; for (int i = 0; i < uN; i++) if (uEye.y > uBox[i].x && uEye.y < uBox[i].y) k = i;
@@ -145,50 +147,267 @@ const V3 = (a) => new THREE.Vector3(...a);
 export class CloudSea {
   /** look: see src/worlds/skies.js. ring: { texture, range } for Saturn. */
   constructor(renderer, look, tier, { ring = null, lat = 0 } = {}) {
-    this.renderer = renderer; this.look = look; this.tier = tier; this.frame = 0; this.eye = V3([0, look.start, 0]); this.at = { sun: 1, fog: 0, open: 1, near: 0 }; this.bolts = Array.from({ length: BOLTS }, () => new THREE.Vector4());
-    const D = Math.PI / 180, [az, el] = look.sun, sun = V3([Math.sin(az * D) * Math.cos(el * D), Math.sin(el * D), -Math.cos(az * D) * Math.cos(el * D)]), pad = (list, make) => Array.from({ length: DECKS }, (_, i) => make(list[Math.min(i, list.length - 1)]));
-    this.sun = sun; const k = look.decks;
+    this.renderer = renderer;
+    this.look = look;
+    this.tier = tier;
+    this.frame = 0;
+    this.eye = V3([0, look.start, 0]);
+    this.at = { sun: 1, fog: 0, open: 1, near: 0 };
+    this.bolts = Array.from({ length: BOLTS }, () => new THREE.Vector4());
+    const D = Math.PI / 180,
+      [az, el] = look.sun,
+      sun = V3([Math.sin(az * D) * Math.cos(el * D), Math.sin(el * D), -Math.cos(az * D) * Math.cos(el * D)]),
+      pad = (list, make) => Array.from({ length: DECKS }, (_, i) => make(list[Math.min(i, list.length - 1)]));
+    this.sun = sun;
+    const k = look.decks;
     this.u = {
-      tN: { value: noiseVolume(renderer) }, uEye: { value: this.eye }, uSun: { value: sun }, uSunC: { value: V3(look.sunlight) }, uZen: { value: V3(look.zenith) }, uFogHi: { value: V3(look.haze) }, uFogLo: { value: V3(look.murk) }, uFog: { value: new THREE.Vector4(...look.fog) }, uTime: { value: 0 }, uN: { value: k.length },
-      uBox: { value: pad(k, (d) => new THREE.Vector4(d.base, d.top, d.cover, d.dense)) }, uWind: { value: pad(k, (d) => new THREE.Vector4(d.stretch, d.systems, d.contrast, d.bands || 0)) }, uTile: { value: pad(k, (d) => new THREE.Vector4(d.size, d.curl, d.drift || 0, d.shade ?? 0.6)) },
-      uR: { value: V3([1, 0, 0]) }, uU: { value: V3([0, 1, 0]) }, uF: { value: V3([0, 0, -1]) }
+      tN: { value: noiseVolume(renderer) },
+      uEye: { value: this.eye },
+      uSun: { value: sun },
+      uSunC: { value: V3(look.sunlight) },
+      uZen: { value: V3(look.zenith) },
+      uFogHi: { value: V3(look.haze) },
+      uFogLo: { value: V3(look.murk) },
+      uFog: { value: new THREE.Vector4(...look.fog) },
+      uTime: { value: 0 },
+      uN: { value: k.length },
+      uBox: { value: pad(k, (d) => new THREE.Vector4(d.base, d.top, d.cover, d.dense)) },
+      uWind: { value: pad(k, (d) => new THREE.Vector4(d.stretch, d.systems, d.contrast, d.bands || 0)) },
+      uTile: { value: pad(k, (d) => new THREE.Vector4(d.size, d.curl, d.drift || 0, d.shade ?? 0.6)) },
+      uR: { value: V3([1, 0, 0]) },
+      uU: { value: V3([0, 1, 0]) },
+      uF: { value: V3([0, 0, -1]) }
     };
-    const quad = new THREE.BufferGeometry(); quad.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)); quad.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e9); this.quad = quad;
-    this.march = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VERT3, fragmentShader: COMMON + MARCH, depthTest: false, depthWrite: false, uniforms: { ...this.u, uTintA: { value: pad(k, (d) => V3(d.light)) }, uTintB: { value: pad(k, (d) => V3(d.dark)) }, uAmbHi: { value: V3(look.ambient) }, uAmbLo: { value: V3(look.below) }, uDeep: { value: V3(look.deep) }, uBolt: { value: this.bolts }, uBoltC: { value: V3(look.bolt || [0.72, 0.82, 1.0]) }, uRes: { value: new THREE.Vector2() }, uPix: { value: new THREE.Vector2() }, uFar: { value: look.far }, uFrame: { value: 0 }, uStep: { value: new THREE.Vector2(0.10, 0.05) }, uSteps: { value: 56 }, uTaps: { value: 5 } } });
-    this.blend = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VERT3, fragmentShader: BLEND, depthTest: false, depthWrite: false, uniforms: { tCur: { value: null }, tDist: { value: null }, tOld: { value: null }, uR: this.u.uR, uU: this.u.uU, uF: this.u.uF, uMove: { value: new THREE.Vector3() }, uLast: { value: new THREE.Matrix4() }, uRes: this.march.uniforms.uRes, uKeep: { value: 0 } } });
-    this.probe = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VERT3, fragmentShader: COMMON + PROBE, depthTest: false, depthWrite: false, uniforms: { ...this.u, uAhead: { value: V3([0, 0, -1]) } } });
-    const la = lat * D, blank = new THREE.DataTexture(new Uint8Array(4), 1, 1); blank.needsUpdate = true; this.blank = blank; this.ring = ring?.texture || null; const moons = look.moons || [];
+    const quad = new THREE.BufferGeometry();
+    quad.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
+    quad.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e9);
+    this.quad = quad;
+    this.march = new THREE.ShaderMaterial({
+      glslVersion: THREE.GLSL3,
+      vertexShader: VERT3,
+      fragmentShader: COMMON + MARCH,
+      depthTest: false,
+      depthWrite: false,
+      uniforms: {
+        ...this.u,
+        uTintA: { value: pad(k, (d) => V3(d.light)) },
+        uTintB: { value: pad(k, (d) => V3(d.dark)) },
+        uAmbHi: { value: V3(look.ambient) },
+        uAmbLo: { value: V3(look.below) },
+        uDeep: { value: V3(look.deep) },
+        uBolt: { value: this.bolts },
+        uBoltC: { value: V3(look.bolt || [0.72, 0.82, 1.0]) },
+        uRes: { value: new THREE.Vector2() },
+        uPix: { value: new THREE.Vector2() },
+        uFar: { value: look.far },
+        uFrame: { value: 0 },
+        uStep: { value: new THREE.Vector2(0.1, 0.05) },
+        uSteps: { value: 56 },
+        uTaps: { value: 5 }
+      }
+    });
+    this.blend = new THREE.ShaderMaterial({
+      glslVersion: THREE.GLSL3,
+      vertexShader: VERT3,
+      fragmentShader: BLEND,
+      depthTest: false,
+      depthWrite: false,
+      uniforms: {
+        tCur: { value: null },
+        tDist: { value: null },
+        tOld: { value: null },
+        uR: this.u.uR,
+        uU: this.u.uU,
+        uF: this.u.uF,
+        uMove: { value: new THREE.Vector3() },
+        uLast: { value: new THREE.Matrix4() },
+        uRes: this.march.uniforms.uRes,
+        uKeep: { value: 0 }
+      }
+    });
+    this.probe = new THREE.ShaderMaterial({
+      glslVersion: THREE.GLSL3,
+      vertexShader: VERT3,
+      fragmentShader: COMMON + PROBE,
+      depthTest: false,
+      depthWrite: false,
+      uniforms: { ...this.u, uAhead: { value: V3([0, 0, -1]) } }
+    });
+    const la = lat * D,
+      blank = new THREE.DataTexture(new Uint8Array(4), 1, 1);
+    blank.needsUpdate = true;
+    this.blank = blank;
+    this.ring = ring?.texture || null;
+    const moons = look.moons || [];
     // Local east, up and south expressed along: outward at the equator, east, and the pole.
     const pole = new THREE.Matrix3().set(0, Math.cos(la), Math.sin(la), 1, 0, 0, 0, Math.sin(la), -Math.cos(la));
-    this.dome = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: COMMON + SKY, depthTest: false, depthWrite: false, uniforms: { ...this.u, tCloud: { value: null }, tRing: { value: this.ring || blank }, uTexel: { value: new THREE.Vector2() }, uTopY: { value: k[0].top }, uDisc: { value: look.disc * D }, uGlow: { value: look.glow ?? 1 }, uRingR: { value: new THREE.Vector4(...(ring?.range || [1, 2]), ring?.gain ?? 0.09, ring ? 1 : 0) }, uRingO: { value: V3([Math.cos(la), 0, Math.sin(la)]) }, uRingS: { value: sun.clone().applyMatrix3(pole) }, uToPole: { value: pole }, uMoon: { value: Array.from({ length: MOONS }, (_, i) => { const m = moons[i]; if (!m) return new THREE.Vector4(0, 1, 0, 0); const [a, e] = m.at; return new THREE.Vector4(Math.sin(a * D) * Math.cos(e * D), Math.sin(e * D), -Math.cos(a * D) * Math.cos(e * D), Math.tan(m.size * D / 2)); }) }, uMoonC: { value: Array.from({ length: MOONS }, (_, i) => V3(moons[i]?.color || [0, 0, 0])) } } });
-    this.object = new THREE.Mesh(quad, this.dome); this.object.frustumCulled = false; this.object.renderOrder = -1000; this.stage = new THREE.Scene(); this.tool = new THREE.Mesh(quad, this.march); this.tool.frustumCulled = false; this.stage.add(this.tool); this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-    this.dot = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false }); this.pixel = new Uint8Array(4); this.last = { vp: new THREE.Matrix4(), eye: new THREE.Vector3() }; this.setDetail(tier.steps);
+    this.dome = new THREE.ShaderMaterial({
+      vertexShader: VERT,
+      fragmentShader: COMMON + SKY,
+      depthTest: false,
+      depthWrite: false,
+      uniforms: {
+        ...this.u,
+        tCloud: { value: null },
+        tRing: { value: this.ring || blank },
+        uTexel: { value: new THREE.Vector2() },
+        uTopY: { value: k[0].top },
+        uDisc: { value: look.disc * D },
+        uGlow: { value: look.glow ?? 1 },
+        uRingR: { value: new THREE.Vector4(...(ring?.range || [1, 2]), ring?.gain ?? 0.09, ring ? 1 : 0) },
+        uRingO: { value: V3([Math.cos(la), 0, Math.sin(la)]) },
+        uRingS: { value: sun.clone().applyMatrix3(pole) },
+        uToPole: { value: pole },
+        uMoon: {
+          value: Array.from({ length: MOONS }, (_, i) => {
+            const m = moons[i];
+            if (!m) return new THREE.Vector4(0, 1, 0, 0);
+            const [a, e] = m.at;
+            return new THREE.Vector4(
+              Math.sin(a * D) * Math.cos(e * D),
+              Math.sin(e * D),
+              -Math.cos(a * D) * Math.cos(e * D),
+              Math.tan((m.size * D) / 2)
+            );
+          })
+        },
+        uMoonC: { value: Array.from({ length: MOONS }, (_, i) => V3(moons[i]?.color || [0, 0, 0])) }
+      }
+    });
+    this.object = new THREE.Mesh(quad, this.dome);
+    this.object.frustumCulled = false;
+    this.object.renderOrder = -1000;
+    this.stage = new THREE.Scene();
+    this.tool = new THREE.Mesh(quad, this.march);
+    this.tool.frustumCulled = false;
+    this.stage.add(this.tool);
+    this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    this.dot = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false });
+    this.pixel = new Uint8Array(4);
+    this.last = { vp: new THREE.Matrix4(), eye: new THREE.Vector3() };
+    this.setDetail(tier.steps);
   }
 
-  setDetail(k) { const m = this.march.uniforms; m.uSteps.value = Math.round(26 + 34 * k); m.uStep.value.set(0.13 / k, 0.066 / Math.sqrt(k)); m.uTaps.value = k < 0.7 ? 4 : 5; }
+  setDetail(k) {
+    const m = this.march.uniforms;
+    m.uSteps.value = Math.round(26 + 34 * k);
+    m.uStep.value.set(0.13 / k, 0.066 / Math.sqrt(k));
+    m.uTaps.value = k < 0.7 ? 4 : 5;
+  }
 
   resize(w, h) {
-    const k = this.scale ?? Math.max(0.34, this.tier.soft), W = Math.max(8, Math.round(w * k)), H = Math.max(8, Math.round(h * k)); if (this.w === W && this.h === H) return; this.w = W; this.h = H; this._drop();
+    const k = this.scale ?? Math.max(0.34, this.tier.soft),
+      W = Math.max(8, Math.round(w * k)),
+      H = Math.max(8, Math.round(h * k));
+    if (this.w === W && this.h === H) return;
+    this.w = W;
+    this.h = H;
+    this._drop();
     const base = { type: THREE.HalfFloatType, format: THREE.RGBAFormat, depthBuffer: false, generateMipmaps: false };
-    this.now = new THREE.WebGLRenderTarget(W, H, { ...base, count: 2, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); this.now.textures[1].format = THREE.RedFormat; this.keep = [0, 1].map(() => new THREE.WebGLRenderTarget(W, H, { ...base, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }));
-    this.march.uniforms.uRes.value.set(W, H); this.dome.uniforms.uTexel.value.set(1 / W, 1 / H); this.fresh = true;
+    this.now = new THREE.WebGLRenderTarget(W, H, {
+      ...base,
+      count: 2,
+      minFilter: THREE.NearestFilter,
+      magFilter: THREE.NearestFilter
+    });
+    this.now.textures[1].format = THREE.RedFormat;
+    this.keep = [0, 1].map(
+      () => new THREE.WebGLRenderTarget(W, H, { ...base, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter })
+    );
+    this.march.uniforms.uRes.value.set(W, H);
+    this.dome.uniforms.uTexel.value.set(1 / W, 1 / H);
+    this.fresh = true;
   }
 
-  _drop() { this.now?.dispose(); this.keep?.forEach((t) => t.dispose()); }
+  _drop() {
+    this.now?.dispose();
+    this.keep?.forEach((t) => t.dispose());
+  }
 
-  _run(material, target) { this.tool.material = material; this.renderer.setRenderTarget(target); this.renderer.render(this.stage, this.cam); }
+  _run(material, target) {
+    this.tool.material = material;
+    this.renderer.setRenderTarget(target);
+    this.renderer.render(this.stage, this.cam);
+  }
 
   /** camera: a camera whose rotation and lens are used; eye: its place in kilometres. */
   render(camera, eye, time, ahead) {
-    const r = this.renderer, u = this.u, m = this.march.uniforms, b = this.blend.uniforms, t = Math.tan(camera.fov * Math.PI / 360), e = camera.matrixWorld.elements, old = r.getRenderTarget(), auto = r.autoClear; r.autoClear = false;
-    this.eye.copy(eye); u.uTime.value = time; u.uR.value.set(e[0], e[1], e[2]).multiplyScalar(t * camera.aspect); u.uU.value.set(e[4], e[5], e[6]).multiplyScalar(t); u.uF.value.set(-e[8], -e[9], -e[10]);
-    this.frame++; const f = this.frame % 16, hal = (i, n) => { let x = 0, k = 1 / n; for (; i > 0; i = Math.floor(i / n), k /= n) x += (i % n) * k; return x; }; m.uFrame.value = this.frame % 64; m.uPix.value.set(hal(f + 1, 2) - 0.5, hal(f + 1, 3) - 0.5); this._run(this.march, this.now);
+    const r = this.renderer,
+      u = this.u,
+      m = this.march.uniforms,
+      b = this.blend.uniforms,
+      t = Math.tan((camera.fov * Math.PI) / 360),
+      e = camera.matrixWorld.elements,
+      old = r.getRenderTarget(),
+      auto = r.autoClear;
+    r.autoClear = false;
+    this.eye.copy(eye);
+    u.uTime.value = time;
+    u.uR.value.set(e[0], e[1], e[2]).multiplyScalar(t * camera.aspect);
+    u.uU.value.set(e[4], e[5], e[6]).multiplyScalar(t);
+    u.uF.value.set(-e[8], -e[9], -e[10]);
+    this.frame++;
+    const f = this.frame % 16,
+      hal = (i, n) => {
+        let x = 0,
+          k = 1 / n;
+        for (; i > 0; i = Math.floor(i / n), k /= n) x += (i % n) * k;
+        return x;
+      };
+    m.uFrame.value = this.frame % 64;
+    m.uPix.value.set(hal(f + 1, 2) - 0.5, hal(f + 1, 3) - 0.5);
+    this._run(this.march, this.now);
     // Lay the new frame over where the old one would now be seen.
-    const vp = (this._vp ||= new THREE.Matrix4()), view = (this._view ||= new THREE.Matrix4()).copy(camera.matrixWorld).setPosition(0, 0, 0).invert(); vp.multiplyMatrices((this._proj ||= new THREE.Matrix4()).makePerspective(-0.01 * t * camera.aspect, 0.01 * t * camera.aspect, 0.01 * t, -0.01 * t, 0.01, 2000), view);
-    b.tCur.value = this.now.textures[0]; b.tDist.value = this.now.textures[1]; b.tOld.value = this.keep[0].texture; b.uMove.value.copy(eye).sub(this.last.eye); b.uLast.value.copy(this.last.vp); b.uKeep.value = this.fresh || b.uMove.value.length() > 30 ? 0 : 0.90; this._run(this.blend, this.keep[1]); this.keep.reverse(); this.dome.uniforms.tCloud.value = this.keep[0].texture; this.last.vp.copy(vp); this.last.eye.copy(eye); this.fresh = false;
-    if (this.frame % 5 === 1 && !this.asking) { this.probe.uniforms.uAhead.value.copy(ahead || u.uF.value); this._run(this.probe, this.dot); this.asking = true; r.readRenderTargetPixelsAsync(this.dot, 0, 0, 1, 1, this.pixel).then((p) => { this.at = { sun: p[0] / 255, fog: p[1] / 255 * 3, open: p[2] / 255, near: p[3] / 255 }; }).catch(() => { this.at = { sun: 0.8, fog: 0, open: 1, near: 0 }; }).finally(() => { this.asking = false; }); }
-    r.setRenderTarget(old); r.autoClear = auto;
+    const vp = (this._vp ||= new THREE.Matrix4()),
+      view = (this._view ||= new THREE.Matrix4()).copy(camera.matrixWorld).setPosition(0, 0, 0).invert();
+    vp.multiplyMatrices(
+      (this._proj ||= new THREE.Matrix4()).makePerspective(
+        -0.01 * t * camera.aspect,
+        0.01 * t * camera.aspect,
+        0.01 * t,
+        -0.01 * t,
+        0.01,
+        2000
+      ),
+      view
+    );
+    b.tCur.value = this.now.textures[0];
+    b.tDist.value = this.now.textures[1];
+    b.tOld.value = this.keep[0].texture;
+    b.uMove.value.copy(eye).sub(this.last.eye);
+    b.uLast.value.copy(this.last.vp);
+    b.uKeep.value = this.fresh || b.uMove.value.length() > 30 ? 0 : 0.9;
+    this._run(this.blend, this.keep[1]);
+    this.keep.reverse();
+    this.dome.uniforms.tCloud.value = this.keep[0].texture;
+    this.last.vp.copy(vp);
+    this.last.eye.copy(eye);
+    this.fresh = false;
+    if (this.frame % 5 === 1 && !this.asking) {
+      this.probe.uniforms.uAhead.value.copy(ahead || u.uF.value);
+      this._run(this.probe, this.dot);
+      this.asking = true;
+      r.readRenderTargetPixelsAsync(this.dot, 0, 0, 1, 1, this.pixel)
+        .then((p) => {
+          this.at = { sun: p[0] / 255, fog: (p[1] / 255) * 3, open: p[2] / 255, near: p[3] / 255 };
+        })
+        .catch(() => {
+          this.at = { sun: 0.8, fog: 0, open: 1, near: 0 };
+        })
+        .finally(() => {
+          this.asking = false;
+        });
+    }
+    r.setRenderTarget(old);
+    r.autoClear = auto;
   }
 
-  dispose() { this._drop(); this.dot.dispose(); this.quad.dispose(); this.blank.dispose(); this.ring?.dispose(); for (const m of [this.march, this.blend, this.dome, this.probe]) m.dispose(); }
+  dispose() {
+    this._drop();
+    this.dot.dispose();
+    this.quad.dispose();
+    this.blank.dispose();
+    this.ring?.dispose();
+    for (const m of [this.march, this.blend, this.dome, this.probe]) m.dispose();
+  }
 }

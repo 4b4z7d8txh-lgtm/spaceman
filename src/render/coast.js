@@ -3,14 +3,14 @@
 import * as THREE from 'three';
 import { NOISE, ATMOSPHERE, ATMOSPHERE_KEYS } from './glsl.js';
 
-const VERT = /* glsl */`
+const VERT = /* glsl */ `
 varying vec3 vW; varying vec4 vR; uniform mat4 uMirror; uniform float uRadius;
 void main() {
   vec4 w = modelMatrix * vec4(position, 1.0); float d = length(w.xz); vW = w.xyz; w.y -= d * d / (2.0 * uRadius);
   vR = uMirror * vec4(vW, 1.0); gl_Position = projectionMatrix * viewMatrix * w;
 }`;
 
-const FRAG = /* glsl */`
+const FRAG = /* glsl */ `
 precision highp float; varying vec3 vW; varying vec4 vR;
 uniform samplerCube tSky; uniform sampler2D tMirror; uniform float uHasMirror, uTime, uFade, uRadius, uSunE;
 uniform vec3 uAmb, uGlowPos, uGlowCol, uSunDir, uSunCol; uniform vec3 uFloods[6]; uniform vec3 uFloodCol;
@@ -88,18 +88,56 @@ export class Coast {
   constructor(renderer, planet, { mirror = true, size = 512 } = {}) {
     this.renderer = renderer;
     this.u = {
-      tSky: { value: null }, tMirror: { value: null }, uHasMirror: { value: 0 }, uMirror: { value: new THREE.Matrix4() }, uTime: { value: 0 }, uFade: { value: 1 }, uSunE: planet.u.uSunE, uRadius: { value: 6371000 },
-      uAmb: { value: new THREE.Color(0, 0, 0) }, uGlowPos: { value: new THREE.Vector3(0, 20, 0) }, uGlowCol: { value: new THREE.Color(0, 0, 0) },
-      uSunDir: { value: new THREE.Vector3(-1, -0.05, 0) }, uSunCol: { value: new THREE.Color(0, 0, 0) }, uFloods: { value: Array.from({ length: 6 }, () => new THREE.Vector3(0, 0, 1e5)) }, uFloodCol: { value: new THREE.Color(1, 0.86, 0.66) }
+      tSky: { value: null },
+      tMirror: { value: null },
+      uHasMirror: { value: 0 },
+      uMirror: { value: new THREE.Matrix4() },
+      uTime: { value: 0 },
+      uFade: { value: 1 },
+      uSunE: planet.u.uSunE,
+      uRadius: { value: 6371000 },
+      uAmb: { value: new THREE.Color(0, 0, 0) },
+      uGlowPos: { value: new THREE.Vector3(0, 20, 0) },
+      uGlowCol: { value: new THREE.Color(0, 0, 0) },
+      uSunDir: { value: new THREE.Vector3(-1, -0.05, 0) },
+      uSunCol: { value: new THREE.Color(0, 0, 0) },
+      uFloods: { value: Array.from({ length: 6 }, () => new THREE.Vector3(0, 0, 1e5)) },
+      uFloodCol: { value: new THREE.Color(1, 0.86, 0.66) }
     };
     for (const k of ATMOSPHERE_KEYS) this.u[k] = planet.u[k];
     // Polar grid whose rings widen with distance.
-    const rings = 74, seg = 128, pos = [], idx = [];
-    for (let i = 0; i < rings; i++) { const r = 30 * Math.pow(1.115, i); for (let j = 0; j <= seg; j++) { const a = j / seg * Math.PI * 2; pos.push(Math.cos(a) * r, 0, Math.sin(a) * r); } }
-    for (let i = 0; i < rings - 1; i++) for (let j = 0; j < seg; j++) { const a = i * (seg + 1) + j, b = a + seg + 1; idx.push(a, a + 1, b, b, a + 1, b + 1); }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
-    this.object = new THREE.Mesh(g, new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: this.u, transparent: true, side: THREE.DoubleSide }));
-    this.object.frustumCulled = false; this.object.renderOrder = -5;
+    const rings = 74,
+      seg = 128,
+      pos = [],
+      idx = [];
+    for (let i = 0; i < rings; i++) {
+      const r = 30 * Math.pow(1.115, i);
+      for (let j = 0; j <= seg; j++) {
+        const a = (j / seg) * Math.PI * 2;
+        pos.push(Math.cos(a) * r, 0, Math.sin(a) * r);
+      }
+    }
+    for (let i = 0; i < rings - 1; i++)
+      for (let j = 0; j < seg; j++) {
+        const a = i * (seg + 1) + j,
+          b = a + seg + 1;
+        idx.push(a, a + 1, b, b, a + 1, b + 1);
+      }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setIndex(idx);
+    this.object = new THREE.Mesh(
+      g,
+      new THREE.ShaderMaterial({
+        vertexShader: VERT,
+        fragmentShader: FRAG,
+        uniforms: this.u,
+        transparent: true,
+        side: THREE.DoubleSide
+      })
+    );
+    this.object.frustumCulled = false;
+    this.object.renderOrder = -5;
     if (mirror) {
       this.rt = new THREE.WebGLRenderTarget(size * 2, size, { type: THREE.HalfFloatType, samples: 2 });
       this.cam = new THREE.PerspectiveCamera();
@@ -109,22 +147,55 @@ export class Coast {
 
   /** Render the scene upside down through the water plane. prepare(cam) lets effects re-aim at the mirrored camera. */
   reflect(scene, camera, prepare) {
-    if (!this.rt || !this.object.visible) { this.u.uHasMirror.value = 0; return; }
-    if (camera.position.y > 1500) { this.u.uHasMirror.value = 0; return; }
-    const c = this.cam, d = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion), up = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion);
-    c.fov = camera.fov; c.aspect = camera.aspect; c.near = 0.5; c.far = camera.far; c.updateProjectionMatrix();
+    if (!this.rt || !this.object.visible) {
+      this.u.uHasMirror.value = 0;
+      return;
+    }
+    if (camera.position.y > 1500) {
+      this.u.uHasMirror.value = 0;
+      return;
+    }
+    const c = this.cam,
+      d = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion),
+      up = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion);
+    c.fov = camera.fov;
+    c.aspect = camera.aspect;
+    c.near = 0.5;
+    c.far = camera.far;
+    c.updateProjectionMatrix();
     c.position.set(camera.position.x, -camera.position.y, camera.position.z);
-    c.layers.enable(1); d.y *= -1; up.y *= -1; c.up.copy(up).negate(); c.lookAt(c.position.clone().add(d)); c.updateMatrixWorld();
+    c.layers.enable(1);
+    d.y *= -1;
+    up.y *= -1;
+    c.up.copy(up).negate();
+    c.lookAt(c.position.clone().add(d));
+    c.updateMatrixWorld();
     prepare?.(c);
     this.object.visible = false;
-    const r = this.renderer, prev = r.getRenderTarget(), col = new THREE.Color(), al = r.getClearAlpha(); r.getClearColor(col);
-    r.setRenderTarget(this.rt); r.setClearColor(0x000000, 0); r.clear(true, true, false); r.render(scene, c);
-    r.setRenderTarget(prev); r.setClearColor(col, al);
+    const r = this.renderer,
+      prev = r.getRenderTarget(),
+      col = new THREE.Color(),
+      al = r.getClearAlpha();
+    r.getClearColor(col);
+    r.setRenderTarget(this.rt);
+    r.setClearColor(0x000000, 0);
+    r.clear(true, true, false);
+    r.render(scene, c);
+    r.setRenderTarget(prev);
+    r.setClearColor(col, al);
     this.object.visible = true;
-    this.u.uMirror.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse);
+    this.u.uMirror.value
+      .set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1)
+      .multiply(c.projectionMatrix)
+      .multiply(c.matrixWorldInverse);
     this.u.uHasMirror.value = 1;
     prepare?.(camera);
   }
 
-  dispose() { this.object.geometry.dispose(); this.object.material.dispose(); this.rt?.dispose(); this.object.removeFromParent(); }
+  dispose() {
+    this.object.geometry.dispose();
+    this.object.material.dispose();
+    this.rt?.dispose();
+    this.object.removeFromParent();
+  }
 }

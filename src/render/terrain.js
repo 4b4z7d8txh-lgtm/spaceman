@@ -5,9 +5,9 @@ import { loadTexture, loadHeights } from '../app/assets.js';
 import { SKY_GLSL, SHADE_GLSL } from './daylight.js';
 import { SHADOW_GLSL } from './shadow.js';
 
-const MICRO = 64;                                   // metres covered by the repeating fine-relief tile
+const MICRO = 64; // metres covered by the repeating fine-relief tile
 
-export const HEIGHT_GLSL = /* glsl */`
+export const HEIGHT_GLSL = /* glsl */ `
 uniform highp sampler2D tH0, tH1, tH2, tHm; uniform vec4 uT0, uT1, uT2; uniform vec2 uMi;
 float lerp4(vec4 h, vec2 f) { return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y); }
 float tap(highp sampler2D t, vec4 k, vec2 p) {
@@ -26,7 +26,7 @@ float groundHeight(vec2 p, float c) {
   float wm = 1.0 - smoothstep(0.35, 1.3, c); if (wm > 0.0) h += tapMicro(p) * uMi.x * wm; return h;
 }`;
 
-const VERT = /* glsl */`
+const VERT = /* glsl */ `
 precision highp float; precision highp int;
 ${HEIGHT_GLSL}
 uniform vec4 uBend; uniform vec3 uGrid; attribute vec3 aPatch; varying vec3 vP, vW;
@@ -38,7 +38,7 @@ void main() {
   gl_Position = projectionMatrix * viewMatrix * vec4(vW, 1.0);
 }`;
 
-const FRAG = /* glsl */`
+const FRAG = /* glsl */ `
 precision highp float; precision highp int;
 ${SKY_GLSL}${SHADOW_GLSL}${SHADE_GLSL}
 uniform sampler2D tN0, tN1, tN2, tM0, tM1, tM2, tMi, tA, tB, tC; uniform vec4 uT0, uT1, uT2, uSc, uPad; uniform vec2 uMi, uFar;
@@ -97,110 +97,366 @@ void main() {
 
 /** Runs the workers for one site and resolves with its tiles. step(n) reports finished parts out of 7. */
 export async function shapeGround(site, sun, step = () => {}) {
-  const tiles = [{ n: 1024, cell: 2 }, { n: 1024, cell: 6 }, { n: 1024, cell: site.far || 32 }], seed = site.seed || 1;
-  const dem = await Promise.all((site.dem || []).map(async (d) => { const { data, width } = await loadHeights(d.file), h = new Float32Array(data.length), k = d.step * 65535; for (let i = 0; i < h.length; i++) h[i] = data[i] * k + d.base; return { n: width, cell: d.cell, h }; })); step(1);
+  const tiles = [
+      { n: 1024, cell: 2 },
+      { n: 1024, cell: 6 },
+      { n: 1024, cell: site.far || 32 }
+    ],
+    seed = site.seed || 1;
+  const dem = await Promise.all(
+    (site.dem || []).map(async (d) => {
+      const { data, width } = await loadHeights(d.file),
+        h = new Float32Array(data.length),
+        k = d.step * 65535;
+      for (let i = 0; i < h.length; i++) h[i] = data[i] * k + d.base;
+      return { n: width, cell: d.cell, h };
+    })
+  );
+  step(1);
   const make = () => new Worker(new URL('../workers/terrain.worker.js', import.meta.url), { type: 'module' });
-  const run = (w, msg, move = []) => new Promise((ok, no) => { w.onmessage = ({ data }) => { if (data.step) step(1); else if (data.error) no(new Error(data.error)); else ok(data.done); }; w.onerror = (e) => no(new Error(e.message || 'terrain worker failed')); w.postMessage(msg, move); });
+  const run = (w, msg, move = []) =>
+    new Promise((ok, no) => {
+      w.onmessage = ({ data }) => {
+        if (data.step) step(1);
+        else if (data.error) no(new Error(data.error));
+        else ok(data.done);
+      };
+      w.onerror = (e) => no(new Error(e.message || 'terrain worker failed'));
+      w.postMessage(msg, move);
+    });
   const crew = tiles.map(make);
   try {
-    const fields = await Promise.all(tiles.map(async (_, level) => { const f = await run(crew[level], { job: 'shape', recipe: site.recipe, level, tiles, seed, dem }); step(1); return f; }));
-    const out = await run(crew[0], { job: 'light', recipe: site.recipe, tiles, fields, sun, seed }, fields.flatMap((f) => [f.h.buffer, f.rock.buffer, f.tone.buffer, f.third.buffer])); return out;
-  } finally { crew.forEach((w) => w.terminate()); }
+    const fields = await Promise.all(
+      tiles.map(async (_, level) => {
+        const f = await run(crew[level], { job: 'shape', recipe: site.recipe, level, tiles, seed, dem });
+        step(1);
+        return f;
+      })
+    );
+    const out = await run(
+      crew[0],
+      { job: 'light', recipe: site.recipe, tiles, fields, sun, seed },
+      fields.flatMap((f) => [f.h.buffer, f.rock.buffer, f.tone.buffer, f.third.buffer])
+    );
+    return out;
+  } finally {
+    crew.forEach((w) => w.terminate());
+  }
 }
 
 /** One square patch of the rings, overlapping its neighbours by a cell so that no gap can open between them. */
 function patch(n) {
-  const p = [], ix = [], w = n + 3; for (let j = 0; j < w; j++) for (let i = 0; i < w; i++) p.push(i - 1, 0, j - 1);
-  for (let j = 0; j < w - 1; j++) for (let i = 0; i < w - 1; i++) { const a = j * w + i, b = a + w, c = a + 1, d = b + 1; if ((i + j) & 1) ix.push(a, b, c, b, d, c); else ix.push(a, b, d, a, d, c); }
-  const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); return g;
+  const p = [],
+    ix = [],
+    w = n + 3;
+  for (let j = 0; j < w; j++) for (let i = 0; i < w; i++) p.push(i - 1, 0, j - 1);
+  for (let j = 0; j < w - 1; j++)
+    for (let i = 0; i < w - 1; i++) {
+      const a = j * w + i,
+        b = a + w,
+        c = a + 1,
+        d = b + 1;
+      if ((i + j) & 1) ix.push(a, b, c, b, d, c);
+      else ix.push(a, b, d, a, d, c);
+    }
+  const g = new THREE.InstancedBufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+  g.setIndex(ix);
+  return g;
 }
 
 export class Terrain {
   /** data: result of shapeGround. look: site.ground. */
   constructor(data, look, day, tier) {
-    this.data = data; this.day = day; const [t0, t1, t2] = data.tiles, mi = data.micro; this.micro = look.micro ?? 1;
-    const height = (t) => { const x = new THREE.DataTexture(t.h, t.n, t.n, THREE.RedFormat, THREE.FloatType); x.minFilter = x.magFilter = THREE.NearestFilter; x.needsUpdate = true; return x; };
-    const slopes = (t, wrap) => { const x = new THREE.DataTexture(t.mips[0].data, t.mips[0].width, t.mips[0].height); x.mipmaps = t.mips; x.generateMipmaps = false; x.magFilter = THREE.LinearFilter; x.minFilter = THREE.LinearMipmapLinearFilter; x.wrapS = x.wrapT = wrap; x.anisotropy = tier.aniso; x.needsUpdate = true; return x; };
-    const masks = (t, wrap) => { const x = new THREE.DataTexture(t.M, t.n, t.n); x.generateMipmaps = true; x.magFilter = THREE.LinearFilter; x.minFilter = THREE.LinearMipmapLinearFilter; x.wrapS = x.wrapT = wrap; x.needsUpdate = true; return x; };
-    const C = THREE.ClampToEdgeWrapping, X = THREE.MirroredRepeatWrapping, R = THREE.RepeatWrapping, tile = (t) => { const h = t.n * t.cell / 2; return new THREE.Vector4(t.cell, t.n, h * 0.82, h * 0.97); };
-    this.tiles = [t0, t1, t2].map((t) => ({ ...t, a: t.n * t.cell / 2 * 0.82, b: t.n * t.cell / 2 * 0.97 }));
-    const c3 = (a) => new THREE.Vector3(...a), A = look.a, B = look.b, K = look.c || look.b, N = tier.grid, base = 0.25, reach = t2.n * t2.cell * 0.75, L = Math.ceil(Math.log2(reach / (base * N / 2))) + 1;
-    this.u = {
-      ...day.u, tH0: { value: height(t0) }, tH1: { value: height(t1) }, tH2: { value: height(t2) }, tHm: { value: height(mi) }, uT0: { value: tile(t0) }, uT1: { value: tile(t1) }, uT2: { value: tile(t2) }, uMi: { value: new THREE.Vector2(this.micro, look.microShade ?? this.micro) },
-      tN0: { value: slopes(t0, C) }, tN1: { value: slopes(t1, C) }, tN2: { value: slopes(t2, X) }, tM0: { value: masks(t0, C) }, tM1: { value: masks(t1, C) }, tM2: { value: masks(t2, X) }, tMi: { value: slopes(mi, R) }, tA: { value: null }, tB: { value: null }, tC: { value: null },
-      uGrid: { value: new THREE.Vector3(base, N, L) }, uFar: { value: new THREE.Vector2(t2.cell * 15, look.farDetail ?? 0.75) }, uFirst: { value: 0 }, uSc: { value: new THREE.Vector4(A.scale || 2, B.scale || 3, K.scale || 2, 0) }, uPad: { value: new THREE.Vector4(0, 0, look.pad ?? 0, 0) },
-      uA1: { value: c3(A.dark) }, uA2: { value: c3(A.light) }, uB1: { value: c3(B.dark) }, uB2: { value: c3(B.light) }, uC1: { value: c3(K.dark) }, uC2: { value: c3(K.light) },
-      uRough: { value: new THREE.Vector3(A.rough ?? 1, B.rough ?? 1, K.rough ?? 1) }, uGloss: { value: new THREE.Vector3(A.gloss || 0, B.gloss || 0, K.gloss || 0) }, uDn: { value: new THREE.Vector3(A.bump ?? 0.9, B.bump ?? 1, K.bump ?? 0.9) }, uEmit: { value: c3(look.emit || [0, 0, 0]) }, uScan: { value: new THREE.Vector4(0, 0, 0, 0) }, uScanCol: { value: new THREE.Vector3(1, 1, 1) }
+    this.data = data;
+    this.day = day;
+    const [t0, t1, t2] = data.tiles,
+      mi = data.micro;
+    this.micro = look.micro ?? 1;
+    const height = (t) => {
+      const x = new THREE.DataTexture(t.h, t.n, t.n, THREE.RedFormat, THREE.FloatType);
+      x.minFilter = x.magFilter = THREE.NearestFilter;
+      x.needsUpdate = true;
+      return x;
     };
-    const geo = patch(N / 4), max = 16 + 12 * (L - 1); this.slots = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3); this.slots.setUsage(THREE.DynamicDrawUsage); geo.setAttribute('aPatch', this.slots); geo.instanceCount = 0;
-    this.mesh = new THREE.Mesh(geo, new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: this.u })); this.mesh.frustumCulled = false; this.object = new THREE.Group(); this.object.add(this.mesh);
-    this.N = N; this.L = L; this.base = base; this._box = new THREE.Box3(); this._fr = new THREE.Frustum(); this._pm = new THREE.Matrix4(); this.look = look; this.aniso = tier.aniso;
-    this.range = this.tiles.map((t) => { let lo = 1e9, hi = -1e9; for (const h of t.h) { if (h < lo) lo = h; if (h > hi) hi = h; } return [lo - 1, hi + 1]; });
+    const slopes = (t, wrap) => {
+      const x = new THREE.DataTexture(t.mips[0].data, t.mips[0].width, t.mips[0].height);
+      x.mipmaps = t.mips;
+      x.generateMipmaps = false;
+      x.magFilter = THREE.LinearFilter;
+      x.minFilter = THREE.LinearMipmapLinearFilter;
+      x.wrapS = x.wrapT = wrap;
+      x.anisotropy = tier.aniso;
+      x.needsUpdate = true;
+      return x;
+    };
+    const masks = (t, wrap) => {
+      const x = new THREE.DataTexture(t.M, t.n, t.n);
+      x.generateMipmaps = true;
+      x.magFilter = THREE.LinearFilter;
+      x.minFilter = THREE.LinearMipmapLinearFilter;
+      x.wrapS = x.wrapT = wrap;
+      x.needsUpdate = true;
+      return x;
+    };
+    const C = THREE.ClampToEdgeWrapping,
+      X = THREE.MirroredRepeatWrapping,
+      R = THREE.RepeatWrapping,
+      tile = (t) => {
+        const h = (t.n * t.cell) / 2;
+        return new THREE.Vector4(t.cell, t.n, h * 0.82, h * 0.97);
+      };
+    this.tiles = [t0, t1, t2].map((t) => ({ ...t, a: ((t.n * t.cell) / 2) * 0.82, b: ((t.n * t.cell) / 2) * 0.97 }));
+    const c3 = (a) => new THREE.Vector3(...a),
+      A = look.a,
+      B = look.b,
+      K = look.c || look.b,
+      N = tier.grid,
+      base = 0.25,
+      reach = t2.n * t2.cell * 0.75,
+      L = Math.ceil(Math.log2(reach / ((base * N) / 2))) + 1;
+    this.u = {
+      ...day.u,
+      tH0: { value: height(t0) },
+      tH1: { value: height(t1) },
+      tH2: { value: height(t2) },
+      tHm: { value: height(mi) },
+      uT0: { value: tile(t0) },
+      uT1: { value: tile(t1) },
+      uT2: { value: tile(t2) },
+      uMi: { value: new THREE.Vector2(this.micro, look.microShade ?? this.micro) },
+      tN0: { value: slopes(t0, C) },
+      tN1: { value: slopes(t1, C) },
+      tN2: { value: slopes(t2, X) },
+      tM0: { value: masks(t0, C) },
+      tM1: { value: masks(t1, C) },
+      tM2: { value: masks(t2, X) },
+      tMi: { value: slopes(mi, R) },
+      tA: { value: null },
+      tB: { value: null },
+      tC: { value: null },
+      uGrid: { value: new THREE.Vector3(base, N, L) },
+      uFar: { value: new THREE.Vector2(t2.cell * 15, look.farDetail ?? 0.75) },
+      uFirst: { value: 0 },
+      uSc: { value: new THREE.Vector4(A.scale || 2, B.scale || 3, K.scale || 2, 0) },
+      uPad: { value: new THREE.Vector4(0, 0, look.pad ?? 0, 0) },
+      uA1: { value: c3(A.dark) },
+      uA2: { value: c3(A.light) },
+      uB1: { value: c3(B.dark) },
+      uB2: { value: c3(B.light) },
+      uC1: { value: c3(K.dark) },
+      uC2: { value: c3(K.light) },
+      uRough: { value: new THREE.Vector3(A.rough ?? 1, B.rough ?? 1, K.rough ?? 1) },
+      uGloss: { value: new THREE.Vector3(A.gloss || 0, B.gloss || 0, K.gloss || 0) },
+      uDn: { value: new THREE.Vector3(A.bump ?? 0.9, B.bump ?? 1, K.bump ?? 0.9) },
+      uEmit: { value: c3(look.emit || [0, 0, 0]) },
+      uScan: { value: new THREE.Vector4(0, 0, 0, 0) },
+      uScanCol: { value: new THREE.Vector3(1, 1, 1) }
+    };
+    const geo = patch(N / 4),
+      max = 16 + 12 * (L - 1);
+    this.slots = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3);
+    this.slots.setUsage(THREE.DynamicDrawUsage);
+    geo.setAttribute('aPatch', this.slots);
+    geo.instanceCount = 0;
+    this.mesh = new THREE.Mesh(geo, new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: this.u }));
+    this.mesh.frustumCulled = false;
+    this.object = new THREE.Group();
+    this.object.add(this.mesh);
+    this.N = N;
+    this.L = L;
+    this.base = base;
+    this._box = new THREE.Box3();
+    this._fr = new THREE.Frustum();
+    this._pm = new THREE.Matrix4();
+    this.look = look;
+    this.aniso = tier.aniso;
+    this.range = this.tiles.map((t) => {
+      let lo = 1e9,
+        hi = -1e9;
+      for (const h of t.h) {
+        if (h < lo) lo = h;
+        if (h > hi) hi = h;
+      }
+      return [lo - 1, hi + 1];
+    });
   }
 
   /** Choose the patches this camera can see. Without a camera every patch is drawn, for views in all directions. */
   aim(cam, x = cam.position.x, z = cam.position.z) {
-    const { N, L, base } = this, q = N / 4, a = this.slots.array, bend = this.u.uBend.value.z; let n = 0; if (cam) this._fr.setFromProjectionMatrix(this._pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+    const { N, L, base } = this,
+      q = N / 4,
+      a = this.slots.array,
+      bend = this.u.uBend.value.z;
+    let n = 0;
+    if (cam) this._fr.setFromProjectionMatrix(this._pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
     for (let l = 0; l < L; l++) {
-      const c = base * 2 ** l, ox = Math.floor(x / (2 * c) + 0.5) * 2 * c, oz = Math.floor(z / (2 * c) + 0.5) * 2 * c, far = Math.max(Math.abs(x), Math.abs(z)) + N * c * 0.5, r = this.range[far < this.tiles[0].a ? 0 : far < this.tiles[1].a ? 1 : 2], sag = 2 * (N * c * 0.5) ** 2 * bend;
-      for (let j = -2; j < 2; j++) for (let i = -2; i < 2; i++) {
-        if (l && i >= -1 && i < 1 && j >= -1 && j < 1) continue;                    // the finer ring covers the middle
-        if (cam) { this._box.min.set(ox + (i * q - 2) * c, r[0] - sag, oz + (j * q - 2) * c); this._box.max.set(ox + ((i + 1) * q + 2) * c, r[1], oz + ((j + 1) * q + 2) * c); if (!this._fr.intersectsBox(this._box)) continue; }
-        a[n * 3] = i * q; a[n * 3 + 1] = j * q; a[n * 3 + 2] = l; n++;
-      }
+      const c = base * 2 ** l,
+        ox = Math.floor(x / (2 * c) + 0.5) * 2 * c,
+        oz = Math.floor(z / (2 * c) + 0.5) * 2 * c,
+        far = Math.max(Math.abs(x), Math.abs(z)) + N * c * 0.5,
+        r = this.range[far < this.tiles[0].a ? 0 : far < this.tiles[1].a ? 1 : 2],
+        sag = 2 * (N * c * 0.5) ** 2 * bend;
+      for (let j = -2; j < 2; j++)
+        for (let i = -2; i < 2; i++) {
+          if (l && i >= -1 && i < 1 && j >= -1 && j < 1) continue; // the finer ring covers the middle
+          if (cam) {
+            this._box.min.set(ox + (i * q - 2) * c, r[0] - sag, oz + (j * q - 2) * c);
+            this._box.max.set(ox + ((i + 1) * q + 2) * c, r[1], oz + ((j + 1) * q + 2) * c);
+            if (!this._fr.intersectsBox(this._box)) continue;
+          }
+          a[n * 3] = i * q;
+          a[n * 3 + 1] = j * q;
+          a[n * 3 + 2] = l;
+          n++;
+        }
     }
-    this.mesh.geometry.instanceCount = n; this.slots.needsUpdate = true;
+    this.mesh.geometry.instanceCount = n;
+    this.slots.needsUpdate = true;
   }
 
   async load() {
-    const k = this.look, get = (n) => loadTexture(`textures/ground/${n}.webp`, { srgb: false, repeat: true, aniso: this.aniso });
-    const [a, b, c] = await Promise.all([get(k.a.tex), get(k.b.tex), get((k.c || k.b).tex)]); this.u.tA.value = a; this.u.tB.value = b; this.u.tC.value = c; return this;
+    const k = this.look,
+      get = (n) => loadTexture(`textures/ground/${n}.webp`, { srgb: false, repeat: true, aniso: this.aniso });
+    const [a, b, c] = await Promise.all([get(k.a.tex), get(k.b.tex), get((k.c || k.b).tex)]);
+    this.u.tA.value = a;
+    this.u.tB.value = b;
+    this.u.tC.value = c;
+    return this;
   }
 
   /** Ground height in metres, the same surface the graphics card draws. */
   height(x, z) {
-    const r = Math.max(Math.abs(x), Math.abs(z)), [a, b, c] = this.tiles, w = (t) => { const e = Math.min(1, Math.max(0, (r - t.a) / (t.b - t.a))); return 1 - e * e * (3 - 2 * e); }, w0 = w(a), w1 = w(b); let h = 0;
-    if (w0 < 1) { if (w1 < 1) { const e = c.n * c.cell, m = (v) => { let q = (v / e + 0.5) % 2; if (q < 0) q += 2; return (0.5 - Math.abs(q - 1)) * e; }; h = look(c, m(x), m(z)); } if (w1 > 0) h += (look(b, x, z) - h) * w1; }
+    const r = Math.max(Math.abs(x), Math.abs(z)),
+      [a, b, c] = this.tiles,
+      w = (t) => {
+        const e = Math.min(1, Math.max(0, (r - t.a) / (t.b - t.a)));
+        return 1 - e * e * (3 - 2 * e);
+      },
+      w0 = w(a),
+      w1 = w(b);
+    let h = 0;
+    if (w0 < 1) {
+      if (w1 < 1) {
+        const e = c.n * c.cell,
+          m = (v) => {
+            let q = (v / e + 0.5) % 2;
+            if (q < 0) q += 2;
+            return (0.5 - Math.abs(q - 1)) * e;
+          };
+        h = look(c, m(x), m(z));
+      }
+      if (w1 > 0) h += (look(b, x, z) - h) * w1;
+    }
     if (w0 > 0) h += (look(a, x, z) - h) * w0;
-    const mi = this.data.micro, n = mi.n, u = x / mi.cell - 0.5, v = z / mi.cell - 0.5, i = Math.floor(u), j = Math.floor(v), f = u - i, g = v - j, i0 = i & (n - 1), j0 = (j & (n - 1)) * n, i1 = (i + 1) & (n - 1), j1 = ((j + 1) & (n - 1)) * n;
-    return h + ((mi.h[j0 + i0] * (1 - f) + mi.h[j0 + i1] * f) * (1 - g) + (mi.h[j1 + i0] * (1 - f) + mi.h[j1 + i1] * f) * g) * this.micro;
+    const mi = this.data.micro,
+      n = mi.n,
+      u = x / mi.cell - 0.5,
+      v = z / mi.cell - 0.5,
+      i = Math.floor(u),
+      j = Math.floor(v),
+      f = u - i,
+      g = v - j,
+      i0 = i & (n - 1),
+      j0 = (j & (n - 1)) * n,
+      i1 = (i + 1) & (n - 1),
+      j1 = ((j + 1) & (n - 1)) * n;
+    return (
+      h +
+      ((mi.h[j0 + i0] * (1 - f) + mi.h[j0 + i1] * f) * (1 - g) + (mi.h[j1 + i0] * (1 - f) + mi.h[j1 + i1] * f) * g) * this.micro
+    );
   }
 
   /** Height of the mesh as drawn for an eye at (ex, ez), whose squares grow with distance. Keeps far stones on the ground. */
   drawn(x, z, ex, ez) {
-    const d = Math.max(Math.abs(x - ex), Math.abs(z - ez)), H2 = this.N * 0.5, l = Math.max(0, Math.ceil(Math.log2(d / (H2 * 0.96) / this.base))), c = this.base * 2 ** l; if (c < 1) return this.height(x, z);
-    const m = Math.min(1, Math.max(0, (d / (c * H2) - 0.62) / 0.30)), k = c * (1 + m), a = this._mesh(x, z, c, k); return m > 0 ? a + (this._mesh(x, z, c * 2, k) - a) * m : a;
+    const d = Math.max(Math.abs(x - ex), Math.abs(z - ez)),
+      H2 = this.N * 0.5,
+      l = Math.max(0, Math.ceil(Math.log2(d / (H2 * 0.96) / this.base))),
+      c = this.base * 2 ** l;
+    if (c < 1) return this.height(x, z);
+    const m = Math.min(1, Math.max(0, (d / (c * H2) - 0.62) / 0.3)),
+      k = c * (1 + m),
+      a = this._mesh(x, z, c, k);
+    return m > 0 ? a + (this._mesh(x, z, c * 2, k) - a) * m : a;
   }
 
   _mesh(x, z, c, k) {
-    const i = Math.floor(x / c) * c, j = Math.floor(z / c) * c, f = (x - i) / c, g = (z - j) / c, a = this._coarse(i, j, k), b = this._coarse(i + c, j, k), e = this._coarse(i, j + c, k), h = this._coarse(i + c, j + c, k); return (a * (1 - f) + b * f) * (1 - g) + (e * (1 - f) + h * f) * g;
+    const i = Math.floor(x / c) * c,
+      j = Math.floor(z / c) * c,
+      f = (x - i) / c,
+      g = (z - j) / c,
+      a = this._coarse(i, j, k),
+      b = this._coarse(i + c, j, k),
+      e = this._coarse(i, j + c, k),
+      h = this._coarse(i + c, j + c, k);
+    return (a * (1 - f) + b * f) * (1 - g) + (e * (1 - f) + h * f) * g;
   }
 
   /** The shader's groundHeight without fine relief, for squares of size c. */
   _coarse(x, z, c) {
-    const r = Math.max(Math.abs(x), Math.abs(z)); let h = look(this.tiles[2], x, z);
-    for (let t = 1; t >= 0; t--) { const e = this.tiles[t], k = Math.min(1, Math.max(0, (r - e.a) / (e.b - e.a))), m = Math.min(1, Math.max(0, (c - e.cell * 4) / (e.cell * 6))), w = (1 - k * k * (3 - 2 * k)) * (1 - m * m * (3 - 2 * m)); if (w > 0) h += (look(e, x, z) - h) * w; }
+    const r = Math.max(Math.abs(x), Math.abs(z));
+    let h = look(this.tiles[2], x, z);
+    for (let t = 1; t >= 0; t--) {
+      const e = this.tiles[t],
+        k = Math.min(1, Math.max(0, (r - e.a) / (e.b - e.a))),
+        m = Math.min(1, Math.max(0, (c - e.cell * 4) / (e.cell * 6))),
+        w = (1 - k * k * (3 - 2 * k)) * (1 - m * m * (3 - 2 * m));
+      if (w > 0) h += (look(e, x, z) - h) * w;
+    }
     return h;
   }
 
   /** Average ground around a point, for standing things on. */
-  level(x, z, r = 0.6) { let s = 0; for (let i = 0; i < 6; i++) s += this.height(x + Math.cos(i * 1.047) * r, z + Math.sin(i * 1.047) * r); return s / 6; }
+  level(x, z, r = 0.6) {
+    let s = 0;
+    for (let i = 0; i < 6; i++) s += this.height(x + Math.cos(i * 1.047) * r, z + Math.sin(i * 1.047) * r);
+    return s / 6;
+  }
 
-  normal(x, z, e = 0.5, out = new THREE.Vector3()) { return out.set(this.height(x - e, z) - this.height(x + e, z), 2 * e, this.height(x, z - e) - this.height(x, z + e)).normalize(); }
+  normal(x, z, e = 0.5, out = new THREE.Vector3()) {
+    return out
+      .set(this.height(x - e, z) - this.height(x + e, z), 2 * e, this.height(x, z - e) - this.height(x, z + e))
+      .normalize();
+  }
 
   /** Material weights at a point: { rock, tone, third, sun } from 0 to 1. */
   mask(x, z) {
-    const r = Math.max(Math.abs(x), Math.abs(z)), t = r < this.tiles[0].a ? this.tiles[0] : r < this.tiles[1].a ? this.tiles[1] : this.tiles[2], i = Math.max(0, Math.min(t.n - 1, Math.floor(x / t.cell + t.n / 2))), j = Math.max(0, Math.min(t.n - 1, Math.floor(z / t.cell + t.n / 2))), k = (j * t.n + i) * 4, m = t.M, s = t.mips[0].data;
+    const r = Math.max(Math.abs(x), Math.abs(z)),
+      t = r < this.tiles[0].a ? this.tiles[0] : r < this.tiles[1].a ? this.tiles[1] : this.tiles[2],
+      i = Math.max(0, Math.min(t.n - 1, Math.floor(x / t.cell + t.n / 2))),
+      j = Math.max(0, Math.min(t.n - 1, Math.floor(z / t.cell + t.n / 2))),
+      k = (j * t.n + i) * 4,
+      m = t.M,
+      s = t.mips[0].data;
     return { rock: m[k] / 255, tone: m[k + 1] / 255, third: m[k + 2] / 255, sun: s[k + 3] / 255 };
   }
 
   /** Strength 0..1 of the swept patch under the ship. */
-  sweep(x, z, k) { this.u.uPad.value.x = x; this.u.uPad.value.y = z; this.u.uPad.value.w = k; }
+  sweep(x, z, k) {
+    this.u.uPad.value.x = x;
+    this.u.uPad.value.y = z;
+    this.u.uPad.value.w = k;
+  }
 
-  dispose() { this.mesh.geometry.dispose(); this.mesh.material.dispose(); for (const k of ['tH0', 'tH1', 'tH2', 'tHm', 'tN0', 'tN1', 'tN2', 'tM0', 'tM1', 'tM2', 'tMi']) this.u[k].value.dispose(); this.object.removeFromParent(); }
+  dispose() {
+    this.mesh.geometry.dispose();
+    this.mesh.material.dispose();
+    for (const k of ['tH0', 'tH1', 'tH2', 'tHm', 'tN0', 'tN1', 'tN2', 'tM0', 'tM1', 'tM2', 'tMi']) this.u[k].value.dispose();
+    this.object.removeFromParent();
+  }
 }
 
 function look(t, x, z) {
-  const n = t.n; let u = x / t.cell + n / 2 - 0.5, v = z / t.cell + n / 2 - 0.5; u = u < 0 ? 0 : u > n - 1.001 ? n - 1.001 : u; v = v < 0 ? 0 : v > n - 1.001 ? n - 1.001 : v;
-  const i = Math.floor(u), j = Math.floor(v), f = u - i, g = v - j, k = j * n + i, h = t.h; return (h[k] * (1 - f) + h[k + 1] * f) * (1 - g) + (h[k + n] * (1 - f) + h[k + n + 1] * f) * g;
+  const n = t.n;
+  let u = x / t.cell + n / 2 - 0.5,
+    v = z / t.cell + n / 2 - 0.5;
+  u = u < 0 ? 0 : u > n - 1.001 ? n - 1.001 : u;
+  v = v < 0 ? 0 : v > n - 1.001 ? n - 1.001 : v;
+  const i = Math.floor(u),
+    j = Math.floor(v),
+    f = u - i,
+    g = v - j,
+    k = j * n + i,
+    h = t.h;
+  return (h[k] * (1 - f) + h[k + 1] * f) * (1 - g) + (h[k + n] * (1 - f) + h[k + n + 1] * f) * g;
 }

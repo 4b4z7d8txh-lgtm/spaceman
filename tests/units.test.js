@@ -1,8 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { content } from './setup.js';
-const { settings } = await import('../src/app/settings.js'), { render, fmt } = await import('../src/app/units.js');
-const plain = (s) => s.replace(/\u00a0/g, ' '), as = (units, text, mode) => { settings.units = units; return plain(render(text, mode)); };
+const { settings } = await import('../src/app/settings.js'),
+  { render, fmt } = await import('../src/app/units.js');
+const plain = (s) => s.replace(/\u00a0/g, ' '),
+  as = (units, text, mode) => {
+    settings.units = units;
+    return plain(render(text, mode));
+  };
 
 test('metric text is left as written', () => {
   assert.equal(as('metric', 'It is [[21.9 km]] high.'), 'It is 21.9 km high.');
@@ -31,12 +36,27 @@ test('speech spells everything out', () => {
 });
 
 test('every unit token in the content is understood', () => {
-  const text = JSON.stringify(content), tokens = [...text.matchAll(/\[\[[^\]]*\]\]/g)].map((m) => m[0]); assert.ok(tokens.length > 300);
-  for (const units of ['metric', 'imperial']) for (const t of tokens) { const out = as(units, t); assert.ok(!out.includes('[['), t); assert.ok(!/NaN|undefined/.test(out), `${t} gives ${out}`); }
-  settings.units = 'imperial'; for (const t of tokens) assert.notEqual(as('imperial', t), as('metric', t), `${t} is not converted`);
+  const text = JSON.stringify(content),
+    tokens = [...text.matchAll(/\[\[[^\]]*\]\]/g)].map((m) => m[0]);
+  assert.ok(tokens.length > 300);
+  for (const units of ['metric', 'imperial'])
+    for (const t of tokens) {
+      const out = as(units, t);
+      assert.ok(!out.includes('[['), t);
+      assert.ok(!/NaN|undefined/.test(out), `${t} gives ${out}`);
+    }
+  settings.units = 'imperial';
+  for (const t of tokens) assert.notEqual(as('imperial', t), as('metric', t), `${t} is not converted`);
 });
 
 test('live read-outs switch units', () => {
-  settings.units = 'metric'; assert.equal(fmt.length(1500), '1.5 km'); assert.equal(fmt.temp(-63), '−63 °C'); assert.equal(fmt.pressure(0), 'Vacuum'); assert.equal(fmt.pressure(9.2e6), '92 bar');
-  settings.units = 'imperial'; assert.equal(fmt.temp(0), '32 °F'); assert.match(fmt.length(1609.344 * 2), /^2 mi$/); settings.units = 'metric';
+  settings.units = 'metric';
+  assert.equal(fmt.length(1500), '1.5 km');
+  assert.equal(fmt.temp(-63), '−63 °C');
+  assert.equal(fmt.pressure(0), 'Vacuum');
+  assert.equal(fmt.pressure(9.2e6), '92 bar');
+  settings.units = 'imperial';
+  assert.equal(fmt.temp(0), '32 °F');
+  assert.match(fmt.length(1609.344 * 2), /^2 mi$/);
+  settings.units = 'metric';
 });

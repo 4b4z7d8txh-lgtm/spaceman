@@ -1,6 +1,6 @@
 // Shared GLSL building blocks.
 
-export const NOISE = /* glsl */`
+export const NOISE = /* glsl */ `
 float hash11(float p) { p = fract(p * 0.1031); p *= p + 33.33; p *= p + p; return fract(p); }
 float hash12(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 vec2 hash22(vec2 p) { vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973)); q += dot(q, q.yzx + 33.33); return fract((q.xx + q.yz) * q.zy); }
@@ -21,7 +21,7 @@ float fbm3(vec3 p) { float s = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { s += 
 
 // Single scattering through an exponential atmosphere around a unit sphere.
 // Lengths are in planet radii. Optical depth towards the Sun uses Schueler's Chapman approximation.
-export const ATMOSPHERE = /* glsl */`
+export const ATMOSPHERE = /* glsl */ `
 uniform vec3 uBetaR; uniform float uHR;
 uniform vec3 uBetaM; uniform vec3 uBetaMx; uniform float uHM; uniform float uG;
 uniform vec3 uBetaA; uniform vec2 uAbs;      // absorbing layer: centre height, half width
@@ -82,9 +82,17 @@ vec3 scatter(vec3 o, vec3 d, float t0, float t1, vec3 l, int steps, float jitter
 
 /** Default "no atmosphere" uniforms, overwritten by a world's recipe. */
 export const atmosphereUniforms = (a = {}) => ({
-  uBetaR: { value: a.betaR || [0, 0, 0] }, uHR: { value: a.hR || 0.0013 },
-  uBetaM: { value: a.betaM || [0, 0, 0] }, uBetaMx: { value: a.betaMx || a.betaM || [0, 0, 0] }, uHM: { value: a.hM || 0.0002 }, uG: { value: a.g ?? 0.76 },
-  uBetaA: { value: a.betaA || [0, 0, 0] }, uAbs: { value: a.abs || [0.004, 0.0024] },
-  uAtmTop: { value: a.top || 1.0001 }, uAtmSun: { value: a.sun ?? 20 }, uMs: { value: a.ms || [0, 0, 0] }, uMsH: { value: a.msH || 0.003 }
+  uBetaR: { value: a.betaR || [0, 0, 0] },
+  uHR: { value: a.hR || 0.0013 },
+  uBetaM: { value: a.betaM || [0, 0, 0] },
+  uBetaMx: { value: a.betaMx || a.betaM || [0, 0, 0] },
+  uHM: { value: a.hM || 0.0002 },
+  uG: { value: a.g ?? 0.76 },
+  uBetaA: { value: a.betaA || [0, 0, 0] },
+  uAbs: { value: a.abs || [0.004, 0.0024] },
+  uAtmTop: { value: a.top || 1.0001 },
+  uAtmSun: { value: a.sun ?? 20 },
+  uMs: { value: a.ms || [0, 0, 0] },
+  uMsH: { value: a.msH || 0.003 }
 });
 export const ATMOSPHERE_KEYS = Object.keys(atmosphereUniforms());

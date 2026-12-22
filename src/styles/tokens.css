@@ -1,10 +1,46 @@
-@font-face { font-family: 'Archivo'; src: url('/fonts/archivo-var.woff2') format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
-@font-face { font-family: 'Atkinson Hyperlegible Next'; src: url('/fonts/atkinson-next-var.woff2') format('woff2'); font-weight: 200 800; font-display: swap; }
-@font-face { font-family: 'B612'; src: url('/fonts/b612-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
-@font-face { font-family: 'B612'; src: url('/fonts/b612-700.woff2') format('woff2'); font-weight: 700; font-display: swap; }
-@font-face { font-family: 'B612 Mono'; src: url('/fonts/b612-mono-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
-@font-face { font-family: 'OpenDyslexic'; src: url('/fonts/opendyslexic-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
-@font-face { font-family: 'OpenDyslexic'; src: url('/fonts/opendyslexic-700.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+@font-face {
+  font-family: 'Archivo';
+  src: url('/fonts/archivo-var.woff2') format('woff2');
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  src: url('/fonts/atkinson-next-var.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'B612';
+  src: url('/fonts/b612-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'B612';
+  src: url('/fonts/b612-700.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'B612 Mono';
+  src: url('/fonts/b612-mono-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'OpenDyslexic';
+  src: url('/fonts/opendyslexic-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'OpenDyslexic';
+  src: url('/fonts/opendyslexic-700.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
 
 :root {
   --text-scale: 1;
@@ -12,11 +48,11 @@
   --ink-2: #b9b4ab;
   --ink-3: #928e86;
   --void: #07080a;
-  --glass: rgba(9, 10, 12, .74);
+  --glass: rgba(9, 10, 12, 0.74);
   --panel: #0d0e11;
   --panel-2: #15171b;
-  --line: rgba(236, 232, 225, .15);
-  --line-2: rgba(236, 232, 225, .34);
+  --line: rgba(236, 232, 225, 0.15);
+  --line-2: rgba(236, 232, 225, 0.34);
   --accent: #9dbbd8;
   --good: #a8c9a0;
   --warn: #e3b06f;
@@ -25,7 +61,7 @@
   --body: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
   --instrument: 'B612', system-ui, sans-serif;
   --mono: 'B612 Mono', ui-monospace, monospace;
-  --ease: cubic-bezier(.22, .7, .2, 1);
+  --ease: cubic-bezier(0.22, 0.7, 0.2, 1);
   --r: 5px;
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-r: env(safe-area-inset-right, 0px);

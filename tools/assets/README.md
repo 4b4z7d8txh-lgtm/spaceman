@@ -33,7 +33,7 @@ Each script reads `SPACEMAN_RAW` and writes into `public/`. The first four accep
 | Script | Makes | From |
 | --- | --- | --- |
 | `build_maps.py` | Colour and normal maps of 17 worlds | Space agency mosaics and elevation models |
-| `build_procedural.py` | Saturn, Uranus, Neptune, Titania, Miranda | Computed. No licensed map exists, or the real one covers only part of the surface |
+| `build_procedural.py` | Saturn, Uranus, Neptune, Titania, Miranda, and the haze of Titan | Computed. No map with a clear licence exists, or the real one covers only part of the surface |
 | `build_dems.py` | Ground at Taurus-Littrow, Tranquility and Jezero | Orbiter elevation models |
 | `build_detail.py` | Close-up ground textures (dust, rock, ice, sand and more) | Computed |
 | `build_sky.py` | Star list and Milky Way | Hipparcos catalogue, Tycho sky images |

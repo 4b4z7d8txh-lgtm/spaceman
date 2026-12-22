@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { NOISE } from './glsl.js';
 
-const SURF_FRAG = /* glsl */`
+const SURF_FRAG = /* glsl */ `
 precision highp float; varying vec3 vP; uniform vec3 uCam; uniform float uTime, uMode, uGain, uWarm;
 ${NOISE}
 vec3 warp(vec3 p, float t) { return vec3(fbm3(p + t), fbm3(p + 17.3 - t), fbm3(p + 41.7 + t * 0.7)) - 0.48; }
@@ -61,7 +61,7 @@ void main() {
   gl_FragColor = vec4(mix(vis, euv, uMode) * uGain, 1.0);
 }`;
 
-const CORONA_FRAG = /* glsl */`
+const CORONA_FRAG = /* glsl */ `
 precision highp float; varying vec2 vQ; uniform float uTime, uMode, uGain, uScale;
 ${NOISE}
 float arc(vec2 p, float ang, float h, float w, float th) { // one magnetic loop on the limb
@@ -93,16 +93,35 @@ void main() {
 export class Sun {
   constructor() {
     this.object = new THREE.Group();
-    this.u = { uTime: { value: 0 }, uMode: { value: 0 }, uGain: { value: 1 }, uWarm: { value: 0 }, uCam: { value: new THREE.Vector3(0, 0, 5) }, uScale: { value: 6 } };
-    this.mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 128, 64), new THREE.ShaderMaterial({
-      vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: SURF_FRAG, uniforms: this.u
-    }));
-    this.corona = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
-      vertexShader: `varying vec2 vQ; uniform float uScale; void main(){ vQ = position.xy; vec4 c = modelViewMatrix * vec4(0., 0., 0., 1.); float s = length(modelMatrix[0].xyz);
+    this.u = {
+      uTime: { value: 0 },
+      uMode: { value: 0 },
+      uGain: { value: 1 },
+      uWarm: { value: 0 },
+      uCam: { value: new THREE.Vector3(0, 0, 5) },
+      uScale: { value: 6 }
+    };
+    this.mesh = new THREE.Mesh(
+      new THREE.SphereGeometry(1, 128, 64),
+      new THREE.ShaderMaterial({
+        vertexShader:
+          'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+        fragmentShader: SURF_FRAG,
+        uniforms: this.u
+      })
+    );
+    this.corona = new THREE.Mesh(
+      new THREE.PlaneGeometry(2, 2),
+      new THREE.ShaderMaterial({
+        vertexShader: `varying vec2 vQ; uniform float uScale; void main(){ vQ = position.xy; vec4 c = modelViewMatrix * vec4(0., 0., 0., 1.); float s = length(modelMatrix[0].xyz);
         c.xy += position.xy * uScale * s; gl_Position = projectionMatrix * c; }`,
-      fragmentShader: CORONA_FRAG, uniforms: this.u, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
-    }));
+        fragmentShader: CORONA_FRAG,
+        uniforms: this.u,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      })
+    );
     this.corona.frustumCulled = false;
     this.corona.renderOrder = 2;
     this.object.add(this.mesh, this.corona);
@@ -117,11 +136,18 @@ export class Sun {
   }
 
   /** 0 = white light, 1 = extreme ultraviolet */
-  set mode(v) { this.u.uMode.value = v; }
-  get mode() { return this.u.uMode.value; }
+  set mode(v) {
+    this.u.uMode.value = v;
+  }
+  get mode() {
+    return this.u.uMode.value;
+  }
 
   dispose() {
-    this.mesh.geometry.dispose(); this.mesh.material.dispose(); this.corona.geometry.dispose(); this.corona.material.dispose();
+    this.mesh.geometry.dispose();
+    this.mesh.material.dispose();
+    this.corona.geometry.dispose();
+    this.corona.material.dispose();
     this.object.removeFromParent();
   }
 }

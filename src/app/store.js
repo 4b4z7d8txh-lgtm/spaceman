@@ -8,14 +8,14 @@ const fresh = () => ({
   firstRunDone: false,
   launched: false,
   tutorial: {},
-  cards: {},        // cardId -> { at }
-  cardLevel: {},    // cardId -> 'explorer' | 'scientist', the reader's last choice for that card
-  visited: {},      // worldId -> { orbit, surface, landings }
-  quiz: {},         // worldId -> { explorer: best, scientist: best }
-  auto: 0,          // reading-level score used by Auto mode
-  met: 0,           // mission elapsed time in seconds
+  cards: {}, // cardId -> { at }
+  cardLevel: {}, // cardId -> 'explorer' | 'scientist', the reader's last choice for that card
+  visited: {}, // worldId -> { orbit, surface, landings }
+  quiz: {}, // worldId -> { explorer: best, scientist: best }
+  auto: 0, // reading-level score used by Auto mode
+  met: 0, // mission elapsed time in seconds
   log: [],
-  last: null        // last world visited
+  last: null // last world visited
 });
 
 let memory = null;
@@ -24,7 +24,9 @@ function read() {
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) return { ...fresh(), ...JSON.parse(raw) };
-  } catch { /* private mode or blocked storage */ }
+  } catch {
+    /* private mode or blocked storage */
+  }
   return fresh();
 }
 
@@ -35,12 +37,19 @@ export function persist(now = false) {
   clearTimeout(timer);
   const write = () => {
     memory = JSON.stringify(save);
-    try { localStorage.setItem(KEY, memory); } catch { /* keep the in-memory copy */ }
+    try {
+      localStorage.setItem(KEY, memory);
+    } catch {
+      /* keep the in-memory copy */
+    }
   };
-  if (now) write(); else timer = setTimeout(write, 250);
+  if (now) write();
+  else timer = setTimeout(write, 250);
 }
 
-export function hasCard(id) { return !!save.cards[id]; }
+export function hasCard(id) {
+  return !!save.cards[id];
+}
 
 export function collectCard(id) {
   if (save.cards[id]) return false;
@@ -77,4 +86,6 @@ export function resetProgress() {
 }
 
 addEventListener('pagehide', () => persist(true));
-document.addEventListener('visibilitychange', () => { if (document.hidden) persist(true); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) persist(true);
+});

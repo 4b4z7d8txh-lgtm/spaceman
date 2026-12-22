@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { noiseVolume } from './noise3d.js';
 
-const FRAG = /* glsl */`
+const FRAG = /* glsl */ `
 precision highp float; precision highp sampler3D;
 uniform sampler3D tNoise; uniform vec3 uCamL; uniform float uTime, uThrottle, uLen, uR0, uSpread, uVac, uNozzles, uRing, uGain, uSunlit, uFlow; uniform int uSteps;
 uniform vec3 uCore, uMid, uEdge; uniform vec3 uSunCol; uniform sampler2D tDepth; uniform vec2 uRes, uNF; uniform float uSoftZ;
@@ -57,30 +57,98 @@ void main() {
 
 export class Plume {
   /** r0: exit radius of the engine cluster in metres. nozzles and ring lay out the separate jets near the exit. */
-  constructor(renderer, { r0 = 2, length = 60, spread = 0.9, nozzles = 1, ring = 0, gain = 9, steps = 22, core = [1.0, 0.90, 0.70], mid = [1.0, 0.56, 0.19], edge = [1.0, 0.24, 0.05], flow = 2.2, depth = null, halo = 0 } = {}) {
+  constructor(
+    renderer,
+    {
+      r0 = 2,
+      length = 60,
+      spread = 0.9,
+      nozzles = 1,
+      ring = 0,
+      gain = 9,
+      steps = 22,
+      core = [1.0, 0.9, 0.7],
+      mid = [1.0, 0.56, 0.19],
+      edge = [1.0, 0.24, 0.05],
+      flow = 2.2,
+      depth = null,
+      halo = 0
+    } = {}
+  ) {
     this.u = {
-      uSoftZ: { value: 0 }, ...(depth || { tDepth: { value: null }, uRes: { value: new THREE.Vector2(1, 1) }, uNF: { value: new THREE.Vector2(0.1, 1000) } }),
-      tNoise: { value: noiseVolume(renderer) }, uCamL: { value: new THREE.Vector3() }, uTime: { value: 0 }, uThrottle: { value: 0 }, uLen: { value: length }, uR0: { value: r0 },
-      uSpread: { value: spread }, uVac: { value: 0 }, uNozzles: { value: nozzles }, uRing: { value: ring }, uGain: { value: gain }, uSteps: { value: Math.max(8, Math.round(steps)) },
-      uCore: { value: new THREE.Color(...core) }, uMid: { value: new THREE.Color(...mid) }, uEdge: { value: new THREE.Color(...edge) }, uSunlit: { value: 0 }, uSunCol: { value: new THREE.Color(1, 1, 1) }, uFlow: { value: flow }
+      uSoftZ: { value: 0 },
+      ...(depth || {
+        tDepth: { value: null },
+        uRes: { value: new THREE.Vector2(1, 1) },
+        uNF: { value: new THREE.Vector2(0.1, 1000) }
+      }),
+      tNoise: { value: noiseVolume(renderer) },
+      uCamL: { value: new THREE.Vector3() },
+      uTime: { value: 0 },
+      uThrottle: { value: 0 },
+      uLen: { value: length },
+      uR0: { value: r0 },
+      uSpread: { value: spread },
+      uVac: { value: 0 },
+      uNozzles: { value: nozzles },
+      uRing: { value: ring },
+      uGain: { value: gain },
+      uSteps: { value: Math.max(8, Math.round(steps)) },
+      uCore: { value: new THREE.Color(...core) },
+      uMid: { value: new THREE.Color(...mid) },
+      uEdge: { value: new THREE.Color(...edge) },
+      uSunlit: { value: 0 },
+      uSunCol: { value: new THREE.Color(1, 1, 1) },
+      uFlow: { value: flow }
     };
-    const g = new THREE.CylinderGeometry(1, 1, 1, 24, 1); g.translate(0, -0.5, 0);
-    this.object = new THREE.Mesh(g, new THREE.ShaderMaterial({
-      uniforms: this.u, side: THREE.BackSide, transparent: true, depthWrite: false,
-      vertexShader: `uniform float uLen, uR0, uSpread; varying vec3 vP, vV; varying float vRb; void main() { vRb = uR0 * (1.0 + uSpread) * 1.12; vP = vec3(position.x * vRb * 1.06, position.y * uLen, position.z * vRb * 1.06); vV = (modelViewMatrix * vec4(vP, 1.0)).xyz; gl_Position = projectionMatrix * vec4(vV, 1.0); }`,
-      fragmentShader: FRAG, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor
-    }));
-    this.object.frustumCulled = false; this.object.renderOrder = 25;
-    if (depth) { this.object.layers.set(1); this.object.onBeforeRender = (r, sc, cam) => { this.u.uSoftZ.value = cam.layers.mask === 2 ? 1 : 0; }; }
+    const g = new THREE.CylinderGeometry(1, 1, 1, 24, 1);
+    g.translate(0, -0.5, 0);
+    this.object = new THREE.Mesh(
+      g,
+      new THREE.ShaderMaterial({
+        uniforms: this.u,
+        side: THREE.BackSide,
+        transparent: true,
+        depthWrite: false,
+        vertexShader: `uniform float uLen, uR0, uSpread; varying vec3 vP, vV; varying float vRb; void main() { vRb = uR0 * (1.0 + uSpread) * 1.12; vP = vec3(position.x * vRb * 1.06, position.y * uLen, position.z * vRb * 1.06); vV = (modelViewMatrix * vec4(vP, 1.0)).xyz; gl_Position = projectionMatrix * vec4(vV, 1.0); }`,
+        fragmentShader: FRAG,
+        blending: THREE.CustomBlending,
+        blendSrc: THREE.OneFactor,
+        blendDst: THREE.OneMinusSrcAlphaFactor
+      })
+    );
+    this.object.frustumCulled = false;
+    this.object.renderOrder = 25;
+    if (depth) {
+      this.object.layers.set(1);
+      this.object.onBeforeRender = (r, sc, cam) => {
+        this.u.uSoftZ.value = cam.layers.mask === 2 ? 1 : 0;
+      };
+    }
     this._inv = new THREE.Matrix4();
     if (halo) {
       // Glare: light spilling into haze and the lens around the flame.
-      this.halo = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
-        uniforms: { uSize: { value: halo }, uCol: { value: new THREE.Color(...mid) }, uAmt: { value: 0 } }, transparent: true, depthWrite: false, depthTest: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor,
-        vertexShader: 'uniform float uSize; varying vec2 vQ; void main() { vQ = position.xy; vec4 c = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0); c.xy += position.xy * uSize; gl_Position = projectionMatrix * c; }',
-        fragmentShader: 'uniform vec3 uCol; uniform float uAmt; varying vec2 vQ; void main() { float r = length(vQ); float k = 1.0 - r; float g = (exp(-r * 8.0) * 1.1 + exp(-r * 3.2) * 0.13) * k * k * step(0.0, k); gl_FragColor = vec4(uCol * g * uAmt, 0.0); }'
-      }));
-      this.halo.position.y = -length * 0.16; this.halo.frustumCulled = false; this.halo.renderOrder = 26; if (depth) this.halo.layers.set(1); this.object.add(this.halo);
+      this.halo = new THREE.Mesh(
+        new THREE.PlaneGeometry(2, 2),
+        new THREE.ShaderMaterial({
+          uniforms: { uSize: { value: halo }, uCol: { value: new THREE.Color(...mid) }, uAmt: { value: 0 } },
+          transparent: true,
+          depthWrite: false,
+          depthTest: false,
+          blending: THREE.CustomBlending,
+          blendSrc: THREE.OneFactor,
+          blendDst: THREE.OneFactor,
+          vertexShader:
+            'uniform float uSize; varying vec2 vQ; void main() { vQ = position.xy; vec4 c = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0); c.xy += position.xy * uSize; gl_Position = projectionMatrix * c; }',
+          fragmentShader:
+            'uniform vec3 uCol; uniform float uAmt; varying vec2 vQ; void main() { float r = length(vQ); float k = 1.0 - r; float g = (exp(-r * 8.0) * 1.1 + exp(-r * 3.2) * 0.13) * k * k * step(0.0, k); gl_FragColor = vec4(uCol * g * uAmt, 0.0); }'
+        })
+      );
+      this.halo.position.y = -length * 0.16;
+      this.halo.frustumCulled = false;
+      this.halo.renderOrder = 26;
+      if (depth) this.halo.layers.set(1);
+      this.object.add(this.halo);
     }
   }
 
@@ -100,8 +168,18 @@ export class Plume {
     this._inv.copy(this.object.matrixWorld).invert();
     this.u.uCamL.value.setFromMatrixPosition(camera.matrixWorld).applyMatrix4(this._inv);
     this.u.uTime.value = time;
-    if (this.halo) { const d = this.u.uCamL.value.length(); this.halo.material.uniforms.uAmt.value = this.u.uThrottle.value * (1 - this.u.uVac.value * 0.85) * 1.4 * Math.min(1, Math.max(0.10, d / 260)); }
+    if (this.halo) {
+      const d = this.u.uCamL.value.length();
+      this.halo.material.uniforms.uAmt.value =
+        this.u.uThrottle.value * (1 - this.u.uVac.value * 0.85) * 1.4 * Math.min(1, Math.max(0.1, d / 260));
+    }
   }
 
-  dispose() { this.halo?.geometry.dispose(); this.halo?.material.dispose(); this.object.geometry.dispose(); this.object.material.dispose(); this.object.removeFromParent(); }
+  dispose() {
+    this.halo?.geometry.dispose();
+    this.halo?.material.dispose();
+    this.object.geometry.dispose();
+    this.object.material.dispose();
+    this.object.removeFromParent();
+  }
 }

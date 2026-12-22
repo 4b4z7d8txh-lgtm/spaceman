@@ -19,18 +19,63 @@ const TABLE = {
 };
 
 const SHORT = {
-  km: 'km', m: 'm', cm: 'cm', mm: 'mm', 'km/h': 'km/h', 'km/s': 'km/s', 'm/s': 'm/s', 'm/s2': 'm/s²', kg: 'kg', t: 't', km2: 'km²', km3: 'km³',
-  bar: 'bar', C: '°C', F: '°F', mi: 'mi', ft: 'ft', in: 'in', mph: 'mph', 'mi/s': 'mi/s', 'ft/s': 'ft/s', 'ft/s2': 'ft/s²', lb: 'lb', ton: 'tons', mi2: 'sq mi', mi3: 'cu mi', psi: 'psi'
+  km: 'km',
+  m: 'm',
+  cm: 'cm',
+  mm: 'mm',
+  'km/h': 'km/h',
+  'km/s': 'km/s',
+  'm/s': 'm/s',
+  'm/s2': 'm/s²',
+  kg: 'kg',
+  t: 't',
+  km2: 'km²',
+  km3: 'km³',
+  bar: 'bar',
+  C: '°C',
+  F: '°F',
+  mi: 'mi',
+  ft: 'ft',
+  in: 'in',
+  mph: 'mph',
+  'mi/s': 'mi/s',
+  'ft/s': 'ft/s',
+  'ft/s2': 'ft/s²',
+  lb: 'lb',
+  ton: 'tons',
+  mi2: 'sq mi',
+  mi3: 'cu mi',
+  psi: 'psi'
 };
 
 const WORDS = {
-  km: ['kilometre', 'kilometres'], m: ['metre', 'metres'], cm: ['centimetre', 'centimetres'], mm: ['millimetre', 'millimetres'],
-  'km/h': ['kilometre an hour', 'kilometres an hour'], 'km/s': ['kilometre a second', 'kilometres a second'], 'm/s': ['metre a second', 'metres a second'],
-  'm/s2': ['metre per second squared', 'metres per second squared'], kg: ['kilogram', 'kilograms'], t: ['tonne', 'tonnes'],
-  km2: ['square kilometre', 'square kilometres'], km3: ['cubic kilometre', 'cubic kilometres'], bar: ['bar', 'bars'],
-  C: ['degree Celsius', 'degrees Celsius'], F: ['degree Fahrenheit', 'degrees Fahrenheit'], mi: ['mile', 'miles'], ft: ['foot', 'feet'], in: ['inch', 'inches'],
-  mph: ['mile an hour', 'miles an hour'], 'mi/s': ['mile a second', 'miles a second'], 'ft/s': ['foot a second', 'feet a second'], 'ft/s2': ['foot per second squared', 'feet per second squared'],
-  lb: ['pound', 'pounds'], ton: ['ton', 'tons'], mi2: ['square mile', 'square miles'], mi3: ['cubic mile', 'cubic miles'], psi: ['pound per square inch', 'pounds per square inch']
+  km: ['kilometre', 'kilometres'],
+  m: ['metre', 'metres'],
+  cm: ['centimetre', 'centimetres'],
+  mm: ['millimetre', 'millimetres'],
+  'km/h': ['kilometre an hour', 'kilometres an hour'],
+  'km/s': ['kilometre a second', 'kilometres a second'],
+  'm/s': ['metre a second', 'metres a second'],
+  'm/s2': ['metre per second squared', 'metres per second squared'],
+  kg: ['kilogram', 'kilograms'],
+  t: ['tonne', 'tonnes'],
+  km2: ['square kilometre', 'square kilometres'],
+  km3: ['cubic kilometre', 'cubic kilometres'],
+  bar: ['bar', 'bars'],
+  C: ['degree Celsius', 'degrees Celsius'],
+  F: ['degree Fahrenheit', 'degrees Fahrenheit'],
+  mi: ['mile', 'miles'],
+  ft: ['foot', 'feet'],
+  in: ['inch', 'inches'],
+  mph: ['mile an hour', 'miles an hour'],
+  'mi/s': ['mile a second', 'miles a second'],
+  'ft/s': ['foot a second', 'feet a second'],
+  'ft/s2': ['foot per second squared', 'feet per second squared'],
+  lb: ['pound', 'pounds'],
+  ton: ['ton', 'tons'],
+  mi2: ['square mile', 'square miles'],
+  mi3: ['cubic mile', 'cubic miles'],
+  psi: ['pound per square inch', 'pounds per square inch']
 };
 
 export const imperial = () => settings.units === 'imperial';
@@ -64,17 +109,28 @@ export function convert(numText, unit) {
 
 /** [[149.6 million km]]: the scale word stays, unless the converted number drops below one. */
 function scaled(numText, scale, unit, mode) {
-  const rule = TABLE[unit], short = mode === 'speech' || mode === 'long' ? WORDS : null, name = (u) => (short && WORDS[u] ? WORDS[u][1] : SHORT[u] || u);
+  const rule = TABLE[unit],
+    short = mode === 'speech' || mode === 'long' ? WORDS : null,
+    name = (u) => (short && WORDS[u] ? WORDS[u][1] : SHORT[u] || u);
   if (!imperial() || !rule) return `${numText.replace(/-/g, '−')}\u00a0${scale}\u00a0${name(unit)}`;
-  if (rule.temp) return `${formatNumber(roundSig(parseFloat(numText) * 1.8, sigFigs(numText)))}\u00a0${scale}\u00a0${name(rule.to)}`;
-  let v = roundSig(parseFloat(numText.replace(/,/g, '')) * rule.f, sigFigs(numText)); const size = { thousand: 1e3, million: 1e6, billion: 1e9 }[scale], down = { million: 'thousand', billion: 'million' }[scale];
-  if (v < 1 && down) { v *= 1000; return down === 'thousand' ? `${formatNumber((v * size) / 1000)}\u00a0${name(rule.to)}` : `${formatNumber(v)}\u00a0${down}\u00a0${name(rule.to)}`; }
+  if (rule.temp)
+    return `${formatNumber(roundSig(parseFloat(numText) * 1.8, sigFigs(numText)))}\u00a0${scale}\u00a0${name(rule.to)}`;
+  let v = roundSig(parseFloat(numText.replace(/,/g, '')) * rule.f, sigFigs(numText));
+  const size = { thousand: 1e3, million: 1e6, billion: 1e9 }[scale],
+    down = { million: 'thousand', billion: 'million' }[scale];
+  if (v < 1 && down) {
+    v *= 1000;
+    return down === 'thousand'
+      ? `${formatNumber((v * size) / 1000)}\u00a0${name(rule.to)}`
+      : `${formatNumber(v)}\u00a0${down}\u00a0${name(rule.to)}`;
+  }
   return `${formatNumber(v)}\u00a0${scale}\u00a0${name(rule.to)}`;
 }
 
 /** mode: 'short' (km), 'long' (kilometres) or 'speech'. */
 export function quantity(numText, unit, mode = 'short') {
-  const big = /^(thousand|million|billion)\s+(\S+)$/.exec(unit); if (big) return scaled(numText, big[1], big[2], mode);
+  const big = /^(thousand|million|billion)\s+(\S+)$/.exec(unit);
+  if (big) return scaled(numText, big[1], big[2], mode);
   const q = convert(numText, unit);
   const isTemp = q.unit === 'C' || q.unit === 'F';
   if (mode === 'speech') {
@@ -98,11 +154,17 @@ export const fmt = {
       const ft = m * 3.28084;
       return Math.abs(ft) < 5280 ? `${formatNumber(ft, Math.abs(ft) < 10 ? 1 : 0)} ft` : `${formatNumber(ft / 5280, 1)} mi`;
     }
-    return Math.abs(m) < 1000 ? `${formatNumber(m, Math.abs(m) < 10 ? 1 : 0)} m` : `${formatNumber(m / 1000, Math.abs(m) < 1e5 ? 1 : 0)} km`;
+    return Math.abs(m) < 1000
+      ? `${formatNumber(m, Math.abs(m) < 10 ? 1 : 0)} m`
+      : `${formatNumber(m / 1000, Math.abs(m) < 1e5 ? 1 : 0)} km`;
   },
   km(km) {
-    const v = imperial() ? km * 0.621371 : km, big = v >= 1e9 ? [1e9, 'billion'] : v >= 1e6 ? [1e6, 'million'] : null;
-    if (big) { const n = v / big[0]; return `${formatNumber(n, n < 10 ? 2 : n < 100 ? 1 : 0)} ${big[1]} ${imperial() ? 'miles' : 'km'}`; }
+    const v = imperial() ? km * 0.621371 : km,
+      big = v >= 1e9 ? [1e9, 'billion'] : v >= 1e6 ? [1e6, 'million'] : null;
+    if (big) {
+      const n = v / big[0];
+      return `${formatNumber(n, n < 10 ? 2 : n < 100 ? 1 : 0)} ${big[1]} ${imperial() ? 'miles' : 'km'}`;
+    }
     return `${formatNumber(v, v < 100 ? 1 : 0)} ${imperial() ? 'mi' : 'km'}`;
   },
   speed(ms) {
@@ -110,15 +172,24 @@ export const fmt = {
     return Math.abs(ms) < 1000 ? `${formatNumber(ms, 1)} m/s` : `${formatNumber(ms / 1000, 2)} km/s`;
   },
   /** Climbing and falling: always metres or feet per second. */
-  rate(ms) { return imperial() ? `${formatNumber(ms * 3.28084, ms < 3 ? 1 : 0)} ft/s` : `${formatNumber(ms, ms < 10 ? 1 : 0)} m/s`; },
-  temp(c) { return imperial() ? `${formatNumber(c * 1.8 + 32, 0).replace('-', '−')} °F` : `${formatNumber(c, 0).replace('-', '−')} °C`; },
-  accel(g) { return imperial() ? `${formatNumber(g * 3.28084, 2)} ft/s²` : `${formatNumber(g, g < 0.1 ? 4 : 2)} m/s²`; },
+  rate(ms) {
+    return imperial() ? `${formatNumber(ms * 3.28084, ms < 3 ? 1 : 0)} ft/s` : `${formatNumber(ms, ms < 10 ? 1 : 0)} m/s`;
+  },
+  temp(c) {
+    return imperial() ? `${formatNumber(c * 1.8 + 32, 0).replace('-', '−')} °F` : `${formatNumber(c, 0).replace('-', '−')} °C`;
+  },
+  accel(g) {
+    return imperial() ? `${formatNumber(g * 3.28084, 2)} ft/s²` : `${formatNumber(g, g < 0.1 ? 4 : 2)} m/s²`;
+  },
   pressure(pa) {
     if (pa <= 0) return 'Vacuum';
     if (imperial()) return pa > 700 ? `${formatNumber(pa / 6894.76, 1)} psi` : `${(pa / 6894.76).toPrecision(2)} psi`;
     if (pa >= 1e5) return `${formatNumber(pa / 1e5, 1)} bar`;
     if (pa >= 1) return `${formatNumber(pa, 0)} Pa`;
-    return `${pa.toExponential(0).replace('e-', ' × 10⁻').replace(/⁻(\d+)$/, (_, d) => '⁻' + [...d].map((x) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[x]).join(''))} Pa`;
+    return `${pa
+      .toExponential(0)
+      .replace('e-', ' × 10⁻')
+      .replace(/⁻(\d+)$/, (_, d) => '⁻' + [...d].map((x) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[x]).join(''))} Pa`;
   },
   duration(s) {
     s = Math.max(0, s);

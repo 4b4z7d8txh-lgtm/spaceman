@@ -2,10 +2,20 @@
 import { readFileSync } from 'node:fs';
 
 const store = new Map();
-globalThis.localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k), clear: () => store.clear() };
+globalThis.localStorage = {
+  getItem: (k) => (store.has(k) ? store.get(k) : null),
+  setItem: (k, v) => store.set(k, String(v)),
+  removeItem: (k) => store.delete(k),
+  clear: () => store.clear()
+};
 globalThis.matchMedia = () => ({ matches: false, addEventListener() {} });
 globalThis.addEventListener = () => {};
-globalThis.document = { hidden: false, baseURI: 'http://localhost/', addEventListener() {}, documentElement: { style: { setProperty() {} }, dataset: {} } };
+globalThis.document = {
+  hidden: false,
+  baseURI: 'http://localhost/',
+  addEventListener() {},
+  documentElement: { style: { setProperty() {} }, dataset: {} }
+};
 Object.defineProperty(globalThis, 'navigator', { value: { language: 'en-GB' }, configurable: true });
 
 export const root = new URL('../', import.meta.url);
@@ -22,6 +32,12 @@ const syllables = (word) => {
 /** Flesch-Kincaid grade level (add about five for age) and the length of the longest sentence. Numbers count as one short word. */
 export function reading(text) {
   const t = text.replace(/\[\[[^\]]+\]\]/g, 'ten metres').replace(/\d[\d,.]*\d|\d/g, 'ten');
-  const sentences = t.split(/[.!?]+(?:\s|$)/).filter((s) => s.trim()), words = t.split(/\s+/).filter((w) => /[a-z]/i.test(w));
-  return { grade: 0.39 * words.length / sentences.length + 11.8 * words.reduce((n, w) => n + syllables(w), 0) / words.length - 15.59, longest: Math.max(...sentences.map((s) => s.trim().split(/\s+/).length)), words: words.length };
+  const sentences = t.split(/[.!?]+(?:\s|$)/).filter((s) => s.trim()),
+    words = t.split(/\s+/).filter((w) => /[a-z]/i.test(w));
+  return {
+    grade:
+      (0.39 * words.length) / sentences.length + (11.8 * words.reduce((n, w) => n + syllables(w), 0)) / words.length - 15.59,
+    longest: Math.max(...sentences.map((s) => s.trim().split(/\s+/).length)),
+    words: words.length
+  };
 }

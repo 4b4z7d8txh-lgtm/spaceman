@@ -4,12 +4,12 @@ import { bus } from './events.js';
 const KEY = 'spaceman.settings.v1';
 
 export const DEFAULTS = {
-  level: 'auto',            // explorer | scientist | auto
-  units: 'metric',          // metric | imperial
-  quality: 'auto',          // auto | low | medium | high | ultra
-  textSize: 1,              // 0.9 | 1 | 1.2 | 1.45
-  font: 'standard',         // standard | dyslexia
-  reduceMotion: 'system',   // system | on | off
+  level: 'auto', // explorer | scientist | auto
+  units: 'metric', // metric | imperial
+  quality: 'auto', // auto | low | medium | high | ultra
+  textSize: 1, // 0.9 | 1 | 1.2 | 1.45
+  font: 'standard', // standard | dyslexia
+  reduceMotion: 'system', // system | on | off
   muted: false,
   volMaster: 0.8,
   volMusic: 0.6,
@@ -17,7 +17,7 @@ export const DEFAULTS = {
   volVoice: 1,
   voiceRate: 1,
   autoRead: false,
-  view: 'third',            // third | first
+  view: 'third', // third | first
   sensitivity: 1,
   invertY: false,
   hints: true,
@@ -28,7 +28,11 @@ export const DEFAULTS = {
 const media = matchMedia('(prefers-reduced-motion: reduce)');
 
 function read() {
-  try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { ...DEFAULTS }; }
+  try {
+    return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) || '{}') };
+  } catch {
+    return { ...DEFAULTS };
+  }
 }
 
 export const settings = read();
@@ -36,7 +40,11 @@ export const settings = read();
 if (!localStorageHasUnits() && /^(en-US|en-LR|my)/.test(navigator.language || '')) settings.units = 'imperial';
 
 function localStorageHasUnits() {
-  try { return 'units' in JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return false; }
+  try {
+    return 'units' in JSON.parse(localStorage.getItem(KEY) || '{}');
+  } catch {
+    return false;
+  }
 }
 
 export function reducedMotion() {
@@ -53,10 +61,17 @@ export function applySettings() {
 export function setSetting(key, value) {
   if (settings[key] === value) return;
   settings[key] = value;
-  try { localStorage.setItem(KEY, JSON.stringify(settings)); } catch { /* session only */ }
+  try {
+    localStorage.setItem(KEY, JSON.stringify(settings));
+  } catch {
+    /* session only */
+  }
   applySettings();
   bus.emit('setting', { key, value });
   bus.emit(`setting:${key}`, value);
 }
 
-media.addEventListener?.('change', () => { applySettings(); bus.emit('setting:reduceMotion', settings.reduceMotion); });
+media.addEventListener?.('change', () => {
+  applySettings();
+  bus.emit('setting:reduceMotion', settings.reduceMotion);
+});

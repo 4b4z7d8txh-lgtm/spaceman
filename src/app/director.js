@@ -19,7 +19,14 @@ export class Director {
   constructor(app) {
     this.app = app;
     const canvas = app.canvas;
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' });
+    this.renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: false,
+      alpha: false,
+      depth: false,
+      stencil: false,
+      powerPreference: 'high-performance'
+    });
     this.renderer.info.autoReset = false;
     this.renderer.toneMapping = THREE.NoToneMapping;
     this.renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
@@ -30,40 +37,71 @@ export class Director {
     this.last = 0;
     this.scene = null;
     this.name = null;
-    this.fade = 1; this.fadeGoal = 1; this.fadeRate = 1.6;
+    this.fade = 1;
+    this.fadeGoal = 1;
+    this.fadeRate = 1.6;
     this.fadeColor = [0, 0, 0];
     this.applyQuality();
     addEventListener('resize', () => this.resize());
-    bus.on('setting:quality', () => { this.quality.reset(); this.applyQuality(); });
-    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.lost = true; });
-    canvas.addEventListener('webglcontextrestored', () => { this.lost = false; if (this.name) this.go(this.name, this.params, { force: true }); });
-    document.addEventListener('visibilitychange', () => { this.last = 0; });
+    bus.on('setting:quality', () => {
+      this.quality.reset();
+      this.applyQuality();
+    });
+    canvas.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      this.lost = true;
+    });
+    canvas.addEventListener('webglcontextrestored', () => {
+      this.lost = false;
+      if (this.name) this.go(this.name, this.params, { force: true });
+    });
+    document.addEventListener('visibilitychange', () => {
+      this.last = 0;
+    });
     this.frame = this.frame.bind(this);
     requestAnimationFrame(this.frame);
   }
 
-  get tier() { return this.quality.tier; }
+  get tier() {
+    return this.quality.tier;
+  }
 
   applyQuality() {
     const t = this.tier;
-    configureTextures({ size: Math.min(t.tex, this.renderer.capabilities.maxTextureSize), aniso: Math.min(t.aniso, this.renderer.capabilities.getMaxAnisotropy()) });
-    this.pipeline.setQuality({ samples: Math.min(t.samples, this.renderer.capabilities.maxSamples), levels: t.levels, soft: t.soft });
+    configureTextures({
+      size: Math.min(t.tex, this.renderer.capabilities.maxTextureSize),
+      aniso: Math.min(t.aniso, this.renderer.capabilities.getMaxAnisotropy())
+    });
+    this.pipeline.setQuality({
+      samples: Math.min(t.samples, this.renderer.capabilities.maxSamples),
+      levels: t.levels,
+      soft: t.soft
+    });
     this.resize();
   }
 
   resize() {
-    const w = innerWidth, hgt = innerHeight;
+    const w = innerWidth,
+      hgt = innerHeight;
     if (!w || !hgt) return;
     this.pipeline.resize(w, hgt, this.quality.pixelRatio);
-    this.width = w; this.height = hgt; this.aspect = w / hgt;
+    this.width = w;
+    this.height = hgt;
+    this.aspect = w / hgt;
     this.scene?.resize?.(w, hgt);
     this.dirty = true;
   }
 
   fadeTo(v, seconds = 0.6) {
-    this.fadeGoal = v; this.fadeRate = 1 / Math.max(0.01, seconds);
-    this._fadeDone?.(); this._fadeDone = null;
-    return this.fade === v ? Promise.resolve() : new Promise((r) => { this._fadeDone = r; });
+    this.fadeGoal = v;
+    this.fadeRate = 1 / Math.max(0.01, seconds);
+    this._fadeDone?.();
+    this._fadeDone = null;
+    return this.fade === v
+      ? Promise.resolve()
+      : new Promise((r) => {
+          this._fadeDone = r;
+        });
   }
 
   /**
@@ -76,7 +114,9 @@ export class Director {
     const { ui } = this.app;
     try {
       if (this.scene) await this.fadeTo(1, quick ? 0.3 : 0.7);
-      ui.hush(); ui.prompt(null); ui.hideTitle();
+      ui.hush();
+      ui.prompt(null);
+      ui.hideTitle();
       this.scene?.exit();
       this.scene = null;
       this.app.audio.sceneChange();
@@ -93,8 +133,11 @@ export class Director {
       for (const l of scene.layers()) if (this.renderer.compileAsync) await this.renderer.compileAsync(l.scene, l.camera);
       ui.setProgress(1);
       await nextFrame();
-      this.scene = scene; this.name = name; this.params = params;
-      this.pipeline.u.uVisor.value = 0; this.pipeline.u.uFrost.value = 0;
+      this.scene = scene;
+      this.name = name;
+      this.params = params;
+      this.pipeline.u.uVisor.value = 0;
+      this.pipeline.u.uFrost.value = 0;
       this.pipeline.u.uTint.value.setRGB(1, 1, 1);
       scene.enter?.();
       ui.hideLoader();
@@ -123,7 +166,11 @@ export class Director {
     if (this.fade !== this.fadeGoal) {
       const s = Math.sign(this.fadeGoal - this.fade);
       this.fade = Math.max(0, Math.min(1, this.fade + s * dt * this.fadeRate));
-      if (s > 0 ? this.fade >= this.fadeGoal : this.fade <= this.fadeGoal) { this.fade = this.fadeGoal; this._fadeDone?.(); this._fadeDone = null; }
+      if (s > 0 ? this.fade >= this.fadeGoal : this.fade <= this.fadeGoal) {
+        this.fade = this.fadeGoal;
+        this._fadeDone?.();
+        this._fadeDone = null;
+      }
       this.dirty = true;
     }
     const scene = this.scene;

@@ -7,22 +7,53 @@ import { stream } from '../worlds/terrain/noise.js';
 
 /** A tile of small waves that repeats without a seam: rg = slope, b = height. */
 function waves(n = 256, seed = 4) {
-  const r = stream(seed), list = [], h = new Float32Array(n * n), d = new Uint8Array(n * n * 4); let sum = 0;
-  for (let i = 0; i < 46; i++) { const a = (r() - 0.5) * 2.6, k = 2 + r() * r() * 30, x = Math.round(Math.cos(a) * k), y = Math.round(Math.sin(a) * k), l = Math.hypot(x, y) || 1, amp = Math.pow(l, -1.25); list.push([x, y, r() * 6.283, amp]); sum += amp * amp; }
-  const s = 0.42 / Math.sqrt(sum / 2);
-  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { let v = 0; for (const [x, y, p, a] of list) v += a * Math.sin((x * i + y * j) / n * 6.28318 + p); h[j * n + i] = v * s; }
-  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-    const dx = (h[j * n + (i + 1) % n] - h[j * n + (i + n - 1) % n]) * 3.2, dy = (h[((j + 1) % n) * n + i] - h[((j + n - 1) % n) * n + i]) * 3.2, k = (j * n + i) * 4;
-    d[k] = Math.max(0, Math.min(255, dx * 127 + 127.5)); d[k + 1] = Math.max(0, Math.min(255, dy * 127 + 127.5)); d[k + 2] = Math.max(0, Math.min(255, h[j * n + i] * 90 + 127.5)); d[k + 3] = 255;
+  const r = stream(seed),
+    list = [],
+    h = new Float32Array(n * n),
+    d = new Uint8Array(n * n * 4);
+  let sum = 0;
+  for (let i = 0; i < 46; i++) {
+    const a = (r() - 0.5) * 2.6,
+      k = 2 + r() * r() * 30,
+      x = Math.round(Math.cos(a) * k),
+      y = Math.round(Math.sin(a) * k),
+      l = Math.hypot(x, y) || 1,
+      amp = Math.pow(l, -1.25);
+    list.push([x, y, r() * 6.283, amp]);
+    sum += amp * amp;
   }
-  const t = new THREE.DataTexture(d, n, n); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
+  const s = 0.42 / Math.sqrt(sum / 2);
+  for (let j = 0; j < n; j++)
+    for (let i = 0; i < n; i++) {
+      let v = 0;
+      for (const [x, y, p, a] of list) v += a * Math.sin(((x * i + y * j) / n) * 6.28318 + p);
+      h[j * n + i] = v * s;
+    }
+  for (let j = 0; j < n; j++)
+    for (let i = 0; i < n; i++) {
+      const dx = (h[j * n + ((i + 1) % n)] - h[j * n + ((i + n - 1) % n)]) * 3.2,
+        dy = (h[((j + 1) % n) * n + i] - h[((j + n - 1) % n) * n + i]) * 3.2,
+        k = (j * n + i) * 4;
+      d[k] = Math.max(0, Math.min(255, dx * 127 + 127.5));
+      d[k + 1] = Math.max(0, Math.min(255, dy * 127 + 127.5));
+      d[k + 2] = Math.max(0, Math.min(255, h[j * n + i] * 90 + 127.5));
+      d[k + 3] = 255;
+    }
+  const t = new THREE.DataTexture(d, n, n);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.magFilter = THREE.LinearFilter;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.generateMipmaps = true;
+  t.anisotropy = 4;
+  t.needsUpdate = true;
+  return t;
 }
 
-const VERT = /* glsl */`
+const VERT = /* glsl */ `
 uniform vec4 uBend; uniform float uLevel; varying vec3 vP, vW;
 void main() { vec2 p = uBend.xy + position.xz, b = position.xz; vP = vec3(p.x, uLevel, p.y); vW = vec3(p.x, uLevel - dot(b, b) * uBend.z, p.y); gl_Position = projectionMatrix * viewMatrix * vec4(vW, 1.0); }`;
 
-const HEAD = /* glsl */`
+const HEAD = /* glsl */ `
 precision highp float; precision highp int; ${SKY_GLSL}${SHADE_GLSL}${HEIGHT_GLSL}
 uniform sampler2D tWave; uniform float uTime, uLevel, uClear; uniform vec4 uWave, uSurf; uniform vec3 uDeep, uShallow, uFoam; varying vec3 vP, vW;
 float depthAt(vec2 p) {                                                         // without the finest relief, which would speckle the shoreline
@@ -32,7 +63,7 @@ float depthAt(vec2 p) {                                                         
 }
 vec3 wave(vec2 p) { return texture2D(tWave, p).xyz * 2.0 - 1.0; }`;
 
-const SEA = /* glsl */`${HEAD}
+const SEA = /* glsl */ `${HEAD}
 void main() {
   vec3 V = uEye - vW; float dist = length(V); V /= dist; vec2 p = vP.xz; float dep = depthAt(p), t = uTime * uWave.z; vec2 w = vec2(uWave.w, sqrt(1.0 - uWave.w * uWave.w));
   // Ripples, chop and swell, drifting at their own speeds. Far away they blur into a rougher mirror.
@@ -53,7 +84,7 @@ void main() {
   gl_FragColor = vec4(throughAir(col, vW), al);
 }`;
 
-const LAVA = /* glsl */`${HEAD}
+const LAVA = /* glsl */ `${HEAD}
 vec2 hash2(vec2 p) { return vec2(skyHash(p), skyHash(p + 37.7)); }
 /** Distance to the nearest gap between rafts of crust, and a number for each raft. */
 vec3 rafts(vec2 p) {
@@ -77,15 +108,75 @@ void main() {
 export class Liquid {
   /** look: { fluid: 'sea' | 'lava', deep, shallow, foam, murk, height, rough, speed, angle, surf: [on, beach slope, metres between waves, depth where they break] } */
   constructor(terrain, day, level, look) {
-    const lava = look.fluid === 'lava', rings = [0], n = 96; for (let r = 0.6; r < 90000; r *= 1.16) rings.push(r); const p = [], ix = [];
-    for (const r of rings) for (let i = 0; i < n; i++) { const a = i / n * 6.28319; p.push(Math.cos(a) * r, 0, Math.sin(a) * r); }
-    for (let j = 0; j < rings.length - 1; j++) for (let i = 0; i < n; i++) { const a = j * n + i, b = j * n + (i + 1) % n, c = a + n, d = b + n; ix.push(a, b, c, b, d, c); }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); const v = (a) => new THREE.Vector3(...(a || [0, 0, 0])), t = terrain.u;
-    this.u = { ...day.u, tH0: t.tH0, tH1: t.tH1, tH2: t.tH2, tHm: t.tHm, uT0: t.uT0, uT1: t.uT1, uT2: t.uT2, uMi: t.uMi, tWave: { value: waves() }, uTime: { value: 0 }, uLevel: { value: level }, uClear: { value: look.murk ?? 0.9 }, uWave: { value: new THREE.Vector4(look.height ?? 0.5, look.rough ?? 0.10, look.speed ?? 1, Math.cos((look.angle ?? 60) / 57.2958)) }, uSurf: { value: new THREE.Vector4(...(look.surf || [0, 1, 1, 1])) }, uDeep: { value: v(look.deep) }, uShallow: { value: v(look.shallow) }, uFoam: { value: v(look.foam || [0.8, 0.8, 0.8]) } };
-    this.object = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: this.u, vertexShader: VERT, fragmentShader: lava ? LAVA : SEA, transparent: true, depthWrite: true, side: THREE.DoubleSide })); this.object.frustumCulled = false; this.object.renderOrder = -5;
+    const lava = look.fluid === 'lava',
+      rings = [0],
+      n = 96;
+    for (let r = 0.6; r < 90000; r *= 1.16) rings.push(r);
+    const p = [],
+      ix = [];
+    for (const r of rings)
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * 6.28319;
+        p.push(Math.cos(a) * r, 0, Math.sin(a) * r);
+      }
+    for (let j = 0; j < rings.length - 1; j++)
+      for (let i = 0; i < n; i++) {
+        const a = j * n + i,
+          b = j * n + ((i + 1) % n),
+          c = a + n,
+          d = b + n;
+        ix.push(a, b, c, b, d, c);
+      }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+    g.setIndex(ix);
+    const v = (a) => new THREE.Vector3(...(a || [0, 0, 0])),
+      t = terrain.u;
+    this.u = {
+      ...day.u,
+      tH0: t.tH0,
+      tH1: t.tH1,
+      tH2: t.tH2,
+      tHm: t.tHm,
+      uT0: t.uT0,
+      uT1: t.uT1,
+      uT2: t.uT2,
+      uMi: t.uMi,
+      tWave: { value: waves() },
+      uTime: { value: 0 },
+      uLevel: { value: level },
+      uClear: { value: look.murk ?? 0.9 },
+      uWave: {
+        value: new THREE.Vector4(look.height ?? 0.5, look.rough ?? 0.1, look.speed ?? 1, Math.cos((look.angle ?? 60) / 57.2958))
+      },
+      uSurf: { value: new THREE.Vector4(...(look.surf || [0, 1, 1, 1])) },
+      uDeep: { value: v(look.deep) },
+      uShallow: { value: v(look.shallow) },
+      uFoam: { value: v(look.foam || [0.8, 0.8, 0.8]) }
+    };
+    this.object = new THREE.Mesh(
+      g,
+      new THREE.ShaderMaterial({
+        uniforms: this.u,
+        vertexShader: VERT,
+        fragmentShader: lava ? LAVA : SEA,
+        transparent: true,
+        depthWrite: true,
+        side: THREE.DoubleSide
+      })
+    );
+    this.object.frustumCulled = false;
+    this.object.renderOrder = -5;
   }
 
-  update(t) { this.u.uTime.value = t; }
+  update(t) {
+    this.u.uTime.value = t;
+  }
 
-  dispose() { this.object.geometry.dispose(); this.object.material.dispose(); this.u.tWave.value.dispose(); this.object.removeFromParent(); }
+  dispose() {
+    this.object.geometry.dispose();
+    this.object.material.dispose();
+    this.u.tWave.value.dispose();
+    this.object.removeFromParent();
+  }
 }

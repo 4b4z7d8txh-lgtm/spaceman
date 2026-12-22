@@ -1,0 +1,115 @@
+// Unit-aware text. Content is written in metric with tokens such as [[21.9 km]] or [[464 C]].
+import { settings } from './settings.js';
+
+const TABLE = {
+  km: { f: 0.621371, to: 'mi' },
+  m: { f: 3.28084, to: 'ft' },
+  cm: { f: 0.393701, to: 'in' },
+  mm: { f: 0.0393701, to: 'in' },
+  'km/h': { f: 0.621371, to: 'mph' },
+  'km/s': { f: 0.621371, to: 'mi/s' },
+  'm/s': { f: 3.28084, to: 'ft/s' },
+  'm/s2': { f: 3.28084, to: 'ft/s2' },
+  kg: { f: 2.20462, to: 'lb' },
+  t: { f: 1.10231, to: 'ton' },
+  km2: { f: 0.386102, to: 'mi2' },
+  km3: { f: 0.239913, to: 'mi3' },
+  bar: { f: 14.5038, to: 'psi' },
+  C: { temp: true, to: 'F' }
+};
+
+const SHORT = {
+  km: 'km', m: 'm', cm: 'cm', mm: 'mm', 'km/h': 'km/h', 'km/s': 'km/s', 'm/s': 'm/s', 'm/s2': 'm/s²', kg: 'kg', t: 't', km2: 'km²', km3: 'km³',
+  bar: 'bar', C: '°C', F: '°F', mi: 'mi', ft: 'ft', in: 'in', mph: 'mph', 'mi/s': 'mi/s', 'ft/s': 'ft/s', 'ft/s2': 'ft/s²', lb: 'lb', ton: 'tons', mi2: 'sq mi', mi3: 'cu mi', psi: 'psi'
+};
+
+const WORDS = {
+  km: ['kilometre', 'kilometres'], m: ['metre', 'metres'], cm: ['centimetre', 'centimetres'], mm: ['millimetre', 'millimetres'],
+  'km/h': ['kilometre an hour', 'kilometres an hour'], 'km/s': ['kilometre a second', 'kilometres a second'], 'm/s': ['metre a second', 'metres a second'],
+  'm/s2': ['metre per second squared', 'metres per second squared'], kg: ['kilogram', 'kilograms'], t: ['tonne', 'tonnes'],
+  km2: ['square kilometre', 'square kilometres'], km3: ['cubic kilometre', 'cubic kilometres'], bar: ['bar', 'bars'],
+  C: ['degree Celsius', 'degrees Celsius'], F: ['degree Fahrenheit', 'degrees Fahrenheit'], mi: ['mile', 'miles'], ft: ['foot', 'feet'], in: ['inch', 'inches'],
+  mph: ['mile an hour', 'miles an hour'], 'mi/s': ['mile a second', 'miles a second'], 'ft/s': ['foot a second', 'feet a second'], 'ft/s2': ['foot per second squared', 'feet per second squared'],
+  lb: ['pound', 'pounds'], ton: ['ton', 'tons'], mi2: ['square mile', 'square miles'], mi3: ['cubic mile', 'cubic miles'], psi: ['pound per square inch', 'pounds per square inch']
+};
+
+export const imperial = () => settings.units === 'imperial';
+
+function sigFigs(s) {
+  const digits = s.replace(/[^\d.]/g, '').replace(/^0*\.?0*/, '');
+  const clean = s.includes('.') ? digits.replace('.', '') : digits.replace(/0+$/, '');
+  return Math.min(5, Math.max(2, clean.length));
+}
+
+export function formatNumber(n, maxDecimals = 2) {
+  return n.toLocaleString('en-GB', { maximumFractionDigits: maxDecimals });
+}
+
+function roundSig(n, sig) {
+  if (!n) return 0;
+  const p = Math.pow(10, sig - Math.ceil(Math.log10(Math.abs(n))));
+  return Math.round(n * p) / p;
+}
+
+/** Convert a metric quantity written as text. Returns { num, unit } in the active system. */
+export function convert(numText, unit) {
+  const value = parseFloat(numText.replace(/,/g, '').replace(/−/g, '-'));
+  const rule = TABLE[unit];
+  if (!imperial() || !rule) return { num: numText.replace(/-/g, '−'), unit, value };
+  let v;
+  if (rule.temp) v = Math.round(value * 1.8 + 32);
+  else v = roundSig(value * rule.f, sigFigs(numText));
+  return { num: formatNumber(v, Math.abs(v) < 1 ? 3 : 2).replace(/-/g, '−'), unit: rule.to, value: v };
+}
+
+/** mode: 'short' (km), 'long' (kilometres) or 'speech'. */
+export function quantity(numText, unit, mode = 'short') {
+  const q = convert(numText, unit);
+  const isTemp = q.unit === 'C' || q.unit === 'F';
+  if (mode === 'speech') {
+    const w = WORDS[q.unit];
+    return `${q.num.replace(/−/g, 'minus ').replace(/,/g, '')} ${w ? w[Math.abs(q.value) === 1 ? 0 : 1] : q.unit}`;
+  }
+  if (mode === 'long' && !isTemp && WORDS[q.unit]) return `${q.num}\u00a0${WORDS[q.unit][Math.abs(q.value) === 1 ? 0 : 1]}`;
+  return `${q.num}\u00a0${SHORT[q.unit] || q.unit}`;
+}
+
+const TOKEN = /\[\[\s*([-−]?[\d.,]+)\s*([^\]]+?)\s*\]\]/g;
+
+export function render(text, mode = 'short') {
+  return text.replace(TOKEN, (_, n, u) => quantity(n, u, mode));
+}
+
+/** Live read-outs: value in SI, formatted for the active system. */
+export const fmt = {
+  length(m) {
+    if (imperial()) {
+      const ft = m * 3.28084;
+      return Math.abs(ft) < 5280 ? `${formatNumber(ft, Math.abs(ft) < 10 ? 1 : 0)} ft` : `${formatNumber(ft / 5280, 1)} mi`;
+    }
+    return Math.abs(m) < 1000 ? `${formatNumber(m, Math.abs(m) < 10 ? 1 : 0)} m` : `${formatNumber(m / 1000, Math.abs(m) < 1e5 ? 1 : 0)} km`;
+  },
+  km(km) {
+    const v = imperial() ? km * 0.621371 : km;
+    return `${formatNumber(v, v < 100 ? 1 : 0)} ${imperial() ? 'mi' : 'km'}`;
+  },
+  speed(ms) {
+    if (imperial()) return Math.abs(ms) < 90 ? `${formatNumber(ms * 3.28084, 1)} ft/s` : `${formatNumber(ms * 2.23694, 0)} mph`;
+    return Math.abs(ms) < 1000 ? `${formatNumber(ms, 1)} m/s` : `${formatNumber(ms / 1000, 2)} km/s`;
+  },
+  temp(c) { return imperial() ? `${formatNumber(c * 1.8 + 32, 0).replace('-', '−')} °F` : `${formatNumber(c, 0).replace('-', '−')} °C`; },
+  accel(g) { return imperial() ? `${formatNumber(g * 3.28084, 2)} ft/s²` : `${formatNumber(g, g < 0.1 ? 4 : 2)} m/s²`; },
+  pressure(pa) {
+    if (pa <= 0) return 'Vacuum';
+    if (imperial()) return pa > 700 ? `${formatNumber(pa / 6894.76, 1)} psi` : `${(pa / 6894.76).toPrecision(2)} psi`;
+    if (pa >= 1e5) return `${formatNumber(pa / 1e5, 1)} bar`;
+    if (pa >= 1) return `${formatNumber(pa, 0)} Pa`;
+    return `${pa.toExponential(0).replace('e-', ' × 10⁻').replace(/⁻(\d+)$/, (_, d) => '⁻' + [...d].map((x) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[x]).join(''))} Pa`;
+  },
+  duration(s) {
+    s = Math.max(0, s);
+    if (s < 60) return `${formatNumber(s, s < 10 ? 1 : 0)} s`;
+    if (s < 3600) return `${Math.floor(s / 60)} min ${String(Math.round(s % 60)).padStart(2, '0')} s`;
+    return `${Math.floor(s / 3600)} h ${String(Math.round((s % 3600) / 60)).padStart(2, '0')} min`;
+  }
+};

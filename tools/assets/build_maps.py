@@ -5,6 +5,11 @@ script). Run with:  SPACEMAN_RAW=/path/to/raw python tools/assets/build_maps.py 
 """
 import sys
 
+from PIL import ImageDraw
+from scipy import fft as sfft
+from skimage.filters import apply_hysteresis_threshold
+from skimage.measure import label, regionprops
+
 from common import *
 
 
@@ -262,10 +267,93 @@ def enceladus():
     bump_from_albedo(l, 'enceladus_n.jpg', 9.0, 12)
 
 
+def poisson(gx, gy):
+    """The picture whose slopes best match gx and gy. Wraps in longitude, mirrored at the poles."""
+    h, w = gx.shape
+    gy = gy.copy()
+    gy[-1] = 0
+    div = gx - np.roll(gx, 1, 1) + gy - np.vstack([np.zeros((1, w), gy.dtype), gy[:-1]])
+    f = sfft.rfft(sfft.dct(div.astype(np.float64), type=2, axis=0), axis=1)
+    ky = 2 * np.cos(np.pi * np.arange(h) / h) - 2
+    kx = 2 * np.cos(2 * np.pi * np.arange(w // 2 + 1) / w) - 2
+    d = ky[:, None] + kx[None]
+    d[0, 0] = 1
+    f /= d
+    f[0, 0] = 0
+    return sfft.idct(sfft.irfft(f, n=w, axis=1), type=2, axis=0).astype(np.float32)
+
+
+def seams(l):
+    """Find the joins between mosaic frames: one-pixel steps in brightness that run on in a straight line."""
+    H, W = l.shape
+    lat, _ = lat_lon(H, W)
+
+    def step(ax):
+        r = lambda k: np.roll(l, -k, ax)
+        jump = np.abs((r(1) + r(2) + r(3)) / 3 - (l + r(-1) + r(-2)) / 3)
+        side = (np.abs(l - r(-2)) + np.abs(r(3) - r(1))) / 2
+        return np.clip(jump - 1.4 * side, 0, 1)
+
+    s = np.hypot(step(1), step(0))
+    c = np.clip(s, 0, 0.035)
+    c = np.clip(c - blur(c, 24), 0, None)
+    pad = 80
+    c = np.pad(np.pad(c, ((0, 0), (pad, pad)), 'wrap'), ((pad, pad), (0, 0)), 'reflect')
+    f, best = sfft.rfft2(c, workers=4), np.zeros_like(c)
+
+    def line(angle, off, half=26):
+        k, t = np.zeros_like(c), np.linspace(-half, half, half * 6 + 1)
+        x, y = t * np.cos(angle) - off * np.sin(angle), t * np.sin(angle) + off * np.cos(angle)
+        np.add.at(k, (np.rint(y).astype(int) % c.shape[0], np.rint(x).astype(int) % c.shape[1]), 1.0)
+        return k / k.sum()
+
+    for i in range(40):
+        a = np.pi * i / 40
+        k = sum(line(a, o) for o in (-1, 0, 1)) / 3 - 1.25 * sum(line(a, o) for o in (-9, -6, 6, 9)) / 4
+        best = np.maximum(best, sfft.irfft2(f * sfft.rfft2(k, workers=4), s=c.shape, workers=4))
+    best = best[pad:-pad, pad:-pad]
+    lab = label(apply_hysteresis_threshold(np.where(np.abs(lat) < 72, best, 0), 0.0042, 0.0085), connectivity=2)
+    keep = np.zeros(lab.max() + 1, bool)
+    for r in regionprops(lab):
+        y0, x0, y1, x1 = r.bbox
+        size = np.hypot(y1 - y0, x1 - x0)
+        keep[r.label] = size > 64 and (r.area / size < 7.5 or size > 190)
+    m = keep[lab]
+    # Frames also meet along exact meridians, which are faint but very long.
+    v = ndi.uniform_filter1d(np.clip(s, 0, 0.03), 121, axis=0)
+    v = v - 0.5 * (np.roll(v, 5, 1) + np.roll(v, -5, 1))
+    v = np.maximum(v, np.maximum(np.roll(v, 1, 1), np.roll(v, -1, 1)))
+    lab = label(apply_hysteresis_threshold(np.where(np.abs(lat) < 60, v, 0), 0.0035, 0.0055))
+    keep = np.zeros(lab.max() + 1, bool)
+    for r in regionprops(lab):
+        keep[r.label] = r.bbox[2] - r.bbox[0] > 110
+    return ndi.binary_dilation(m | ndi.binary_dilation(keep[lab], np.ones((61, 1))), iterations=2)
+
+
 def titan():
-    a, m = read_map('Titan_ISS_P19658_Mosaic_Global_4km.tif', 2048)
+    """Cassini's infrared mosaic, with the brightness steps between its frames taken out. No feature is painted in:
+    the slopes are set to zero along each join and the picture is rebuilt from the rest."""
+    a, _ = read_map('Titan_ISS_P19658_Mosaic_Global_4km.tif', 4096)
     l = a[0] / 255
-    save_webp(grade(l, [(0, (0.05, 0.035, 0.02)), (0.5, (0.55, 0.42, 0.26)), (1, (0.98, 0.90, 0.72))]), 'titan_ir.webp', 80)
+    H, W = l.shape
+    join = seams(l)
+    empty = ndi.binary_opening((ndi.maximum_filter(l, 5) - ndi.minimum_filter(l, 5)) < 0.004, iterations=9)
+    empty = ndi.binary_dilation(empty, iterations=12)
+    # One frame far north was taken through thick haze and is mostly noise.
+    grain = Image.new('L', (1600, 800))
+    ImageDraw.Draw(grain).polygon([(925, 98), (1000, 108), (1066, 134), (1098, 162), (1060, 186), (1035, 187), (930, 181), (836, 176)], fill=255)
+    n = blur(np.asarray(grain.resize((W, H), Image.BILINEAR)).astype(np.float32) / 255, 5)
+    soft = l * (1 - n) + blur(l, 7) * n
+    k = 1 - 0.62 * n
+    gx, gy = (np.roll(soft, -1, 1) - soft) * k, np.vstack([soft[1:] - soft[:-1], np.zeros((1, W), np.float32)]) * k
+    gx[join | empty] = 0
+    gy[join | empty] = 0
+    p = poisson(gx, gy)
+    out = p - blur(p, 260) + blur(l, 260)
+    out = np.where(out < 0.10, 0.02 + 0.08 * np.exp((out - 0.10) / 0.08), out)
+    out = np.where(out > 0.90, 1 - 0.10 * np.exp(-(out - 0.90) / 0.10), out)
+    out = np.asarray(Image.fromarray(out.astype(np.float32)).resize((2048, 1024), Image.BOX))
+    save_webp(grade(out, [(0, (0.05, 0.035, 0.02)), (0.5, (0.55, 0.42, 0.26)), (1, (0.98, 0.90, 0.72))]), 'titan_ir.webp', 82)
 
 
 def triton():

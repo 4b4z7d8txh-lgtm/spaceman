@@ -7,6 +7,7 @@ import { Stars } from '../render/stars.js';
 import { Streaks } from '../render/streaks.js';
 import { Wanderers } from '../render/wanderers.js';
 import { Plume } from '../render/plume.js';
+import { SpaceGlow, GLOWS } from '../render/spaceglow.js';
 import { Ship } from '../models/ship.js';
 import { LOOKS } from '../worlds/looks.js';
 import { layout, realDistance, D0 } from '../worlds/orbits.js';
@@ -78,18 +79,18 @@ export default class SpaceScene {
       planet.object.position.copy(b.pos); planet.object.scale.setScalar(b.radius); planet.object.quaternion.copy(b.axis); planet.object.visible = false;
       if (b.parent) planet.spin.rotation.y = b.angle + Math.PI;     // locked: longitude 0 faces the parent
       else planet.spin.rotation.y = this._spin0(id);
-      const entry = { planet, big, root, body: b, parent: b.parent }; if (!had) this.drawn.set(id, entry); this.far.add(planet.object);
+      const entry = { planet, big, root, body: b, parent: b.parent }; if (big && GLOWS[id]) { entry.glow = new SpaceGlow(id); entry.glow.object.scale.copy(planet.mesh.scale); planet.spin.add(entry.glow.object); } if (!had) this.drawn.set(id, entry); this.far.add(planet.object);
       return planet.load({ detail: big ? 0.8 : 0.4, max }).then(async () => {
-        if (this.gone) { planet.dispose(); return; }
+        if (this.gone) { entry.glow?.dispose(); planet.dispose(); return; }
         const r = this.app.director.renderer; if (this.running && r.compileAsync) await r.compileAsync(planet.object, this.farCam, this.far);
-        if (had) { this.drawn.set(id, entry); had.planet.dispose(); }
+        if (had) { this.drawn.set(id, entry); had.glow?.dispose(); had.planet.dispose(); }
         planet.object.visible = true; this._dots();
       });
     });
     return Promise.all(jobs);
   }
 
-  _drop(keep) { for (const [id, e] of this.drawn) if (e.root !== keep) { e.planet.dispose(); this.drawn.delete(id); } this._dots(); }
+  _drop(keep) { for (const [id, e] of this.drawn) if (e.root !== keep) { e.glow?.dispose(); e.planet.dispose(); this.drawn.delete(id); } this._dots(); }
   _dots() { this.dots.setDrawn(new Set([...this.drawn].filter(([, e]) => e.planet.object.visible).map(([id]) => id))); }
 
   _spin0(id) { const [lon] = VIEW[id] || [0], yaw = this._sunLon(id) - 46 * RAD; return yaw - lon * RAD; }
@@ -156,7 +157,15 @@ export default class SpaceScene {
     if (this.mode === 'free') { box.append(h('p.hint', app.input.isTouch ? 'Left pad steers and sets speed.' : 'W and S set speed. A and D or drag to steer.'), h('button.btn', { type: 'button', onclick: () => this._freeOff() }, h('span.key', { hidden: app.input.isTouch }, 'G'), 'Autopilot')); return; }
     const go = w.mode === 'fly' ? [h('button.btn.primary', { type: 'button', onclick: () => this._land(w.sites[0]) }, icon('down'), 'Fly into the clouds')] : (w.sites || []).map((s, i) => h('button.btn', { type: 'button', class: i ? '' : 'primary', onclick: () => this._land(s) }, i ? null : icon('down'), w.mode === 'hover' ? `Visit ${s.name}` : `Land at ${s.name}`));
     if (this.focus === 'sun') go.push(h('button.btn', { type: 'button', onclick: (e) => { this.filter = this.filter ? 0 : 1; e.currentTarget.lastChild.textContent = this.filter ? 'See white light' : 'See ultraviolet'; app.audio.play('click'); } }, icon('eye'), h('span', this.filter ? 'See white light' : 'See ultraviolet')));
+    const lens = LOOKS[this.focus].alt;
+    if (lens) go.push(h('button.btn', { type: 'button', 'aria-pressed': String(!!this.lens), onclick: (e) => this._lens(lens, e.currentTarget) }, icon('eye'), h('span', this.lens ? lens.off : lens.on)));
     box.append(h('div.set', null, data.quizzes[this.focus] ? h('button.btn', { type: 'button', onclick: () => app.game.openQuiz(this.focus) }, icon('quiz'), 'Quiz') : null, h('button.btn', { type: 'button', title: 'Fly the ship yourself (G)', onclick: () => this._freeOn() }, icon('ship'), 'Free flight'), h('button.btn', { type: 'button', onclick: () => app.game.openMap() }, icon('map'), 'Map')), h('div.set', null, go));
+  }
+
+  /** Look through clouds or haze with radar or infrared. */
+  _lens(look, button) {
+    const e = this.drawn.get(this.focus); if (!e) return; this.lens = !this.lens; this.app.audio.play('scan'); button.setAttribute('aria-pressed', String(this.lens)); button.lastChild.textContent = this.lens ? look.off : look.on;
+    if (this.lens) e.planet.loadAlt().then(() => { if (!this.gone && this.lens) this.app.game.say(look.note, { who: 'Science' }); }).catch((err) => { console.error(err); this.lens = false; this._actions(); this.app.ui.toast('That map could not be loaded.'); });
   }
 
   // --- input ----------------------------------------------------------------------------------
@@ -174,6 +183,7 @@ export default class SpaceScene {
   _examine(p) {
     if (this.examining > 0) return; this.examining = 1.15; this.target = p; p.seen = true; const { gYaw, gPitch } = this._angles(p);
     this.gYaw = this.yaw + Math.atan2(Math.sin(gYaw - this.yaw), Math.cos(gYaw - this.yaw)); this.gPitch = clamp(gPitch, -1.3, 1.3); this.gDist = clamp(this.gDist, this.minDist * 1.25, 2.6 * this._fit()); this.app.audio.play('scan'); this.app.ui.prompt(null);
+    if (p.find.lens && !this.lens && LOOKS[this.focus].alt) { const e = this.drawn.get(this.focus); this.lens = true; e?.planet.loadAlt().then(() => this._actions(), () => { this.lens = false; }); }
   }
 
   /** Camera angles that put a point in the middle of the view. */
@@ -193,7 +203,7 @@ export default class SpaceScene {
   travel(id) {
     if (!data.worlds[id] || this.mode === 'transit' || this.leaving) return false; if (id === this.focus && this.mode === 'orbit') return false;
     const { app } = this, A = this.focus, B = id, ra = data.worlds[A].parent || A, rb = data.worlds[B].parent || B;
-    this.mode = 'transit'; this.examining = 0; app.ui.prompt(null); app.ui.hideTitle(); app.ui.hush(); this.hot = null;
+    this.mode = 'transit'; this.lens = false; this.examining = 0; app.ui.prompt(null); app.ui.hideTitle(); app.ui.hush(); this.hot = null;
     const p0 = this.farCam.position.clone(), q0 = this.farCam.quaternion.clone(), p1 = V(), q1 = new THREE.Quaternion(), from = this.sys[A], to = this.sys[B];
     this._aimAt(B); this._pose(B, this.yaw, this.pitch, this.dist, p1, q1);
     const L = p0.distanceTo(p1), dir = p1.clone().sub(p0).normalize(), out = p0.clone().sub(from.pos).normalize(), inn = p1.clone().sub(to.pos).normalize();
@@ -290,12 +300,15 @@ export default class SpaceScene {
     if (this.mode === 'transit') this._transit(dt); else if (this.mode === 'free') this._free(dt); else this._orbit(dt);
     const cam = this.farCam, wide = director.aspect, still = reducedMotion(); this.boost += ((this.speedK || 0) - this.boost) * ease(2.5, dt);
     const fov = (wide < 1 ? 52 : 38) + (still ? 0 : this.boost * 13); cam.fov = fov; cam.aspect = wide;
-    const near = this._closest(); cam.near = clamp(near.d * 0.25, 0.004, 4); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+    const px = director.height / 2 / Math.tan(fov * RAD / 2), near = this._closest(); cam.near = clamp(near.d * 0.25, 0.004, 4); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     // --- worlds ---
     for (const [id, e] of this.drawn) {
       if (!e.parent) { const day = data.worlds[id].facts.day; e.planet.spin.rotation.y += dt * RAD * 0.22 * Math.sign(day) * Math.min(2, 24 / Math.abs(day)); }
       const sd = (e.sd ||= V()).copy(e.body.pos).negate().normalize(); e.planet.update(cam.position, sd, this.t);
       if (e.parent) { const p = this.drawn.get(e.parent); if (p) { const dir = _a.copy(p.body.pos).sub(e.body.pos).normalize(), lit = 0.5 - 0.5 * dir.dot(sd); e.planet.setShine(dir, 0.020 * lit * Math.min(1, (p.body.radius / e.body.orbitR) ** 2 * 60), LOOKS[e.parent].avg); } }
+      // Faint light needs a dark sky: auroras fade while most of the visible face is in daylight.
+      if (e.glow) e.glow.update(e.planet, this.t, px, id === 'io' || id === 'enceladus' ? 1 : 0.12 + 0.88 * ss(0.35, -0.35, _a.copy(cam.position).sub(e.body.pos).normalize().dot(sd)));
+      if (e.planet.look.alt) { const a = e.planet.u.uAlt, on = this.lens && id === this.focus && e.planet.u.tAlt.value ? 1 : 0; a.value = Math.abs(on - a.value) < 0.004 ? on : a.value + (on - a.value) * ease(4, dt); }
     }
     this.sun.mode = this.sun.mode + ((this.filter && this.focus === 'sun' ? 1 : 0) - this.sun.mode) * ease(5, dt);
     const sd = cam.position.length(), sr = this.sys.sun.radius, close = ss(26, 5, sd / sr); this.sun.u.uGain.value = lerp(34, lerp(0.62, 0.85, this.sun.mode), close); this.sun.u.uWarm.value = close; this.sun.update(cam.position, this.t);
@@ -388,7 +401,7 @@ export default class SpaceScene {
 
   exit() {
     this.gone = true; this.running = false; this.unbind.forEach((f) => f()); this.touch?.dispose(); this.hud?.dispose(); this.tutor?.dispose(); const r = this.app.director.renderer; r.shadowMap.enabled = false;
-    for (const [, e] of this.drawn) e.planet.dispose(); this.drawn.clear(); this.stars.dispose(); this.sun.dispose(); this.dots.dispose(); this.streaks.dispose(); this.plume.dispose(); this.ship.dispose(); this.env.dispose(); this.light.shadow.dispose?.(); void settings;
+    for (const [, e] of this.drawn) { e.glow?.dispose(); e.planet.dispose(); } this.drawn.clear(); this.stars.dispose(); this.sun.dispose(); this.dots.dispose(); this.streaks.dispose(); this.plume.dispose(); this.ship.dispose(); this.env.dispose(); this.light.shadow.dispose?.(); void settings;
     this.app.audio.engine(0); this.app.audio.thruster(0); this.app.director.pipeline.setSun(null, null, 0, 0);
   }
 }

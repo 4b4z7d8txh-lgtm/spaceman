@@ -140,7 +140,7 @@ export default class CloudScene {
 
   /** The player has gone as deep as the ship can. That is a discovery in itself. */
   _deepest() {
-    if (!this._low) { this._low = true; const w = this.world.name; this.app.audio.play('scan'); this.app.game.say({ explorer: `This is as deep as our ship can go. The air here squeezes as hard as the sea does 100 metres down. ${w} has no ground below us, just thicker and hotter gas.`, scientist: `Hull limit, about ${Math.round(airAt(this.look, this.look.floor).bar)} bar. There is no surface below: the fluid grows denser and hotter without a boundary.` }, { now: true }); this.app.game.log(`Reached the hull’s pressure limit on ${w}.`, 'Flight'); }
+    if (!this._low) { this._low = true; const w = this.world.name; this.app.audio.play('scan'); this.app.game.say({ explorer: `This is as deep as our ship can go. The air here squeezes as hard as the sea does ${render('[[100 m]]', 'long')} down. ${w} has no ground below us, just thicker and hotter gas.`, scientist: `Hull limit, about ${render(`[[${Math.round(airAt(this.look, this.look.floor).bar)} bar]]`)}. There is no surface below: the fluid grows denser and hotter without a boundary.` }, { now: true }); this.app.game.log(`Reached the hull’s pressure limit on ${w}.`, 'Flight'); }
     const p = this.points.find((q) => q.deep && !q.done); if (p && !p.seen) { p.seen = true; p.born = this.t; _a.set(Math.sin(this.yaw), 0, -Math.cos(this.yaw)); p.pos.copy(this.pos).addScaledVector(_a, 16 * this.look.pace); p.pos.y = this.look.floor + 3; this.app.audio.play('ping'); }
   }
 
@@ -225,7 +225,7 @@ export default class CloudScene {
 
   _panel(dt) {
     this._slow = (this._slow || 0) - dt; const { hud, world, look, pos } = this, f = world.facts; if (this._slow <= 0) {
-      this._slow = 0.25; const a = airAt(look, pos.y), c = a.kelvin - 273.15; hud.subtitle(`${world.name} · ${this._layer()}`); hud.gauge('o2', 'Oxygen', '100%', 1); hud.gauge('suit', 'Suit temperature', fmt.temp(21.4)); hud.gauge('g', 'Gravity', fmt.accel(f.gravity)); hud.gauge('h', pos.y >= 0 ? 'Above the 1 bar level' : 'Below the 1 bar level', fmt.km(Math.abs(pos.y))); hud.gauge('p', 'Pressure outside', fmt.pressure(a.bar * 1e5), clamp(a.bar / 11, 0, 1), a.bar > 9); hud.gauge('out', 'Outside', fmt.temp(c));
+      this._slow = 0.25; const a = airAt(look, pos.y), c = a.kelvin - 273.15; hud.subtitle(`${world.name} · ${this._layer()}`); hud.gauge('o2', 'Oxygen', '100%', 1); hud.gauge('suit', 'Suit temperature', fmt.temp(21.4)); hud.gauge('g', 'Gravity', fmt.accel(f.gravity)); hud.gauge('h', pick(pos.y >= 0 ? { explorer: 'Height', scientist: 'Above 1 bar' } : { explorer: 'Depth', scientist: 'Below 1 bar' }), fmt.km(Math.abs(pos.y))); hud.gauge('p', 'Pressure', fmt.pressure(a.bar * 1e5), clamp(a.bar / 11, 0, 1), a.bar > 9); hud.gauge('out', 'Outside', fmt.temp(c));
     }
     hud.telemetry(() => {
       const a = airAt(look, pos.y), mu = look.air.mu, rho = a.bar * 1e5 * mu / 1000 / (8.314 * a.kelvin), sound = Math.sqrt(1.42 * 8.314 * a.kelvin / (mu / 1000));

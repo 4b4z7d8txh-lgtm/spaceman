@@ -16,6 +16,8 @@ export class Tutor {
   update(dt) {
     if (!settings.hints || !this.steps.length) { if (this.cur) this._hide(); return; }
     if (this.wait > 0) { this.wait -= dt; return; }
+    // One thing at a time: lessons wait for the arrival title to clear.
+    if (this.app.ui.root.classList.contains('titled')) { if (this.cur) { this._hide(); this.cur = null; } this.wait = 0.8; return; }
     if (!this.cur) { const i = this.steps.findIndex((s) => !s.when || s.when()); if (i < 0) return; this.cur = this.steps[i]; this.t = 0; this._show(); return; }
     this.t += dt; if (this.cur.when && !this.cur.when() && !this.cur.done?.()) { this._hide(); this.cur = null; this.wait = 0.6; return; }
     if (this.cur.done?.() && this.t > (this.cur.least ?? 1.6)) this._finish();

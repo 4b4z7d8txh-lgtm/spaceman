@@ -34,7 +34,7 @@ uniform vec3 uTint, uAvg, uLimb; uniform sampler2D tMap, tNormal, tClouds, tNigh
 uniform vec4 uShine;        // direction to a bright neighbour (parent planet) and its strength
 uniform vec3 uShineCol;
 uniform vec4 uEclipse;      // neighbour position (radii) and radius, for eclipse shadows
-uniform float uHazy;
+uniform float uAlt, uAltGain; uniform sampler2D tAlt;   // a second map from an instrument that sees through cloud or haze
 varying vec3 vP;
 #ifdef SHAPE
 varying vec3 vN;
@@ -168,6 +168,10 @@ void main() {
     vec3 L = scatter(uCam, -v, t0, max(t0 + 1e-4, dist), l, 12, 0.5, T);
     col = col * T + L * uSunE;
   }
+  if (uAlt > 0.0) {
+    vec3 seen = sampleSphere(tAlt, uv, dx, dy).rgb * uAltGain * pow(max(dot(n0, v), 0.0), 0.40) * (0.30 + 0.70 * smoothstep(-0.35, 0.75, ndl0));
+    col = mix(col, seen, uAlt);
+  }
   gl_FragColor = vec4(max(col, 0.0), 1.0);
 }`;
 
@@ -175,7 +179,7 @@ const SHELL_FRAG = /* glsl */`
 precision highp float;
 #include <common>
 #include <logdepthbuf_pars_fragment>
-uniform vec3 uCam, uSun; uniform float uSunE; uniform float uLayer; uniform float uStepsF;
+uniform vec3 uCam, uSun; uniform float uSunE; uniform float uLayer; uniform float uStepsF, uAlt;
 varying vec3 vP;
 ${NOISE}
 ${ATMOSPHERE}
@@ -198,7 +202,7 @@ void main() {
     float fwd = 0.10 + 0.9 * pow(clamp(0.5 + 0.5 * dot(d, uSun), 0.0, 1.0), 4.0);
     L += L * s * uLayer * fwd + vec3(0.30, 0.42, 0.75) * s * uLayer * 0.05 * lit * uSunE * fwd;
   }
-  gl_FragColor = vec4(L, 1.0 - dot(T, vec3(0.3333)));
+  gl_FragColor = vec4(L, 1.0 - dot(T, vec3(0.3333))) * (1.0 - uAlt);
 }`;
 
 const RING_VERT = /* glsl */`
@@ -261,7 +265,7 @@ export class Planet {
     const u = {
       uCam: { value: new THREE.Vector3(0, 0, 5) }, uSun: { value: new THREE.Vector3(1, 0, 0) }, uTime: { value: 0 }, uSunE: { value: look.sunE ?? 3.2 },
       uRelief: { value: look.relief ?? 1 }, uLunar: { value: look.lunar ?? 0 }, uGas: { value: look.gas ? 1 : 0 }, uHasNormal: { value: 0 }, uHasClouds: { value: 0 }, uHasNight: { value: 0 }, uHasMap: { value: 0 },
-      uAmbient: { value: look.ambient ?? 0.0012 }, uDetail: { value: 0 }, uEdge: { value: look.edge ?? 0.55 }, uMapGain: { value: look.gain ?? 1 }, uHazy: { value: 0 },
+      uAmbient: { value: look.ambient ?? 0.0012 }, uDetail: { value: 0 }, uEdge: { value: look.edge ?? 0.55 }, uMapGain: { value: look.gain ?? 1 }, uAlt: { value: 0 }, uAltGain: { value: look.alt?.gain ?? 1 }, tAlt: { value: null },
       uTint: { value: new THREE.Color(...(look.tint || [1, 1, 1])) }, uAvg: { value: new THREE.Color().setRGB(...(look.avg || [0.4, 0.4, 0.4])) }, uLimb: { value: new THREE.Color(...(look.limb || [0, 0, 0])) },
       tMap: { value: null }, tNormal: { value: null }, tClouds: { value: null }, tNight: { value: null }, tWater: { value: null },
       uShine: { value: new THREE.Vector4(0, 1, 0, 0) }, uShineCol: { value: new THREE.Color(1, 1, 1) }, uEclipse: { value: new THREE.Vector4(0, 0, 0, 0) },
@@ -274,7 +278,7 @@ export class Planet {
     this.mesh.scale.set(1, oblate, 1);
     this.spin.add(this.mesh);
     if (look.atmosphere) {
-      const su = { uCam: u.uCam, uSun: u.uSun, uSunE: u.uSunE, uLayer: { value: look.atmosphere.layers || 0 }, uStepsF: { value: look.atmosphere.steps || 16 } };
+      const su = { uCam: u.uCam, uSun: u.uSun, uSunE: u.uSunE, uLayer: { value: look.atmosphere.layers || 0 }, uStepsF: { value: look.atmosphere.steps || 16 }, uAlt: u.uAlt };
       for (const k of ATMOSPHERE_KEYS) su[k] = u[k];
       this.shell = new THREE.Mesh(new THREE.SphereGeometry(1, 128, 64), new THREE.ShaderMaterial({
         vertexShader: VERT.replace('vP = position;', 'vP = position * ' + (look.atmosphere.top * 1.004).toFixed(5) + ';').replace('vec4(position, 1.0)', 'vec4(vP, 1.0)'),
@@ -340,6 +344,14 @@ export class Planet {
     if (this.look.shape) want.push(this.look.shape().then((g) => { if (this.disposed) { g.dispose(); return; } this.mesh.geometry.dispose(); this.mesh.geometry = g; }));
     this.loading = Promise.all(want).then(() => { this.u.uDetail.value = this.look.detail === false ? 0 : detail; this.loaded = true; });
     return this.loading;
+  }
+
+  /** The map made by radar or infrared, for worlds whose ground is hidden from our eyes. Fade it in with u.uAlt. */
+  loadAlt() {
+    return (this.altLoading ||= loadTexture(`textures/${this.look.alt.map}`, { srgb: true }).then((tex) => {
+      if (this.disposed) { releaseTexture(tex); return; }
+      this.textures.push(tex); this.u.tAlt.value = tex;
+    }));
   }
 
   /** sunDir: world-space unit vector from the body to the Sun. */

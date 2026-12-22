@@ -5,7 +5,7 @@ html { font-size: calc(16px * var(--text-scale)); -webkit-text-size-adjust: 100%
 body { font-family: var(--body); font-size: 1rem; line-height: 1.5; color: var(--ink); overflow: hidden; -webkit-font-smoothing: antialiased; overscroll-behavior: none; }
 :root[data-font='dyslexia'] body { line-height: 1.7; }
 #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; touch-action: none; background: #000; }
-#ui { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+#ui { position: fixed; inset: 0; pointer-events: none; overflow: hidden; --foot: clamp(74px, 12vh, 128px); --low: clamp(20px, 5vh, 52px); --cap: 0px; }
 #ui > * { pointer-events: none; }
 h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
@@ -44,11 +44,11 @@ button, a, input, select, label, [role='tab'] { pointer-events: auto; }
 .loader .bar i { display: block; height: 100%; background: var(--accent); transform-origin: 0 0; transform: scaleX(0); transition: transform .35s; }
 
 /* Captions and prompts */
-.captions { position: absolute; left: 50%; bottom: calc(clamp(74px, 12vh, 128px) + var(--safe-b)); transform: translateX(-50%); width: min(44rem, 100% - 2 * var(--gut)); text-align: center; }
+.captions { position: absolute; left: 50%; bottom: calc(var(--foot) + var(--safe-b)); transform: translateX(-50%); width: min(44rem, 100% - 2 * var(--gut)); text-align: center; }
 .captions p { display: inline-block; padding: .5em .95em; background: rgba(6, 7, 9, .72); border-radius: var(--r); font-size: 1.1rem; line-height: 1.45; opacity: 0; transform: translateY(4px); transition: opacity .3s, transform .3s var(--ease); text-wrap: balance; }
 .captions p.on { opacity: 1; transform: none; }
 .captions b { font: 700 .8rem/1 var(--instrument); color: var(--accent); margin-right: .7em; white-space: nowrap; }
-.prompt { position: absolute; left: 50%; bottom: calc(clamp(20px, 5vh, 52px) + var(--safe-b)); transform: translateX(-50%); display: flex; gap: .7em; align-items: center; opacity: 0; transition: opacity .2s; }
+.prompt { position: absolute; left: 50%; bottom: calc(var(--low) + var(--safe-b)); transform: translateX(-50%); display: flex; gap: .7em; align-items: center; width: max-content; max-width: calc(100% - 2 * var(--gut)); opacity: 0; transition: opacity .2s; }
 .prompt.on { opacity: 1; }
 .prompt .btn { background: rgba(9, 10, 12, .78); }
 
@@ -61,7 +61,7 @@ button, a, input, select, label, [role='tab'] { pointer-events: auto; }
 .third p { font-size: 1.15rem; color: var(--ink); max-width: 32rem; }
 
 /* Toasts */
-.toasts { position: absolute; right: calc(var(--gut) + var(--safe-r)); top: calc(76px + var(--safe-t)); display: grid; gap: 8px; justify-items: end; max-width: min(23rem, 80vw); }
+.toasts { position: absolute; right: calc(var(--gut) + var(--safe-r)); top: calc(76px + var(--safe-t)); display: grid; gap: 8px; justify-items: end; width: max-content; max-width: min(23rem, 80vw); }
 .toast { padding: .7em 1em; background: var(--glass); border: 1px solid var(--line); border-radius: var(--r); font-size: .98rem; line-height: 1.4; animation: toast-in .35s var(--ease) both; }
 .toast.out { opacity: 0; transition: opacity .3s; }
 @keyframes toast-in { from { opacity: 0; transform: translateY(-6px); } }

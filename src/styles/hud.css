@@ -34,7 +34,7 @@
 .tele dt { color: var(--ink-2); }
 .reticle { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: rgba(236, 232, 225, .75); opacity: 0; transition: opacity .2s, transform .2s, background .2s, box-shadow .2s; }
 .reticle.on { opacity: .8; }
-.reticle.hot { opacity: 1; transform: scale(1.25); background: var(--accent); box-shadow: 0 0 0 7px rgba(0, 0, 0, 0), 0 0 0 8.5px var(--accent); }
+.reticle.hot { opacity: 1; background: var(--accent); outline: 1.6px solid var(--accent); outline-offset: 6px; }
 .marks { position: absolute; inset: 0; overflow: hidden; }
 .mark { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: .6rem; height: 0; will-change: transform; text-align: left; }
 button.mark { height: 44px; margin: -22px 0 0 -22px; padding: 0 .6rem 0 15px; border-radius: var(--r); }
@@ -48,6 +48,7 @@ button.mark > i { margin: 0; }
 .mark.done > i { border-color: var(--ink-2); background: var(--ink-2); } .mark.done b { color: var(--ink-2); font-weight: 400; }
 .mark.world > i { border-radius: 50%; }
 .mark.mute .txt { opacity: 0; } .mark.mute:hover .txt, .mark.mute:focus-visible .txt { opacity: 1; } .mark.mute:hover { z-index: 2; }
+.mark.under > i { opacity: .12; } .mark.under .txt { opacity: 0; }
 .mark.home > i { border-radius: 2px; transform: none; border-color: var(--ink); }
 .mark.ping > i { animation: ping 1.6s ease-out infinite; }
 @keyframes ping { 0% { box-shadow: 0 0 0 0 var(--accent); } 100% { box-shadow: 0 0 0 14px rgba(0, 0, 0, 0); } }
@@ -58,7 +59,7 @@ button.mark > i { margin: 0; }
 .actions .hint { font: 400 .92rem/1.4 var(--body); color: var(--ink); text-align: right; }
 
 /* Lessons */
-.tutor { position: absolute; left: 50%; bottom: calc(clamp(84px, 15vh, 150px) + var(--safe-b)); transform: translate(-50%, 6px); display: flex; align-items: center; gap: .9rem; width: max-content; max-width: min(35rem, 100% - 2 * var(--gut)); padding: .8rem .7rem .8rem 1.1rem; background: var(--panel); border: 1px solid var(--line-2); border-radius: 8px; opacity: 0; transition: opacity .25s, transform .25s var(--ease); font-size: 1.05rem; line-height: 1.4; text-shadow: none; pointer-events: auto; }
+.tutor { position: absolute; left: 50%; bottom: calc(var(--foot) + var(--cap) + var(--safe-b)); transform: translate(-50%, 6px); display: flex; align-items: center; gap: .9rem; width: max-content; max-width: min(35rem, 100% - 2 * var(--gut)); padding: .8rem .7rem .8rem 1.1rem; background: var(--panel); border: 1px solid var(--line-2); border-radius: 8px; opacity: 0; transition: opacity .25s, transform .25s var(--ease), bottom .3s var(--ease); font-size: 1.05rem; line-height: 1.4; text-shadow: none; pointer-events: auto; }
 .tutor.on { opacity: 1; transform: translate(-50%, 0); }
 .tutor .ic { color: var(--accent); display: grid; } .tutor p { flex: 1; } .tutor .btn { flex: none; min-height: 40px; }
 
@@ -79,14 +80,34 @@ button.mark > i { margin: 0; }
 .tbtn.big { width: 78px; height: 78px; } .tbtn.down { background: rgba(236, 232, 225, .32); }
 :root[data-font='dyslexia'] .tbtn span { font-size: 10px; }
 
-@media (pointer: coarse) { .descent { bottom: auto; top: calc(118px + var(--safe-t)); width: 11.5rem; } .titled .suit { opacity: 1; } .suit { bottom: auto; top: calc(118px + var(--safe-t)); width: 11.5rem; font-size: .9em; } .minilog { display: none; } .prompt { bottom: calc(26px + var(--safe-b)); } }
+@media (pointer: coarse) { .descent { bottom: auto; top: calc(128px + var(--safe-t)); width: 11.5rem; } .titled .suit { opacity: 1; } .suit { bottom: auto; top: calc(128px + var(--safe-t)); width: 11.5rem; font-size: .9em; } .minilog { display: none; } }
 @media (max-width: 760px) {
   .place h1 { font-size: 1.25rem; } .place p { font-size: .85rem; } .place .coord { display: none; }
   .compass { top: calc(62px + var(--safe-t)); width: min(320px, 62vw); left: auto; right: var(--gut); transform: none; }
-  .suit { top: calc(112px + var(--safe-t)); width: 9.8rem; } .gauges { font-size: .85rem; gap: .2rem; } .hud:not(.surface) .suit { top: calc(104px + var(--safe-t)); }
+  .suit { top: calc(112px + var(--safe-t)); width: 10.8rem; } .gauges { font-size: .85rem; gap: .2rem; } .hud:not(.surface) .suit { top: calc(104px + var(--safe-t)); }
   .tele { top: calc(118px + var(--safe-t)); width: 14rem; max-height: 38%; }
   .iconbtn { width: 42px; } .descent { width: 11rem; font-size: .85rem; }
   .actions { left: var(--gut); right: var(--gut); max-width: none; justify-items: stretch; } .actions .set { justify-content: stretch; } .actions .set .btn { flex: 1 1 44%; } .actions .hint { text-align: left; }
   .mark b { font-size: .92rem; }
 }
 @media (max-height: 560px) { .minilog { display: none; } .third h2 { font-size: 2.6rem; } }
+
+/* Thumbs on the glass: everything else keeps clear of the lower corners. */
+#ui.touching { --foot: 74px; --low: 18px; }
+.touching .captions, .touching .tutor { width: max-content; max-width: min(44rem, 100% - 27rem); }
+.touching .actions { left: auto; right: calc(var(--gut) + var(--safe-r)); top: calc(62px + var(--safe-t)); bottom: auto; justify-items: end; max-width: 12.5rem; gap: 6px; }
+.touching .actions .btn { min-height: 44px; padding: .35em .85em; font-size: .94rem; }
+.touching .solo { bottom: auto; top: calc(62px + var(--safe-t)); }
+.touching .toasts { right: auto; left: 50%; transform: translateX(-50%); top: calc(68px + var(--safe-t)); justify-items: center; }
+.touching .tele { top: calc(166px + var(--safe-t)); max-height: calc(100% - 390px); min-height: 5.4rem; }
+@media (max-width: 760px) { .ticks { display: none; } .found { white-space: nowrap; } }
+@media (pointer: coarse) and (max-height: 560px) { .place .coord { display: none; } .suit, .descent { top: calc(104px + var(--safe-t)); } .gauges, .descent { font-size: .85rem; gap: .14rem; } }
+@media (max-aspect-ratio: 1 / 1) {
+  #ui.touching { --foot: 266px; --low: 206px; }
+  .touching .captions, .touching .tutor { max-width: calc(100% - 2 * var(--gut)); }
+  .touching .actions, .touching .solo { top: calc(118px + var(--safe-t)); }
+  .touching .third { bottom: calc(238px + var(--safe-b)); }
+  .touching .toasts, .touching .tele { top: calc(272px + var(--safe-t)); }
+  .touching .tele { max-height: 28%; }
+  .titled .tele { visibility: hidden; }
+}

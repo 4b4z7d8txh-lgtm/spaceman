@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { Kit, canvas, canvasTexture, normalCanvas, seeded } from './kit.js';
 import { MAT } from './materials.js';
+import { shipwreck } from './wreck.js';
 
 const std = (o) => new THREE.MeshStandardMaterial(o), TAU = Math.PI * 2;
 
@@ -131,18 +132,22 @@ const MAKERS = {
     k.beam(dark, [0.72, 0.34, 0.60], [1.30, 0.05, 1.22], 0.018, null, 8); k.box(white, 0.12, 0.05, 0.12, 1.32, 0.03, 1.24, 0, 0.7, 0, 0.01); for (let i = 0; i < 8; i++) k.box(i % 2 ? white : black, 0.05, 0.012, 0.09, -0.55 - i * 0.05, 0.27, 0.86 - i * 0.035, 0, 0.6, 0); return { object: k.build(), solids: [{ x: 0, z: 0, r: 1.1, top: 1.8 }] };
   },
 
-  /** A steamship swallowed by the Namib's dunes, now hundreds of metres from the sea. */
-  shipwreck() {
-    const k = new Kit(), rust = std({ color: 0x5b3524, roughness: 0.95, metalness: 0.15, side: THREE.DoubleSide }), dark = std({ color: 0x2f211a, roughness: 0.95, side: THREE.DoubleSide }), r = seeded(12), L = 46, W = 5.4, H = 6.4, half = (t) => W * Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0.0, 0.06 + t * 0.9))), 0.55), sheer = (t) => H * (0.62 + 0.5 * (t - 0.45) ** 2 * 3);
-    for (const s of [-1, 1]) {
-      const pos = [], idx = [], nx = 46, ny = 8; for (let i = 0; i <= nx; i++) for (let j = 0; j <= ny; j++) { const t = i / nx, v = j / ny, b = half(t) * Math.pow(Math.sin((0.12 + v * 0.88) * Math.PI / 2), 0.6), torn = v === 1 ? (r() - 0.35) * 1.1 : 0; pos.push(s * b + (r() - 0.5) * 0.05, -1.4 + v * (sheer(t) + 1.4) - Math.max(0, torn), (t - 0.5) * L); }
-      for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const hole = (r() < 0.10 && j > 3) || (i > 27 && i < 34 && j > 4 && s > 0) || (i > 14 && i < 18 && j > 5); if (hole) continue; const a = i * (ny + 1) + j, b = a + ny + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); k.add(rust, g); for (let i = 1; i < 23; i++) { const t = i / 23, z = (t - 0.5) * L, top = sheer(t) - r() * 1.6; let p = null; for (let j = 0; j <= 6; j++) { const v = j / 6 * (top + 1.4) / (sheer(t) + 1.4), q = [s * (half(t) * Math.pow(Math.sin((0.12 + v * 0.88) * Math.PI / 2), 0.6) - 0.12), -1.4 + v * (sheer(t) + 1.4), z]; if (p) k.beam(dark, p, q, 0.09, 0.14); p = q; } }
-    }
-    for (let i = 2; i < 22; i++) if (r() > 0.25) { const t = i / 23, w = half(t) - 0.2; k.beam(dark, [-w, sheer(t) - 1.2, (t - 0.5) * L], [w * (r() > 0.3 ? 1 : 0.1), sheer(t) - 1.2 - r() * 0.8, (t - 0.5) * L], 0.10, 0.16); }
-    k.box(rust, 5.2, 2.7, 6.4, 0.2, 5.1, -4.5, 0, 0, 0.03); k.box(dark, 4.5, 0.9, 5.6, 0.2, 5.3, -4.4); k.cyl(rust, 0.85, 0.80, 4.2, 0.1, 7.2, 1.6, { seg: 24, open: true, rx: 0.10 }); k.cyl(rust, 1.5, 1.5, 3.4, 0, 1.6, 3.2, { seg: 28, rx: Math.PI / 2 }); k.beam(dark, [0, 2.0, -15], [0.5, 12.5, -15.4], 0.16, null, 10); k.beam(dark, [0, 2.0, 12], [-1.4, 9.0, 12.4], 0.14, null, 10); k.beam(dark, [0.4, 9.8, -15.3], [0.1, 6.3, -7], 0.03, null, 6);
-    return { object: k.build(), solids: Array.from({ length: 12 }, (_, i) => ({ x: 0, z: -20 + i * 3.6, r: 4.6, top: 6 })) };
-  }
+  /** Huygens as it came to rest on Titan in 2005: a 1.3 m saucer with spin vanes, sunk a little into damp grit. */
+  huygens() {
+    const k = new Kit(), shell = std({ color: 0xa9a294, roughness: 0.5, metalness: 0.55 }), foam = std({ color: 0xb79d6a, roughness: 0.85 }), dark = MAT.dark(), black = MAT.black(), white = MAT.whitePlain(), silver = MAT.silver();
+    k.at(0, 0, 0, 0.05, 0, 0.09);
+    k.lathe(shell, [[0, -0.10], [0.22, -0.085], [0.42, -0.02], [0.56, 0.09], [0.645, 0.22], [0.655, 0.27], [0.63, 0.31]], 64); k.lathe(foam, [[0.63, 0.31], [0.60, 0.37], [0.52, 0.42], [0.50, 0.425], [0, 0.43]], 64); k.torus(silver, 0.652, 0.012, 0, 0.255, 0, { seg: 72 });
+    for (let i = 0; i < 36; i++) { const a = i * TAU / 36; k.box(silver, 0.012, 0.085, 0.060, Math.sin(a) * 0.615, 0.12, Math.cos(a) * 0.615, 0, a, 0.42); }
+    for (let i = 0; i < 3; i++) { const a = i * TAU / 3 + 0.5; k.box(dark, 0.09, 0.10, 0.07, Math.sin(a) * 0.60, 0.33, Math.cos(a) * 0.60, 0, a, 0, 0.012); }
+    k.cyl(white, 0.155, 0.155, 0.17, 0.10, 0.51, -0.12, { seg: 32 }); k.cyl(black, 0.135, 0.135, 0.02, 0.10, 0.60, -0.12, { seg: 32 }); k.cyl(white, 0.075, 0.075, 0.12, -0.27, 0.485, 0.16, { seg: 24 }); k.box(foam, 0.20, 0.10, 0.16, -0.22, 0.475, -0.20, 0, 0.5, 0, 0.02);
+    for (const [x, z] of [[0.33, 0.20], [-0.05, 0.36]]) { k.cyl(silver, 0.035, 0.035, 0.10, x, 0.47, z, { seg: 16 }); k.cyl(silver, 0.055, 0.02, 0.02, x, 0.53, z, { seg: 20 }); } k.beam(silver, [0.42, 0.42, -0.22], [0.42, 0.72, -0.22], 0.006, null, 6);
+    // Camera and light windows beside the rim, and the parachute lines where they fell.
+    k.box(black, 0.12, 0.09, 0.05, 0.20, 0.20, 0.595, 0.35, 0.33, 0, 0.012); k.cyl(MAT.glass(), 0.022, 0.022, 0.012, 0.19, 0.20, 0.625, { seg: 16, rx: Math.PI / 2 + 0.35 }); k.up();
+    for (let i = 0; i < 5; i++) k.tube(white, [[0.10 + i * 0.012, 0.60, -0.16], [0.18 + i * 0.05, 0.42, -0.52], [0.24 + i * 0.09, 0.06, -0.86], [0.50 + i * 0.16, 0.012, -1.25 - i * 0.10], [1.0 + i * 0.12, 0.010, -1.6 - i * 0.22]], 0.0035, 40, 5);
+    return { object: k.build(), solids: [{ x: 0, z: 0, r: 0.68, top: 0.5 }] };
+  },
+
+  shipwreck
 };
 
 /**

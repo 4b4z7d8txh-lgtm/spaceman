@@ -30,6 +30,8 @@ export class Hud {
     app.ui.layer.append(this.el);
     this.offs.push(bus.on('setting:telemetry', (v) => { this.tele.hidden = !v; }), bus.on('card', () => this._counts()), bus.on('logged', () => this._log()), bus.on('reset', () => this._counts()));
     this._counts(); this._log();
+    // Captions and lessons move up when the buttons would be in their way.
+    this.watch = new ResizeObserver(() => this._clearance()); this.watch.observe(this.actions); this.watch.observe(this.el);
     requestAnimationFrame(() => { if (this._on !== false) this.el.classList.add('on'); });
   }
 
@@ -80,10 +82,11 @@ export class Hud {
   sweep() {
     const taken = this._taken ||= [], now = performance.now(); taken.length = 0;
     // Labels also keep clear of the instruments. Their outlines are measured once a second.
-    if (now - (this._zt || 0) > 1000) { this._zt = now; this._zones = [this.el.querySelector('.place'), this.tools, this.compass, this.gaugeBox, this.tele, this.actions].filter((e) => e && !e.hidden).map((e) => e.getBoundingClientRect()).filter((r) => r.width && r.height).map((r) => [r.left - 4, r.right + 4, r.top - 4, r.bottom + 4]); }
+    if (now - (this._zt || 0) > 1000) { this._zt = now; this._zones = [this.el.querySelector('.place'), this.tools, this.compass, this.gaugeBox, this.tele, this.actions, this.app.ui.layer.querySelector('.tbuttons')].filter((e) => e && !e.hidden).map((e) => e.getBoundingClientRect()).filter((r) => r.width && r.height).map((r) => [r.left - 4, r.right + 4, r.top - 4, r.bottom + 4]); }
     taken.push(...this._zones || []);
     for (const [id, m] of this.markers) {
       if (!m.seen) { m.el.remove(); this.markers.delete(id); continue; } m.seen = false; if (!m.vis) continue;
+      const under = (this._zones || []).some((t) => m.x > t[0] && m.x < t[1] && m.y > t[2] && m.y < t[3]); if (under !== m.under) { m.under = under; m.el.classList.toggle('under', under); }
       const w = 26 + Math.max(m.name.textContent.length * 9.2, m.note.textContent.length * 7.4), x0 = m.side ? m.x - w : m.x - 8, x1 = m.side ? m.x + 8 : m.x + w, y0 = m.y - 18, y1 = m.y + 18;
       const clash = taken.some((t) => x0 < t[1] && x1 > t[0] && y0 < t[3] && y1 > t[2]); if (clash !== m.mute) { m.mute = clash; m.el.classList.toggle('mute', clash); } if (!clash) taken.push([x0, x1, y0, y1]);
     }
@@ -110,11 +113,16 @@ export class Hud {
     g.globalAlpha = 1; g.fillStyle = '#ece8e1'; g.fillRect(mid - 0.75, 17, 1.5, 9);
   }
 
+  _clearance() {
+    const root = this.app.ui.root, r = this.actions.getBoundingClientRect(), wide = Math.min(44 * parseFloat(getComputedStyle(document.documentElement).fontSize), innerWidth - 28), low = r.height && r.top > innerHeight * 0.45 && r.left < innerWidth / 2 + wide / 2 + 12;
+    if (low) root.style.setProperty('--foot', `${Math.round(innerHeight - r.top + 12)}px`); else root.style.removeProperty('--foot');
+  }
+
   accent(color) { this.el.style.setProperty('--accent', color); this.app.ui.root.style.setProperty('--accent', color); }
   show(on) { this._on = on; this.el.classList.toggle('on', on); }
   /** Only the place name and the menu, for shots where the instruments would be in the way. */
   quiet(on) { this.el.classList.toggle('quiet', on); }
-  dispose() { this.offs.forEach((f) => f()); this.el.remove(); }
+  dispose() { this.offs.forEach((f) => f()); this.watch.disconnect(); this.app.ui.root.style.removeProperty('--foot'); this.el.remove(); }
 }
 
 export const worldAccent = (id) => data.worlds[id]?.accent || '#9dbbd8';

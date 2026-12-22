@@ -1,0 +1,42 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { content } from './setup.js';
+const { settings } = await import('../src/app/settings.js'), { render, fmt } = await import('../src/app/units.js');
+const plain = (s) => s.replace(/\u00a0/g, ' '), as = (units, text, mode) => { settings.units = units; return plain(render(text, mode)); };
+
+test('metric text is left as written', () => {
+  assert.equal(as('metric', 'It is [[21.9 km]] high.'), 'It is 21.9 km high.');
+  assert.equal(as('metric', '[[-170 C]]'), '−170 °C');
+  assert.equal(as('metric', '[[2 km]]', 'long'), '2 kilometres');
+  assert.equal(as('metric', '[[1 km]]', 'long'), '1 kilometre');
+});
+
+test('imperial text is converted and rounded to match the original precision', () => {
+  assert.equal(as('imperial', '[[21.9 km]]'), '13.6 mi');
+  assert.equal(as('imperial', '[[464 C]]'), '867 °F');
+  assert.equal(as('imperial', '[[100 km/h]]'), '62 mph');
+  assert.equal(as('imperial', '[[900 m]]'), '3,000 ft');
+});
+
+test('large numbers keep their scale word', () => {
+  assert.equal(as('imperial', '[[149.6 million km]]'), '92.96 million mi');
+  assert.equal(as('imperial', '[[1 million km]]'), '620,000 mi');
+  assert.equal(as('imperial', '[[15 million C]]', 'long'), '27 million degrees Fahrenheit');
+  assert.equal(as('metric', '[[25.9 billion km]]', 'speech'), '25.9 billion kilometres');
+});
+
+test('speech spells everything out', () => {
+  assert.equal(as('metric', '[[-179 C]]', 'speech'), 'minus 179 degrees Celsius');
+  assert.equal(as('metric', '[[9.8 m/s2]]', 'speech'), '9.8 metres per second squared');
+});
+
+test('every unit token in the content is understood', () => {
+  const text = JSON.stringify(content), tokens = [...text.matchAll(/\[\[[^\]]*\]\]/g)].map((m) => m[0]); assert.ok(tokens.length > 300);
+  for (const units of ['metric', 'imperial']) for (const t of tokens) { const out = as(units, t); assert.ok(!out.includes('[['), t); assert.ok(!/NaN|undefined/.test(out), `${t} gives ${out}`); }
+  settings.units = 'imperial'; for (const t of tokens) assert.notEqual(as('imperial', t), as('metric', t), `${t} is not converted`);
+});
+
+test('live read-outs switch units', () => {
+  settings.units = 'metric'; assert.equal(fmt.length(1500), '1.5 km'); assert.equal(fmt.temp(-63), '−63 °C'); assert.equal(fmt.pressure(0), 'Vacuum'); assert.equal(fmt.pressure(9.2e6), '92 bar');
+  settings.units = 'imperial'; assert.equal(fmt.temp(0), '32 °F'); assert.match(fmt.length(1609.344 * 2), /^2 mi$/); settings.units = 'metric';
+});

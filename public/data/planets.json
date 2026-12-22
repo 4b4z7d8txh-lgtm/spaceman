@@ -136,7 +136,7 @@
           "scientist": "Strong magnetic fields hold back the rise of hot gas, so a sunspot sits near [[3,500 C]] while the surface around it is about [[5,500 C]]. The number of spots rises and falls over about 11 years. The present cycle, number 25, reached its peak in late 2024.",
           "source": "NASA, Sunspots and Solar Flares; NOAA SWPC",
           "hint": "Find a dark mark on the bright disc.",
-          "find": {"in":"orbit","at":[17,-38],"name":"Sunspot group"},
+          "find": {"in":"orbit","at":[-20,-93],"name":"Sunspot group"},
           "alt": "A dark sunspot group on the glowing orange surface of the Sun."
         },
         {
@@ -571,7 +571,7 @@
           "source": "NASA, Venus Fact Sheet; ESA Venus Express",
           "hint": "Send out a survey pulse near the ship.",
           "find": {"in":"surface","site":"phoebe","at":[18,-44],"name":"Pressure reading","hidden":true},
-          "alt": "Thick orange haze hiding the hills of Venus."
+          "alt": "An astronaut standing in the thick orange haze of Venus."
         },
         {
           "id": "venus-volcano",
@@ -583,7 +583,7 @@
           "scientist": "In 2023 scientists compared Magellan radar images taken eight months apart in 1991. A vent near Maat Mons had grown from [[2.2 km2]] to about [[4 km2]] and seemed to hold a lake of lava. It was the first direct sign of recent activity on Venus.",
           "source": "NASA JPL; Herrick and Hensley, Science (2023)",
           "hint": "Look near the equator for the tallest volcano.",
-          "find": {"in":"orbit","at":[0.5,-165.5],"name":"Maat Mons"},
+          "find": {"in":"orbit","at":[0.5,-165.5],"name":"Maat Mons","lens":true},
           "alt": "Bright lava flows around the volcanoes of Venus, seen by radar."
         },
         {
@@ -731,8 +731,8 @@
         {
           "id": "namib",
           "name": "Namib Sand Sea",
-          "lat": -24.9,
-          "lon": 14.86,
+          "lat": -24,
+          "lon": 14.46,
           "note": {
             "explorer": "Huge sand hills that run right down to the sea in Namibia, Africa.",
             "scientist": "A coastal desert at least 55 million years old, where dunes meet the cold Benguela Current."
@@ -776,7 +776,7 @@
           "scientist": "The Namib has been dry for at least 55 million years. Rivers carried the sand to the coast, waves moved it north and the wind piled it inland. Iron oxide builds up on the grains with age, so the oldest dunes are the reddest. The tallest rise more than [[300 m]].",
           "source": "NASA Earth Observatory; UNESCO, Namib Sand Sea",
           "hint": "Walk to the foot of the tall dune.",
-          "find": {"in":"surface","site":"namib","at":[62,40],"name":"Red dune","view":[62,6,60]},
+          "find": {"in":"surface","site":"namib","at":[74,-26],"name":"Red dune","view":[96,6,60]},
           "alt": "A tall orange dune with a sharp crest in low sunlight."
         },
         {
@@ -788,9 +788,9 @@
           "explorer": "This ship hit a sandbank in thick fog in 1909. Since then the wind has pushed the desert out into the sea. Now the ship sits on dry land.",
           "scientist": "The German steamer Eduard Bohlen ran aground near Conception Bay on 5 September 1909. The hull has not moved, but wind-blown sand has built the coast outwards past it. It is a rare chance to see how fast a shoreline can change.",
           "source": "Namibian shipping records; NASA Earth Observatory",
-          "hint": "Search for something rusty between the dunes and the sea.",
-          "find": {"in":"surface","site":"namib","at":[-96,112],"name":"Eduard Bohlen","prop":"shipwreck","turn":40,"up":5,"reach":3},
-          "alt": "A rusty shipwreck half buried in desert sand."
+          "hint": "Look for something huge and rusty in the sand, north-east of the ship.",
+          "find": {"in":"surface","site":"namib","at":[112,82],"name":"Eduard Bohlen","prop":"shipwreck","turn":328,"up":8,"reach":-26},
+          "alt": "The rusted hull of a cargo ship standing in desert sand."
         },
         {
           "id": "earth-fog",
@@ -803,7 +803,7 @@
           "source": "Hamilton and Seely, Nature (1976)",
           "hint": "Send out a survey pulse on the sand.",
           "find": {"in":"surface","site":"namib","at":[30,-52],"name":"Beetle tracks","hidden":true},
-          "alt": "Ripples of orange sand in low light."
+          "alt": "Ripples of orange sand fading into thick sea fog."
         },
         {
           "id": "earth-plates",
@@ -1844,7 +1844,7 @@
           "source": "NASA NSSDCA, Mars Fact Sheet",
           "hint": "Look up at Mars from Deimos.",
           "find": {"in":"surface","site":"swift","at":[8,-40],"name":"Mars from afar","view":[90,77,30]},
-          "alt": "Mars, large and orange, in the black sky above Deimos."
+          "alt": "Tiny Deimos beside the huge curve of Mars."
         },
         {
           "id": "deimos-escape",
@@ -1998,7 +1998,7 @@
           "scientist": "The spot measured [[16,350 km]] across in 2017. In the late 1800s it was about [[41,000 km]]. It turns the opposite way to a hurricane, takes a few days to spin once and reaches [[300 km]] or more below the clouds. In 2024 Hubble showed that it also swells and shrinks every 90 days.",
           "source": "NASA, Hubble (2014 and 2024) and Juno (2021)",
           "hint": "Look for a huge red oval south of the equator.",
-          "find": {"in":"orbit","at":[-22,-20],"name":"Great Red Spot"},
+          "find": {"in":"orbit","at":[-20,-49],"name":"Great Red Spot"},
           "alt": "The Great Red Spot among the cloud bands of Jupiter."
         },
         {
@@ -3185,7 +3185,7 @@
           "scientist": "Dragonfly is due to launch in July 2028 and reach Titan in 2034. Power from the decay of plutonium will let it work through the cold and make flights of several kilometres. It will look at how carbon-rich chemistry can lead towards life, starting in the dunes near the equator.",
           "source": "NASA, Dragonfly",
           "hint": "Scan the dark dunes near the equator from orbit.",
-          "find": {"in":"orbit","at":[6,-160],"alt":1.03,"name":"Dragonfly’s landing area","hidden":true},
+          "find": {"in":"orbit","at":[7,161],"alt":1.03,"name":"Dragonfly’s landing area","lens":true,"hidden":true},
           "alt": "The Dragonfly drone flying over orange ground."
         },
         {
@@ -4097,7 +4097,7 @@
           "scientist": "The Great Dark Spot of 1989 was about [[13,000 km]] long. By 1994 it had vanished. Hubble has watched several others form and fade, each lasting a few years. In 2023 a telescope in Chile saw one from the ground for the first time, with a strange bright patch beside it.",
           "source": "NASA, Hubble; ESO (August 2023)",
           "hint": "Look for a dark oval in the southern half.",
-          "find": {"in":"orbit","at":[-22,110],"name":"Dark spot"},
+          "find": {"in":"orbit","at":[-20.5,-29],"name":"Dark spot"},
           "alt": "A dark oval storm on the blue disc of Neptune."
         },
         {

@@ -142,6 +142,9 @@ export const RECIPES = {
         const p = (z / 88 + nz.fbm(x / 260, z / 260, 3, 0.5) * 1.3 + x / 330) % 1, q = p < 0 ? p + 1 : p, small = (q < 0.76 ? smooth(0, 0.76, q) : (1 - q) / 0.24) * 3.1 * f.sees(60); y += small * (1 - lee) * smooth(0, 10, y + 6) * (0.35 + 0.65 * smooth(6, 60, y));
         y += 2.4 + 0.004 * (x + 400) + roll(f, nz, x, z, 0.7, 160, 0.5); const shore = -430 + 120 * nz.fbm(z / 900, 4, Math.min(5, f.oct(900)), 0.5), s = x - shore;                                             // the Atlantic lies to the west
         y = s < 260 ? smin(y, 0.030 * s + Math.max(0, s - 60) * 0.55, 6) : y; if (s < 0) y = Math.max(-26, s * 0.05); y = mix(y, 5.4, smooth(120, 40, r));
+        // The wreck of the Eduard Bohlen: sand fills the hull and drifts against its windward side.
+        const wx = x - 112, wz = z + 82, al = -0.530 * wx - 0.848 * wz, ac = -0.848 * wx + 0.530 * wz, d = Math.hypot(Math.max(0, Math.abs(al) - 36) * 0.7, ac) - 6.2;
+        if (d < 46) { y = mix(y, 4.6 + 0.35 * nz.at(al / 9, ac / 7), smooth(46, 8, d)); y += d < 0 ? 1.45 : ac > 0 ? Math.exp(-d / 4.2) : 0.6 * Math.exp(-d / 2.6); }
         f.h[k] = y; f.tone[k] = clamp(0.35 + smooth(4, 110, y) * 0.5 + 0.2 * nz.fbm(x / 700, z / 700, f.oct(700), 0.5)); f.third[k] = smooth(26, 4, s) * smooth(-40, -4, s) * 0.95; f.rock[k] = 0;
       });
     }

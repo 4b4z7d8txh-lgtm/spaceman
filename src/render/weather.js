@@ -1,7 +1,7 @@
 // Things that move by themselves at a landing site: dust devils, geysers, blowing sand, falling snow, seas.
 // A site lists them under `fx`; each entry names a maker below.
 import { rand } from './smoke.js';
-import { Columns, Fountain, Fall } from './columns.js';
+import { Columns, Fountain, Fall, Whirl } from './columns.js';
 import { Liquid } from './liquid.js';
 
 const D = Math.PI / 180;
@@ -10,9 +10,21 @@ const keep = (s, o) => { s.near.add(o.object); return { update: (dt, t) => o.upd
 
 const MAKERS = {
   /** Whirling columns of dust wandering across a plain. */
-  devils(s, { count = 2, range = [260, 620], height = 70 }) {
-    const list = Array.from({ length: count }, (_, i) => ({ a: i * 2.6 + 0.8, r: range[0] + (range[1] - range[0]) * ((i * 0.618) % 1), size: 0.6 + ((i * 0.37) % 1) * 0.8, acc: 0 }));
-    return { list, update(dt, t) { for (const d of list) { d.a += dt * 0.010; const x = Math.sin(d.a) * d.r + Math.sin(t * 0.13 + d.r) * 30, z = -Math.cos(d.a) * d.r, y = s.terrain.height(x, z); d.x = x; d.z = z; d.acc += dt * 5 * s.tier.smoke; while (d.acc > 1) { d.acc--; const q = Math.random(), H = height * d.size; s.smoke.emit({ x: x + rand(-1, 1), y: y + 1 + q * q * H * 0.4, z: z + rand(-1, 1), vx: Math.sin(t * 0.13 + d.r) * 1.2, vy: rand(5, 9), vz: 0, s0: rand(1.5, 3) * d.size, s1: rand(8, 15) * d.size, life: rand(5, 8), alpha: 0.13, drag: 0.10, rise: 0, turb: 3.0, tone: s.dustTone.map((c) => c * 1.35), spin: 3.2, wind: 0.5, fadeIn: 0.9 }); } } } };
+  devils(s, { count = 2, range = [220, 520], height = 130, wind = 60 }) {
+    const w = wind * D, list = Array.from({ length: count }, (_, i) => {
+      const q = (i * 0.618 + 0.35) % 1, whirl = new Whirl(s.day, s.app.director.pipeline.depth, { height: height * (0.75 + 0.6 * q), foot: 2.2 + 1.6 * q, top: 8 + 8 * q, seed: i * 5.3 + 1, tone: s.dustTone.map((c) => c * 1.5) }); s.near.add(whirl.object); return { whirl, age: i * 37 + 14, life: 96 + 30 * q, seed: i * 2.4 + 0.9, turn: 0 };
+    });
+    // Each one grows, crosses the plain with the wind, fades away and starts again somewhere else.
+    const start = (d) => { const a = d.seed + d.turn * 2.4, r = range[0] + (range[1] - range[0]) * ((d.turn * 0.618 + d.seed) % 1), at = s.walker?.pos || s.ship.object.position; d.x0 = at.x + Math.sin(a) * r - Math.sin(w) * d.life * 1.6; d.z0 = at.z - Math.cos(a) * r + Math.cos(w) * d.life * 1.6; };
+    return {
+      list, update(dt, t) {
+        for (const d of list) {
+          if (d.x0 === undefined) start(d); d.age += dt; if (d.age > d.life) { d.age = 0; d.turn++; start(d); }
+          d.x = d.x0 + Math.sin(w) * d.age * 3.2 + Math.sin(t * 0.21 + d.seed) * 14; d.z = d.z0 - Math.cos(w) * d.age * 3.2 + Math.cos(t * 0.17 + d.seed) * 14; const f = d.age / d.life, k = Math.min(1, f * 6, (1 - f) * 5);
+          d.whirl.u.uFoot.value.set(d.x, s.terrain.height(d.x, d.z) - 0.4, d.z, k * k * (3 - 2 * k)); d.whirl.u.uTime.value = t + d.seed * 7;
+        }
+      }, dispose() { for (const d of list) d.whirl.dispose(); }
+    };
   },
 
   /** A sea or a lake that fills everything below site.sea. */

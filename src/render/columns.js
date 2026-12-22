@@ -92,3 +92,37 @@ export class Fall {
   update(t) { this.u.uTime.value = t; }
   dispose() { this.object.geometry.dispose(); this.object.material.dispose(); this.object.removeFromParent(); }
 }
+
+const WHIRL_V = /* glsl */`
+// uFoot: where it touches the ground, and strength. uForm: height, radius at the foot, radius at the top, seed.
+uniform vec4 uFoot, uForm; uniform float uTime; varying vec2 vQ; varying vec3 vW; varying float vZ;
+vec3 spine(float v) { float t = uTime * 0.32 + uForm.w, h = v * uForm.x; return vec3(h * (sin(t + v * 2.6) * 0.06 + sin(t * 0.43 + uForm.w) * 0.15 * v), h, h * (cos(t * 0.9 + v * 3.1) * 0.06 + cos(t * 0.37) * 0.12 * v)); }
+void main() {
+  float v = position.y; vec3 c = spine(v), p = uFoot.xyz + c, d = normalize(spine(v + 0.02) - c), s = normalize(cross(d, cameraPosition - p));
+  float w = mix(uForm.y, uForm.z, pow(v, 0.85)) * (1.0 + 0.14 * sin(v * 17.0 - uTime * 1.7 + uForm.w)); p += s * position.x * w * 2.5; vQ = vec2(position.x * 2.5, v); vW = p; vec4 mv = viewMatrix * vec4(p, 1.0); vZ = -mv.z; gl_Position = projectionMatrix * mv;
+}`;
+
+const WHIRL_F = /* glsl */`
+precision highp float; ${NOISE}${SOFT} uniform vec3 uTone, uSunC, uAmbC, uSunD; uniform vec4 uFoot, uForm; uniform float uTime; varying vec2 vQ; varying vec3 vW; varying float vZ;
+float wall(float th, float y) { float n = noise(vec2(th * 1.7 + y * 0.75, y * 0.9)) * 0.62 + noise(vec2(th * 4.3 + y * 1.9, y * 2.3 + 4.0)) * 0.38; return smoothstep(0.24, 0.86, n); }
+void main() {
+  // A hollow, turning tube: the near and far walls slide past each other, and the edges look densest.
+  float x = vQ.x, v = vQ.y, h = v * uForm.x, y = h / 7.0 - uTime * 0.55, sp = uTime * 2.6 / (1.0 + v * 2.0), tube = 0.0;
+  if (abs(x) < 1.0) { float th = asin(x); tube = (wall(th + sp, y) * 0.62 + wall(3.1416 - th + sp + 9.0, y) * 0.38) * (0.42 + 0.30 / sqrt(1.06 - x * x)) * smoothstep(1.0, 0.80, abs(x)); }
+  float puff = noise(vec2(x * 1.3 - uTime * 0.9 + uForm.w, h * 0.35)) * 0.6 + noise(vec2(x * 3.1 + uTime * 1.3, h * 0.8 + 3.0)) * 0.4, skirt = exp(-h / 3.4) * exp(-x * x * 0.62) * (0.25 + 1.1 * puff) * smoothstep(2.5, 1.7, abs(x));
+  float a = (tube * 1.75 * pow(1.0 - v, 1.25) * smoothstep(0.0, 0.02, v + 0.006) + skirt * 1.1) * uFoot.w * behind(vZ, 3.0) * smoothstep(1.0, 8.0, vZ); if (a < 0.002) discard;
+  float c = dot(normalize(vW - cameraPosition), uSunD), g = 0.55, hg = (1.0 - g * g) / pow(1.0 + g * g - 2.0 * g * c, 1.5); a = 1.0 - exp(-a);
+  gl_FragColor = vec4(uTone * (uSunC * (0.11 + 0.075 * hg) * (0.82 + 0.36 * puff) + uAmbC) * a, a);
+}`;
+
+/** A dust devil: a thin turning column that leans, sways and wanders. Move it by setting u.uFoot. */
+export class Whirl {
+  constructor(day, depth, { height = 120, foot = 3, top = 13, seed = 0, tone = [1, 1, 1] }) {
+    const p = [], ix = [], n = 40; for (let i = 0; i <= n; i++) for (const s of [-1, 1]) p.push(s, (i / n) ** 1.4, 0); for (let i = 0; i < n; i++) { const k = i * 2; ix.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
+    const g = new THREE.BufferGeometry(), am = day.u.uAmb.value; g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix);
+    this.u = { uFoot: { value: new THREE.Vector4() }, uForm: { value: new THREE.Vector4(height, foot, top, seed) }, uTime: { value: 0 }, uTone: { value: new THREE.Color(...tone) }, uSunC: { value: day.sunCol }, uSunD: { value: day.sun }, uAmbC: { value: new THREE.Color(am.x, am.y, am.z) }, uSoftZ: { value: 0 }, ...depth };
+    this.object = softly(new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: this.u, vertexShader: WHIRL_V, fragmentShader: WHIRL_F, ...pre })), this.u); this.object.renderOrder = 17;
+  }
+
+  dispose() { this.object.geometry.dispose(); this.object.material.dispose(); this.object.removeFromParent(); }
+}

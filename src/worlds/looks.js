@@ -10,7 +10,7 @@ export const LOOKS = {
     maps: { map: 'mercury.webp', normal: 'mercury_n.jpg' }, avg: [0.30, 0.28, 0.26], lunar: 0.85, relief: 1.0, gain: 1.05, sunE: 3.6
   },
   venus: {
-    maps: { map: 'venus.webp' }, avg: [0.85, 0.78, 0.62], detail: false, sunE: 2.5, gain: 0.94, lunar: 0,
+    maps: { map: 'venus.webp' }, alt: { map: 'venus_radar.webp', gain: 1.5, on: 'See through the clouds', off: 'Show the clouds', note: 'Radar waves pass straight through the clouds. The Magellan spacecraft mapped the ground this way. The colour is added.' }, avg: [0.85, 0.78, 0.62], detail: false, sunE: 2.5, gain: 0.94, lunar: 0,
     atmosphere: { betaR: [2, 3, 4], hR: 0.0026, betaM: [60, 55, 44], betaMx: [61, 58, 50], hM: 0.0011, g: 0.72, top: 1.014, sun: 3.4 }
   },
   earth: {
@@ -39,7 +39,7 @@ export const LOOKS = {
     atmosphere: { betaR: [1.2, 1.8, 2.6], hR: 0.0014, betaM: [11, 9.6, 6.6], betaMx: [11, 10.6, 9], hM: 0.0014, g: 0.6, top: 1.012, sun: 3.2 }
   },
   titan: {
-    maps: { map: 'titan.webp' }, avg: [0.66, 0.42, 0.16], detail: false, sunE: 2.7, gain: 0.95, lunar: 0,
+    maps: { map: 'titan.webp' }, alt: { map: 'titan_ir.webp', gain: 1.5, on: 'See through the haze', off: 'Show the haze', note: 'Infrared light slips through the haze. Cassini’s camera saw bright icy highlands and dark dunes.' }, avg: [0.66, 0.42, 0.16], detail: false, sunE: 2.7, gain: 0.95, lunar: 0,
     atmosphere: { betaR: [0.10, 0.20, 0.55], hR: 0.022, betaM: [13, 7.6, 2.5], betaMx: [13.6, 10.4, 7.6], hM: 0.0135, g: 0.55, top: 1.125, sun: 3.4, layers: 0.10, steps: 22 }
   },
   enceladus: { maps: { map: 'enceladus.webp', normal: 'enceladus_n.jpg' }, avg: [0.88, 0.90, 0.92], lunar: 0.15, relief: 0.42, gain: 0.9, sunE: 2.9 },

@@ -36,7 +36,7 @@ export const SITES = {
     },
     rocks: { count: 34, slope: 2.35, dusty: 0.45, sink: 0.8, style: { cuts: 9, soft: 22, flat: 0.66, rough: 0.07 } },
     tracks: [{ kind: 'cleat', width: 0.48, gauge: 2.3, depth: 0.8, path: [[70, -60], [40, -18], [22, 10], [-4, 34], [-34, 46], [-58, 70], [-70, 110], [-60, 160]] }],
-    fx: [{ kind: 'devils', count: 2, range: [330, 620], height: 85 }]
+    fx: [{ kind: 'devils', count: 3, range: [230, 560], height: 130, wind: 82 }]
   },
   olympus: {
     world: 'mars', recipe: 'olympus', seed: 23, far: 64, sun: [236, 24], sunlight: 7.6, sunColor: [1, 0.93, 0.82], ambient: [0.20, 0.15, 0.12], bounce: [0.30, 0.17, 0.10], exposure: 1.12, look: 150, approach: 118, step: 'rock', temp: -75, wind: [0.12, 'thin'], entry: 0.45,

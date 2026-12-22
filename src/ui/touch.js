@@ -13,7 +13,7 @@ export class TouchControls {
       return el;
     }));
     this.el = h('div.touch', null, stick ? this.pad : null, this.btns);
-    app.ui.layer.append(this.el);
+    app.ui.layer.append(this.el); this.root = app.ui.root; this.root.classList.add('touching');
     if (stick) this._stick();
   }
 
@@ -25,5 +25,5 @@ export class TouchControls {
     this.pad.addEventListener('pointerup', end); this.pad.addEventListener('pointercancel', end);
   }
 
-  dispose() { this.input.stick.x = 0; this.input.stick.y = 0; this.input.hold('run', false); this.el.remove(); }
+  dispose() { this.input.stick.x = 0; this.input.stick.y = 0; this.input.hold('run', false); this.el.remove(); if (!this.root.querySelector('.touch')) this.root.classList.remove('touching'); }
 }

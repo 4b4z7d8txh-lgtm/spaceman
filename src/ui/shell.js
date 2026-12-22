@@ -64,16 +64,18 @@ export class Shell {
   _nextCaption() {
     clearTimeout(this._capTimer); this._capTimer = 0;
     const c = this.captionQueue.shift();
-    if (!c) { this.capText.classList.remove('on'); return; }
+    if (!c) { this.capText.classList.remove('on'); this._room(false); return; }
     clear(this.capText).append(...(c.who ? [h('b', c.who)] : []), c.text);
-    this.capText.classList.add('on');
+    this.capText.classList.add('on'); this._room(true);
     if (settings.autoRead) speech.speak(c.text, { id: 'caption', soft: true });
     this._capTimer = setTimeout(() => {
       this._capTimer = 0;
-      if (this.captionQueue.length) { this.capText.classList.remove('on'); this._capTimer = setTimeout(() => this._nextCaption(), 220); } else this.capText.classList.remove('on');
+      if (this.captionQueue.length) { this.capText.classList.remove('on'); this._capTimer = setTimeout(() => this._nextCaption(), 220); } else { this.capText.classList.remove('on'); this._room(false); }
     }, c.hold * 1000);
   }
-  hush() { this.captionQueue.length = 0; clearTimeout(this._capTimer); this._capTimer = 0; this.capText.classList.remove('on'); }
+  hush() { this.captionQueue.length = 0; clearTimeout(this._capTimer); this._capTimer = 0; this.capText.classList.remove('on'); this._room(false); }
+  /** Lessons sit above the caption, however many lines it has. */
+  _room(on) { this.root.style.setProperty('--cap', on ? `${this.capText.offsetHeight + 12}px` : '0px'); }
 
   // --- arrival title ---
   title(main, sub, hold = 6.5) {

@@ -157,5 +157,5 @@
 .layers li { counter-increment: layer; display: grid; grid-template-columns: 1.9rem 1fr; column-gap: .55rem; }
 .layers li::before { content: counter(layer); grid-row: 1 / span 2; width: 1.55rem; height: 1.55rem; border: 1px solid var(--line); border-radius: 50%; display: grid; place-items: center; font: 400 .85rem/1 var(--instrument); }
 .layers b { font-weight: 700; }
-.layers span { color: var(--soft, #d3cec4); line-height: 1.5; }
+.layers span { color: var(--ink-2); line-height: 1.5; }
 @media (max-width: 720px) { .inside { grid-template-columns: 1fr; gap: 1rem; } .cutaway { max-width: 210px; } }

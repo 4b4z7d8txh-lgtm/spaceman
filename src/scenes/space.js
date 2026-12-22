@@ -22,6 +22,7 @@ import { Tutor } from '../ui/tutor.js';
 import { TouchControls } from '../ui/touch.js';
 import { h, clear, icon } from '../ui/dom.js';
 import { coords, signalDelay, trip } from '../ui/words.js';
+import { preload } from '../ui/card.js';
 
 const V = () => new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0), RAD = Math.PI / 180, C = 299792.458, AU = 149597870.7;
 const ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, lerp = (a, b, t) => a + (b - a) * t, clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -127,6 +128,7 @@ export default class SpaceScene {
     this.tutor = new Tutor(app, [
       { id: 'orbit.drag', icon: 'hand', text: 'Drag to fly around the planet. Scroll to move closer.', touch: 'Drag to fly around the planet. Pinch to move closer.', when: () => this.mode === 'orbit', done: () => this._dragged > 0.6 },
       { id: 'orbit.point', icon: 'eye', text: 'The diamonds mark discoveries. Click one to collect its card.', touch: 'The diamonds mark discoveries. Tap one to collect its card.', when: () => this.mode === 'orbit' && this.points.length > 0, done: () => this.points.some((p) => hasCard(p.card.id)) },
+      { id: 'orbit.pulse', icon: 'pulse', text: 'Some discoveries are hidden. Press F to send out a survey pulse.', touch: 'Some discoveries are hidden. Tap Survey to send out a pulse.', when: () => this.mode === 'orbit' && Object.keys(save.cards).length > 0 && this.points.some((p) => !p.seen), done: () => this._pulsed },
       { id: 'orbit.map', icon: 'map', text: 'Open the map to choose your next world. Press M or use the button, top right.', touch: 'Open the map to choose your next world. The button is at the top right.', when: () => this.mode === 'orbit' && Object.keys(save.cards).length > 0, done: () => !!save.tutorial['map.open'] }
     ]);
     this.unbind.push(input.on('press', (a) => this._press(a)), bus.on('card', () => this._points()), bus.on('setting:units', () => { this._st = 0; }), bus.on('level', () => this._actions()));
@@ -159,7 +161,7 @@ export default class SpaceScene {
     if (this.focus === 'sun') go.push(h('button.btn', { type: 'button', onclick: (e) => { this.filter = this.filter ? 0 : 1; e.currentTarget.lastChild.textContent = this.filter ? 'See white light' : 'See ultraviolet'; app.audio.play('click'); } }, icon('eye'), h('span', this.filter ? 'See white light' : 'See ultraviolet')));
     const lens = LOOKS[this.focus].alt;
     if (lens) go.unshift(h('button.btn', { type: 'button', 'aria-pressed': String(!!this.lens), onclick: (e) => this._lens(lens, e.currentTarget) }, icon('eye'), h('span', this.lens ? lens.off : lens.on)));
-    box.append(h('div.set', null, data.quizzes[this.focus] ? h('button.btn', { type: 'button', onclick: () => app.game.openQuiz(this.focus) }, icon('quiz'), 'Quiz') : null, h('button.btn', { type: 'button', title: 'Fly the ship yourself (G)', onclick: () => this._freeOn() }, icon('ship'), 'Free flight'), h('button.btn', { type: 'button', onclick: () => app.game.openMap() }, icon('map'), 'Map')), h('div.set', null, go));
+    box.append(h('div.set', null, data.quizzes[this.focus] ? h('button.btn', { type: 'button', onclick: () => app.game.openQuiz(this.focus) }, icon('quiz'), 'Quiz') : null, h('button.btn', { type: 'button', title: 'Look for hidden points (F)', onclick: () => this._pulse() }, icon('pulse'), 'Survey'), h('button.btn', { type: 'button', title: 'Fly the ship yourself (G)', onclick: () => this._freeOn() }, icon('ship'), 'Free flight'), h('button.btn', { type: 'button', onclick: () => app.game.openMap() }, icon('map'), 'Map')), h('div.set', null, go));
   }
 
   /** Look through clouds or haze with radar or infrared. */
@@ -178,10 +180,17 @@ export default class SpaceScene {
     if (a === 'pulse' && this.mode === 'orbit') this._pulse();
   }
 
-  _pulse() { if (this.pulse > 0) return; this.pulse = 2.4; this.app.audio.play('pulse'); let n = 0; for (const p of this.points) if (!p.seen) { p.seen = true; n++; } if (n) this.app.ui.toast(n === 1 ? 'Hidden point found.' : `${n} hidden points found.`); }
+  /** Radar sweep of the whole visible world: shows every hidden discovery. */
+  _pulse() {
+    if (this.pulse > 0 || this.mode !== 'orbit') return; this.pulse = 2.4; this._pulsed = true; this.app.audio.play('pulse'); const found = this.points.filter((p) => !p.seen);
+    setTimeout(() => {
+      if (this.gone || this.mode !== 'orbit') return; for (const p of found) { p.seen = true; p.born = this.t; } if (found.length) this.app.audio.play('ping');
+      this.app.ui.toast(found.length === 0 ? 'No hidden points here.' : found.length === 1 ? 'One hidden point found.' : `${found.length} hidden points found.`);
+    }, 900);
+  }
 
   _examine(p) {
-    if (this.examining > 0) return; this.examining = 1.15; this.target = p; p.seen = true; const { gYaw, gPitch } = this._angles(p);
+    if (this.examining > 0) return; this.examining = 1.15; this.target = p; p.seen = true; preload(p.card); const { gYaw, gPitch } = this._angles(p);
     this.gYaw = this.yaw + Math.atan2(Math.sin(gYaw - this.yaw), Math.cos(gYaw - this.yaw)); this.gPitch = clamp(gPitch, -1.3, 1.3); this.gDist = clamp(this.gDist, this.minDist * 1.25, 2.6 * this._fit()); this.app.audio.play('scan'); this.app.ui.prompt(null);
     if (p.find.lens && !this.lens && LOOKS[this.focus].alt) { const e = this.drawn.get(this.focus); this.lens = true; e?.planet.loadAlt().then(() => this._actions(), () => { this.lens = false; }); }
   }
@@ -360,7 +369,7 @@ export default class SpaceScene {
       for (const p of this.points) {
         const n = _a.copy(p.pos).sub(b.pos).normalize(), c = _b.copy(cam.position).sub(p.pos).normalize(), face = p.find.ring || p.find.alt > 1.3 ? 1 : n.dot(c); this._project(p.pos, P); const dc = Math.hypot(P.x - W / 2, P.y - H / 2);
         if (!p.seen && face > 0.25 && dc < Math.min(W, H) * 0.13) { p.seen = true; app.audio.play('ping'); }
-        const vis = p.seen && P.front && face > 0.06; hud.mark(p.card.id, { x: P.x, y: P.y, label: p.find.name || p.card.title, note: p.done ? 'Collected' : '', kind: `${p.done ? 'done' : ''}${this.target === p && this.examining ? 'ping' : ''}`, visible: vis, near: ss(0.06, 0.22, face), onpick: () => this._examine(p) });
+        const vis = p.seen && P.front && face > 0.06; hud.mark(p.card.id, { x: P.x, y: P.y, label: p.find.name || p.card.title, note: p.done ? 'Collected' : '', kind: p.done ? 'done' : this.t - (p.born ?? -9) < 5 || this.target === p && this.examining ? 'ping' : '', visible: vis, near: ss(0.06, 0.22, face), onpick: () => this._examine(p) });
         if (vis && dc < best) { best = dc; hot = p; }
       }
       for (const [id, e] of this.drawn) if (id !== this.focus && (e.parent === this.focus || data.worlds[this.focus].parent === id || data.worlds[this.focus].parent === e.parent)) { this._project(e.body.pos, P); const c = _a.copy(e.body.pos).sub(cam.position), hid = this._hidden(c); hud.mark(id, { x: P.x, y: P.y, label: data.worlds[id].name, note: '', kind: 'world', visible: P.front && !hid && P.x > 0 && P.x < W && P.y > 60 && P.y < H - 40, near: 0.9, onpick: () => this.travel(id) }); }

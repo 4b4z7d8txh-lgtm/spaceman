@@ -33,6 +33,7 @@ import { TouchControls } from '../ui/touch.js';
 import { h, clear, icon } from '../ui/dom.js';
 import { panel } from '../ui/shell.js';
 import { coords } from '../ui/words.js';
+import { preload } from '../ui/card.js';
 
 const V = () => new THREE.Vector3(), D = Math.PI / 180, Y = V().set(0, 1, 0), clamp = (x, a, b) => Math.max(a, Math.min(b, x)), ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
 const _a = V(), _b = V(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4(), _e = new THREE.Euler(0, 0, 0, 'YXZ');
@@ -140,16 +141,16 @@ export default class SurfaceScene {
   }
 
   _acts() {
-    const box = clear(this.hud.actions), far = this.phase === 'walk' && Math.hypot(this.walker.pos.x - this.ship.object.position.x, this.walker.pos.z - this.ship.object.position.z) > 90; this._farShown = far; if (far) box.append(h('button.btn', { type: 'button', onclick: () => this._home() }, icon('ship'), 'Back to the ship'));
+    const box = clear(this.hud.actions), far = this.phase === 'walk' && Math.hypot(this.walker.pos.x - this.ship.object.position.x, this.walker.pos.z - this.ship.object.position.z) > 90; this._farShown = far; if (far) box.append(h('button.btn', { type: 'button', onclick: () => this._home() }, h('span.key', { hidden: this.app.input.isTouch }, 'H'), 'Back to the ship'));
   }
 
-  _home() { this.cutTo(() => { const out = this.site.door ?? this.site.look ?? 0, s = this.ship.object.position; this.walker.place(s.x + Math.sin(out * D) * 7.5, s.z - Math.cos(out * D) * 7.5, out + 180); this.shadows.reset(); this._acts(); }); }
+  _home() { if (this._homing || this.phase !== 'walk') return; if (this.home < 14) { this.app.ui.toast('The ship is right here.'); return; } this._homing = true; this.cutTo(() => { this._homing = false; const out = this.site.door ?? this.site.look ?? 0, s = this.ship.object.position; this.walker.place(s.x + Math.sin(out * D) * 7.5, s.z - Math.cos(out * D) * 7.5, out + 180); this.shadows.reset(); this._acts(); }); }
 
   // --- input ------------------------------------------------------------------------------------
 
   _press(a) {
     if (this.app.director.switching) return; if (this.phase === 'land') { if (a === 'skip') this.skip(); return; } if (this.phase !== 'walk' || this.gaze) return; if (this.intro) this.intro = Math.min(this.intro, 0.6);
-    if (a === 'jump') this.walker.jump(); else if (a === 'view') { this.walker.setView(!this.walker.first); this._viewed = true; setSetting('view', this.walker.first ? 'first' : 'third'); this.app.audio.play('lamp'); } else if (a === 'pulse') this._pulse(); else if (a === 'interact') { if (this.hot) this._examine(this.hot); else if (this.atShip) this._board(); }
+    if (a === 'jump') this.walker.jump(); else if (a === 'view') { this.walker.setView(!this.walker.first); this._viewed = true; setSetting('view', this.walker.first ? 'first' : 'third'); this.app.audio.play('lamp'); } else if (a === 'pulse') this._pulse(); else if (a === 'home') this._home(); else if (a === 'interact') { if (this.hot) this._examine(this.hot); else if (this.atShip) this._board(); }
   }
 
   _pulse() {
@@ -158,7 +159,7 @@ export default class SurfaceScene {
   }
 
   _examine(p) {
-    const { app, walker } = this; this.hot = null; app.ui.prompt(null); app.audio.play('scan'); p.seen = true; const f = p.card.find; walker.frozen = true;
+    const { app, walker } = this; this.hot = null; app.ui.prompt(null); app.audio.play('scan'); p.seen = true; preload(p.card); const f = p.card.find; walker.frozen = true;
     const g = { p, t: 0, q0: this.cam.quaternion.clone(), f0: this.cam.fov, p0: this.cam.position.clone(), hold: 1.15 }; if (f.view) { g.hold = reducedMotion() ? 1.2 : 3.0; const d = f.view.length > 3 ? null : toward(f.view[0], f.view[1], V()); g.dir = d; g.f1 = f.view[2] || 34; } else { g.f1 = this.cam.fov * 0.86; } this.gaze = g;
   }
 

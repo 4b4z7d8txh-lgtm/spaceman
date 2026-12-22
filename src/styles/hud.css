@@ -92,6 +92,8 @@ button.mark > i { margin: 0; }
 }
 @media (max-height: 560px) { .minilog { display: none; } .third h2 { font-size: 2.6rem; } }
 
+@media (max-height: 700px) and (min-width: 900px) { .tele { width: 30rem; } .tele > dl { columns: 2; column-gap: 1.8rem; } .tele h3 { break-after: avoid; } .tele h3:first-child { margin-top: 0; } .tele dl > div { break-inside: avoid; } }
+
 /* Thumbs on the glass: everything else keeps clear of the lower corners. */
 #ui.touching { --foot: 74px; --low: 18px; }
 .touching .captions, .touching .tutor { width: max-content; max-width: min(44rem, 100% - 27rem); }

@@ -10,6 +10,9 @@ import { bus } from '../app/events.js';
 export const RARITY = { common: 'Common', rare: 'Rare', legendary: 'Legendary' };
 export const imageOf = (card) => url(card.image || `cards/${card.id}.webp`);
 
+/** Fetch a card's picture before the card is shown. */
+export function preload(card) { const img = new Image(); img.decoding = 'async'; img.src = imageOf(card); }
+
 /** Build the two-sided card element. */
 export function cardElement(card, { audio, flipped = false } = {}) {
   const w = data.worlds[card.world];
@@ -21,7 +24,7 @@ export function cardElement(card, { audio, flipped = false } = {}) {
   const draw = () => { text.textContent = render(pick(card, level), level === 'explorer' ? 'long' : 'short'); clear(wow).append(h('b', render(card.wow[0])), h('span', render(card.wow[1]))); if (theory) clear(theory).append(h('b', 'Theory'), ` ${render(pick(card.theory, level))}`); };
   draw();
   const front = h('div.face.front', null,
-    h('img', { src: imageOf(card), alt: card.alt || '', loading: 'lazy', decoding: 'async', draggable: false }),
+    h('img', { src: imageOf(card), alt: card.alt || '', decoding: 'async', draggable: false }),
     h('div.cap', null, h('span.meta', `${w.name}. ${card.category}`), h('h3', card.title), h('span.rar', RARITY[card.rarity])));
   const back = h('div.face.back', null,
     h('header', null, h('span.meta', `${w.name}. ${card.category}`), h('h3', card.title)),

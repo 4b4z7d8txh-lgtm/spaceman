@@ -6,7 +6,7 @@ const KEYS = {
   KeyW: 'fwd', ArrowUp: 'fwd', KeyS: 'back', ArrowDown: 'back', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right',
   Space: 'jump', ShiftLeft: 'run', ShiftRight: 'run', KeyC: 'down', ControlLeft: 'down',
   KeyE: 'interact', Enter: 'interact', KeyF: 'pulse', KeyV: 'view', KeyM: 'map', KeyB: 'album', KeyL: 'log', KeyT: 'telemetry',
-  KeyN: 'mute', KeyP: 'pause', Escape: 'pause', KeyG: 'autopilot', KeyQ: 'rollLeft', KeyR: 'rollRight', KeyX: 'skip'
+  KeyN: 'mute', KeyP: 'pause', Escape: 'pause', KeyG: 'autopilot', KeyH: 'home', KeyQ: 'rollLeft', KeyR: 'rollRight', KeyX: 'skip'
 };
 
 export class Input extends Emitter {

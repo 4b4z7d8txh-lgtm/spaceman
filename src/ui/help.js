@@ -10,21 +10,21 @@ const K = (...k) => k.map((x) => h('span.key', x));
 const DESK = [
   ['On the ground', [
     [K('W', 'A', 'S', 'D'), 'Walk'], [['Mouse'], 'Look around'], [K('Space'), 'Jump. Hold it in the air to hover'], [K('C'), 'Come down while hovering'], [K('Shift'), 'Run'],
-    [K('E'), 'Examine or collect'], [K('F'), 'Scan pulse: shows discoveries nearby'], [K('V'), 'Swap between visor and outside view']]],
-  ['In space', [[['Drag'], 'Turn the view'], [['Scroll'], 'Move closer or further'], [K('E'), 'Examine the point in the centre'], [K('G'), 'Free flight on or off'], [K('W', 'A', 'S', 'D'), 'Steer in free flight and in clouds']]],
+    [K('E'), 'Examine or collect'], [K('F'), 'Survey pulse: shows hidden discoveries nearby'], [K('V'), 'Swap between visor and outside view'], [K('H'), 'Go back to the ship']]],
+  ['In space', [[['Drag'], 'Turn the view'], [['Scroll'], 'Move closer or further'], [K('E'), 'Examine the point in the centre'], [K('F'), 'Survey pulse: shows hidden points'], [K('G'), 'Free flight on or off'], [K('W', 'A', 'S', 'D'), 'Steer in free flight and in clouds']]],
   ['Everywhere', [[K('M'), 'Map'], [K('B'), 'Card album'], [K('L'), 'Mission log'], [K('T'), 'Telemetry'], [K('N'), 'Sound on or off'], [K('X'), 'Skip a sequence'], [K('Esc'), 'Pause or go back']]]
 ];
 const TOUCH = [
-  ['On the ground', [[['Left pad'], 'Walk. Push to the edge to run'], [['Drag right side'], 'Look around'], [['Jump'], 'Jump. Hold it in the air to hover'], [['Scan'], 'Shows discoveries nearby'], [['Bottom button'], 'Examine or collect when it appears']]],
-  ['In space', [[['Drag'], 'Turn the view'], [['Pinch'], 'Move closer or further'], [['Tap a marker'], 'Examine it']]],
+  ['On the ground', [[['Left pad'], 'Walk. Push to the edge to run'], [['Drag right side'], 'Look around'], [['Jump'], 'Jump. Hold it in the air to hover'], [['Survey'], 'Shows hidden discoveries nearby'], [['View'], 'Swap between visor and outside view'], [['Examine'], 'Collect a card when you stand next to something']]],
+  ['In space', [[['Drag'], 'Turn the view'], [['Pinch'], 'Move closer or further'], [['Tap a marker'], 'Examine it'], [['Survey'], 'Shows hidden points']]],
   ['Everywhere', [[['Top right'], 'Map, album and pause menu']]]
 ];
 
 export function showHelp(app) {
   let entry; const set = app.input.isTouch ? TOUCH : DESK;
   const body = h('div.scroll', { tabindex: '0' }, set.map(([name, rows]) => h('section.keys', null, h('h3', name), h('dl', rows.map(([k, t]) => h('div', null, h('dt', k), h('dd', t)))))),
-    h('section.keys', null, h('h3', 'Finding cards'), h('p', 'Every world hides fact cards. Some places show on your compass from the start. Others appear only when you send a scan pulse or walk close to them. Quizzes give two more cards for each world.')),
-    h('p.note', 'A gamepad also works: sticks to move and look, A to jump, X to examine, Y to scan.'));
+    h('section.keys', null, h('h3', 'Finding cards'), h('p', 'Every world hides fact cards. Some places show on your compass from the start. Others appear only when you send out a survey pulse or come close to them. Quizzes give two more cards for each world.')),
+    h('p.note', 'A gamepad also works: sticks to move and look, A to jump, X to examine, Y for a survey pulse.'));
   entry = app.ui.open(panel('Controls and help', body, { cls: 'mid', onclose: () => entry.close() }), { label: 'Controls and help' });
 }
 

@@ -62,7 +62,8 @@ export class Director {
 
   fadeTo(v, seconds = 0.6) {
     this.fadeGoal = v; this.fadeRate = 1 / Math.max(0.01, seconds);
-    return new Promise((r) => { this._fadeDone?.(); this._fadeDone = r; });
+    this._fadeDone?.(); this._fadeDone = null;
+    return this.fade === v ? Promise.resolve() : new Promise((r) => { this._fadeDone = r; });
   }
 
   /**

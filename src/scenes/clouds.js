@@ -20,6 +20,7 @@ import { TouchControls } from '../ui/touch.js';
 import { h, clear, icon } from '../ui/dom.js';
 import { coords } from '../ui/words.js';
 import { showInside } from '../ui/inside.js';
+import { preload } from '../ui/card.js';
 
 const V = () => new THREE.Vector3(), D = Math.PI / 180, UP = V().set(0, 1, 0);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -166,7 +167,7 @@ export default class CloudScene {
     if (this.gaze) this._lookAt(dt); cam.fov = (wide < 1 ? 66 : 56) + (still ? 0 : 9 * this.boost) - (this.gaze ? 14 * this.gaze.k : 0); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
   }
 
-  _examine(p) { if (this.gaze) return; this.hot = null; this.app.ui.prompt(null); this.app.audio.play('scan'); p.seen = true; this.gaze = { p, t: 0, k: 0 }; }
+  _examine(p) { if (this.gaze) return; this.hot = null; preload(p.card); this.app.ui.prompt(null); this.app.audio.play('scan'); p.seen = true; this.gaze = { p, t: 0, k: 0 }; }
 
   _lookAt(dt) {
     const g = this.gaze, view = g.p.card.find.view; g.t += dt; g.k = g.back ? 1 - ss(0, 0.9, g.t) : ss(0, 1.1, g.t); if (view) _b.set(Math.sin(view[0] * D) * Math.cos(view[1] * D), Math.sin(view[1] * D), -Math.cos(view[0] * D) * Math.cos(view[1] * D)); else { _b.copy(g.p.pos).sub(this.pos); if (_b.lengthSq() < 0.5) _b.copy(this.nose); _b.normalize(); if (_b.y < -0.8) _b.set(this.nose.x, -0.8, this.nose.z).normalize(); }

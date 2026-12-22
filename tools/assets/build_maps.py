@@ -431,7 +431,7 @@ def charon():
 
 
 def earth():
-    src = os.environ.get('SPACEMAN_GLOBE', 'ext/globe/package/example')
+    src = os.path.join(RAW, 'packages', 'three-globe', 'example')   # unpacked by download.sh
     day = Image.open(f'{src}/img/earth-blue-marble.jpg').convert('RGB')
     a = np.asarray(day).astype(np.float32) / 255
     water = np.asarray(Image.open(f'{src}/img/earth-water.png').convert('L').resize((4096, 2048), Image.BICUBIC)).astype(np.float32) / 255

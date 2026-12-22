@@ -95,5 +95,12 @@ function spots(o) {
   const u = pipe.u; u.uExposure.value = o.exp || 0.62; u.uVignette.value = 0.5; u.uBloom.value = 0.03; u.uFade.value.set(0, 0, 0, 0); pipe.setSun(null); pipe.render([{ scene, camera: cam }], 0); r.getContext().finish();
 }
 
-window.__shot = (o) => (o.clouds ? clouds(o) : o.spots ? spots(o) : orbit(o));
+/** A whole world on black, for the star map. view: [longitude, latitude, distance in radii, exposure]. */
+async function portrait({ w, view: [lon, lat, dist = 3.278, exp = 1.05] }) {
+  const p = await globe(w), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, W / H, 0.01, 100), sun = Planet.direction(LOOKS[w].ring ? 14 : 8, lon - 52, V());
+  cam.position.copy(Planet.direction(lat, lon, V())).multiplyScalar(dist); cam.lookAt(0, 0, 0); cam.updateMatrixWorld(); if (p.glow) p.glow.object.visible = false; p.u.uAlt.value = 0; p.setClose(false); p.setShine(V(1, 0, 0), 0, [1, 1, 1]);
+  scene.add(p.object); p.object.updateMatrixWorld(true); p.update(cam.position, sun, 10); const u = pipe.u; u.uExposure.value = exp; u.uBloom.value = 0.05; u.uVignette.value = 0; u.uFade.value.set(0, 0, 0, 0); pipe.setSun(null); pipe.render([{ scene, camera: cam }], 1); r.getContext().finish(); scene.clear();
+}
+
+window.__shot = (o) => (o.view ? portrait(o) : o.clouds ? clouds(o) : o.spots ? spots(o) : orbit(o));
 window.__ready = true;

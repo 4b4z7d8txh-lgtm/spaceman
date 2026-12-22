@@ -4,6 +4,7 @@
     python3 tools/cards/pack.py [folder with PNG files]
 
 Needs Pillow. Writes public/cards/<card id>.webp at 600 x 750 and lists any card without a picture.
+Files named globe_<world>.png become the star map pictures in public/worlds.
 """
 import json
 import sys
@@ -28,7 +29,15 @@ def pack(source: Path, target: Path) -> int:
     return target.stat().st_size
 
 
+def pack_globe(source: Path) -> None:
+    with Image.open(source) as picture:
+        black = picture.convert("RGB").point(lambda v: min(255, max(0, round((v - 5) * 1.02))))  # grain floor to true black
+    black.resize((400, 400), Image.LANCZOS).save(ROOT / "public" / "worlds" / f"{source.stem[6:]}.webp", "WEBP", quality=84, method=6)
+
+
 def main() -> None:
+    for globe in SOURCE.glob("globe_*.png"):
+        pack_globe(globe)
     worlds = json.loads((ROOT / "public" / "data" / "planets.json").read_text("utf8"))["worlds"]
     worlds = worlds.values() if isinstance(worlds, dict) else worlds
     ids = [card["id"] for world in worlds for card in world["cards"]]

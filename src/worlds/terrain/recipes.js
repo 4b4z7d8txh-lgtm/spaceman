@@ -5,7 +5,7 @@ import { Noise, smooth, mix, clamp, smin } from './noise.js';
 
 /** Height below a cliff edge. s: metres beyond the edge. A steep face, then a slope of fallen rock, then the floor. */
 function scarp(s, { face, steep = 1.9, talus = 0.62, drop }) {
-  if (s <= 0) return 0; const w = face / steep; if (s < w) return -steep * s; const y = -face - (s - w) * talus; return y > -drop + 200 ? y : -smin(face + (s - w) * talus, drop, drop * 0.12);
+  if (s <= 0) return 0; const w = face / steep; if (s < w) return -steep * s; return -smin(face + (s - w) * talus, drop, drop * 0.12);
 }
 
 /** Spurs and gullies that cut into a cliff. They wander, and fade out on the slope of fallen rock below. u: metres along the edge. */

@@ -58,7 +58,7 @@ export class Input extends Emitter {
   _key(e, down) {
     if (e.ctrlKey && e.code !== 'ControlLeft' || e.metaKey || e.altKey) return;
     const action = KEYS[e.code];
-    if (!action || this._typing(e)) return;
+    if (!action || e.defaultPrevented || (this._typing(e) && e.code !== 'Escape')) return;
     this.lastActive = performance.now();
     // While a dialog is open the browser's own focus and scrolling keys must keep working.
     if (!this.enabled && action !== 'pause') return;

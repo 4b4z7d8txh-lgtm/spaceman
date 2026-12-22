@@ -35,10 +35,13 @@ test('cards are complete and unique', () => {
 
 test('every category is used', () => { for (const k of CATEGORIES) assert.ok(cards.some((c) => c.category === k), k); });
 
-test('theories are labelled in the text of both levels', () => {
-  const hedge = /\b(may|might|could|probably|perhaps|think|thinks|idea|theory|suggest|suggests|likely|hint|hints|model|models|if|debate|disagree|not sure|evidence|seems?|appears?|possible|possibly|candidate|proposed|unproven|unknown|estimate|estimates|expect|expected|would|unsettled|still|working out|tests?)\b/i;
-  const theories = cards.filter((c) => c.theory); assert.ok(theories.length >= 10);
-  for (const c of theories) { assert.match(c.explorer, hedge, c.id); assert.match(c.scientist, hedge, c.id); }
+test('every theory carries a clear note at both reading levels', () => {
+  const doubt = /\b(may|might|nobody|not sure|not (?:a )?(?:proof|signs?|fact|closed|proven|known|certain|fully|settled|been|a mission)|guess|idea|ideas|clue|disagree|argue|argued|still|worked out|depends?|only|suspected|estimates?|debated|models?|open|prediction|uncertain|explanation|inferred|has not|no spacecraft|no proof|theory|scientists think|rough|rests|need|agree|accepted|evidence|support(?:ed)?|never)\b/i;
+  const theories = cards.filter((c) => c.theory); assert.ok(theories.length >= 40);
+  for (const c of theories) {
+    for (const level of ['explorer', 'scientist']) { assert.ok(c.theory[level]?.length > 12, `${c.id} ${level}`); assert.match(c.theory[level], doubt, `${c.id} ${level}`); }
+    assert.ok(reading(c.theory.explorer).grade < 8, `${c.id}: ${c.theory.explorer}`);
+  }
 });
 
 test('Explorer text suits readers aged seven to nine', () => {

@@ -158,7 +158,7 @@ export default class SpaceScene {
     const go = w.mode === 'fly' ? [h('button.btn.primary', { type: 'button', onclick: () => this._land(w.sites[0]) }, icon('down'), 'Fly into the clouds')] : (w.sites || []).map((s, i) => h('button.btn', { type: 'button', class: i ? '' : 'primary', onclick: () => this._land(s) }, i ? null : icon('down'), w.mode === 'hover' ? `Visit ${s.name}` : `Land at ${s.name}`));
     if (this.focus === 'sun') go.push(h('button.btn', { type: 'button', onclick: (e) => { this.filter = this.filter ? 0 : 1; e.currentTarget.lastChild.textContent = this.filter ? 'See white light' : 'See ultraviolet'; app.audio.play('click'); } }, icon('eye'), h('span', this.filter ? 'See white light' : 'See ultraviolet')));
     const lens = LOOKS[this.focus].alt;
-    if (lens) go.push(h('button.btn', { type: 'button', 'aria-pressed': String(!!this.lens), onclick: (e) => this._lens(lens, e.currentTarget) }, icon('eye'), h('span', this.lens ? lens.off : lens.on)));
+    if (lens) go.unshift(h('button.btn', { type: 'button', 'aria-pressed': String(!!this.lens), onclick: (e) => this._lens(lens, e.currentTarget) }, icon('eye'), h('span', this.lens ? lens.off : lens.on)));
     box.append(h('div.set', null, data.quizzes[this.focus] ? h('button.btn', { type: 'button', onclick: () => app.game.openQuiz(this.focus) }, icon('quiz'), 'Quiz') : null, h('button.btn', { type: 'button', title: 'Fly the ship yourself (G)', onclick: () => this._freeOn() }, icon('ship'), 'Free flight'), h('button.btn', { type: 'button', onclick: () => app.game.openMap() }, icon('map'), 'Map')), h('div.set', null, go));
   }
 

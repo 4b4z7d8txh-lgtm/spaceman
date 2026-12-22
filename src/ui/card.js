@@ -14,11 +14,11 @@ export const imageOf = (card) => url(card.image || `cards/${card.id}.webp`);
 export function cardElement(card, { audio, flipped = false } = {}) {
   const w = data.worlds[card.world];
   let level = cardLevel(card.id);
-  const text = h('p.body'), wow = h('p.wow'), name = `lv-${card.id}`;
+  const text = h('p.body'), wow = h('p.wow'), theory = card.theory ? h('p.theory') : null, name = `lv-${card.id}`;
   const levels = h('fieldset.lv', null, h('legend.sr', 'Reading level'), [['explorer', 'Explorer'], ['scientist', 'Scientist']].map(([id, label]) => h('label', null, h('input', { type: 'radio', name, value: id, checked: level === id, onchange: () => { level = id; chooseCardLevel(card.id, id); draw(); audio?.play('click'); if (speech.id === card.id) speak(); } }), h('span', label))));
   const say = h('button.iconbtn', { type: 'button', 'aria-label': 'Read aloud', title: 'Read aloud', onclick: () => { if (speech.id === card.id) speech.stop(); else speak(); } }, icon('read'));
-  const speak = () => speech.speak(`${card.title}. ${render(pick(card, level), 'speech')} ${render(card.wow[0], 'speech')} ${render(card.wow[1], 'speech')}.`, { id: card.id });
-  const draw = () => { text.textContent = render(pick(card, level), level === 'explorer' ? 'long' : 'short'); clear(wow).append(h('b', render(card.wow[0])), h('span', render(card.wow[1]))); };
+  const speak = () => speech.speak(`${card.title}. ${render(pick(card, level), 'speech')} ${card.theory ? `Theory. ${render(pick(card.theory, level), 'speech')} ` : ''}${render(card.wow[0], 'speech')} ${render(card.wow[1], 'speech')}.`, { id: card.id });
+  const draw = () => { text.textContent = render(pick(card, level), level === 'explorer' ? 'long' : 'short'); clear(wow).append(h('b', render(card.wow[0])), h('span', render(card.wow[1]))); if (theory) clear(theory).append(h('b', 'Theory'), ` ${render(pick(card.theory, level))}`); };
   draw();
   const front = h('div.face.front', null,
     h('img', { src: imageOf(card), alt: card.alt || '', loading: 'lazy', decoding: 'async', draggable: false }),
@@ -26,7 +26,7 @@ export function cardElement(card, { audio, flipped = false } = {}) {
   const back = h('div.face.back', null,
     h('header', null, h('span.meta', `${w.name}. ${card.category}`), h('h3', card.title)),
     h('div.bar', null, levels, speech.available ? say : null),
-    h('div.read', { tabindex: '0' }, text, card.theory ? h('p.theory', null, h('b', 'Theory'), ` ${render(card.theory)}`) : null, wow, h('p.src', `Source: ${card.source}`), h('p.src', card.credit || 'Picture: made in Spaceman from mission maps.')));
+    h('div.read', { tabindex: '0' }, text, theory, wow, h('p.src', `Source: ${card.source}`), h('p.src', card.credit || 'Picture: made in Spaceman from mission maps.')));
   const el = h('article.card', { class: `${card.rarity}${flipped ? ' flipped' : ''}`, 'aria-label': card.title, style: { '--accent': w.accent } }, h('div.inner', null, front, back));
   const set = (f) => { el.classList.toggle('flipped', f); front.inert = f; back.inert = !f; el.dispatchEvent(new CustomEvent('flip', { detail: f })); };
   set(flipped);

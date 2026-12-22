@@ -147,7 +147,7 @@
           "wow": ["Over [[1 million C]]","in the Sun’s outer air"],
           "explorer": "The Sun has a huge crown of thin, hot gas called the corona. It is hundreds of times hotter than the surface below it. Scientists are still working out why.",
           "scientist": "The visible surface is about [[5,500 C]], yet the corona above it passes [[1 million C]]. Magnetic waves and countless tiny flares both seem to carry energy upwards. Parker Solar Probe and Solar Orbiter were built to measure how much each one adds.",
-          "theory": "How the corona gets so hot is not fully explained.",
+          "theory": {"explorer":"Nobody knows for certain what makes it so hot.","scientist":"How the corona gets so hot is not fully explained."},
           "source": "NASA, The Mystery of the Sun’s Corona",
           "hint": "Look at the glow around the edge of the Sun.",
           "find": {"in":"orbit","at":[38,72],"alt":1.16,"name":"Corona"},
@@ -341,7 +341,10 @@
           "wow": ["[[1,550 km]]","wide, one of the biggest craters known"],
           "explorer": "A space rock at least [[100 km]] wide hit Mercury long ago. It left a hole big enough to hold France three times over. Later, lava filled the hole and made a smooth plain.",
           "scientist": "The Caloris basin formed about 3.8 billion years ago and was then flooded by lava. On the exact opposite side of Mercury lies broken, hilly ground. Shock waves from the impact may have met there and shaken it to pieces.",
-          "theory": "The link between the impact and the broken ground is likely but not proven.",
+          "theory": {
+            "explorer": "On the far side of Mercury the ground is broken up. The same crash may have done that, but nobody has proved it.",
+            "scientist": "The link between the impact and the broken ground is likely but not proven."
+          },
           "source": "NASA, MESSENGER",
           "hint": "Look for a huge, smooth, round plain.",
           "find": {"in":"orbit","at":[31,162],"name":"Caloris basin"},
@@ -355,7 +358,10 @@
           "wow": ["About [[24 m]]","deep, with floors as flat as a table"],
           "explorer": "See the bright, shallow holes? The rock itself is slowly turning into gas and drifting away. We do not know another world with holes quite like these.",
           "scientist": "Hollows are shallow pits with flat floors and bright rims, found by the MESSENGER spacecraft in 2011. Hardly any craters lie on top of them, so they must be young and may still be growing. Some mineral in the rock is probably being lost to space.",
-          "theory": "Sulphides and carbon are both suspected. BepiColombo will look for the answer.",
+          "theory": {
+            "explorer": "We are not sure which part of the rock turns to gas. A spacecraft called BepiColombo will try to find out.",
+            "scientist": "Sulphides and carbon are both suspected. BepiColombo will look for the answer."
+          },
           "source": "NASA, MESSENGER; Blewett et al. (2016)",
           "hint": "Walk north-west to the edge of the pale ground.",
           "find": {"in":"surface","site":"caloris","at":[-92,84],"name":"Hollows","view":[312,-5,56]},
@@ -382,7 +388,10 @@
           "wow": ["85%","of the way up is metal core"],
           "explorer": "Most of Mercury is a ball of iron. The rock on top is only a thin shell. If Mercury were an orange, the rock would be the peel.",
           "scientist": "Mercury’s core has a radius of about [[2,070 km]], out of [[2,440 km]] for the whole planet. Part of it is still liquid and makes a magnetic field about 1% as strong as Earth’s. One idea is that a giant collision knocked away most of the rocky layer.",
-          "theory": "The lost-rock collision is one of several ideas.",
+          "theory": {
+            "explorer": "A big crash may have knocked off the outer rock. That is one of a few ideas.",
+            "scientist": "The lost-rock collision is one of several ideas."
+          },
           "source": "NASA, Mercury: Facts",
           "hint": "Scan the southern half of Mercury.",
           "find": {"in":"orbit","at":[-28,84],"name":"Gravity survey","hidden":true},
@@ -594,7 +603,7 @@
           "wow": ["243 Earth days","for one spin, longer than its year"],
           "explorer": "Venus turns the opposite way to Earth. Here the Sun comes up in the west and goes down in the east. Venus turns so slowly that you could keep up with the sunset on a bicycle.",
           "scientist": "Venus takes 243 Earth days to spin once and 225 to go round the Sun. Because the two motions are in opposite directions, the Sun rises every 117 days. Nobody is sure what set it turning backwards: a giant impact, or a long tug on its thick air.",
-          "theory": "The cause of the backward spin is not known.",
+          "theory": {"explorer":"Nobody knows why Venus turns backwards.","scientist":"The cause of the backward spin is not known."},
           "source": "NASA, Venus: Facts",
           "hint": "Look at the bright side from orbit.",
           "find": {"in":"orbit","at":[-24,60],"name":"Slow rotation"},
@@ -621,7 +630,7 @@
           "wow": ["[[50 km]]","up, where it is about as warm as Earth"],
           "explorer": "High in the clouds it is not too hot. Could tiny living things float there? In 2020 scientists thought they saw a gas that might be a clue. Others looked and were not sure. We need to go and check.",
           "scientist": "In 2020 a team reported phosphine, a gas that microbes make on Earth. Later studies disagreed about whether the signal was real, and new telescope surveys are still testing it. The droplets are strong acid with very little water, so life there would have to be very unusual.",
-          "theory": "There is no proof of life on Venus.",
+          "theory": {"explorer":"Nobody has found any living thing on Venus.","scientist":"There is no proof of life on Venus."},
           "source": "Greaves et al. (2020); Villanueva et al. (2021)",
           "hint": "Scan the cloud tops from orbit.",
           "find": {"in":"orbit","at":[8,10],"alt":1.01,"name":"Warm cloud layer","hidden":true},
@@ -649,7 +658,10 @@
           "wow": ["[[11 km]]","the height of Maxwell Montes"],
           "explorer": "The tops of the highest mountains on Venus are very shiny to radar. It cannot be snow, because it is far too hot. It may be a thin frost made of metal!",
           "scientist": "Radar echoes jump in strength above a certain height on Venus, most of all on Maxwell Montes. The summit is near [[380 C]] instead of [[464 C]], so metal vapours from the plains could settle there as a coating. Lead and bismuth compounds are the best match so far.",
-          "theory": "No spacecraft has touched the frost, so its recipe is a guess.",
+          "theory": {
+            "explorer": "No spacecraft has touched the frost. What it is made of is a guess.",
+            "scientist": "No spacecraft has touched the frost, so its recipe is a guess."
+          },
           "source": "NASA, Magellan; Schaefer and Fegley (2004)",
           "hint": "Pass the Scientist quiz about Venus.",
           "alt": "A radar view of bright highlands on Venus."
@@ -1095,7 +1107,10 @@
           "wow": ["[[2.3 km]]","from the valley floor to the top"],
           "explorer": "This mountain is over [[2 km]] high. It was pushed up in minutes when a giant space rock hit the Moon. On Earth, mountains like this take millions of years to grow.",
           "scientist": "South Massif is a block of the ring thrown up by the Serenitatis impact, probably about 3.9 billion years ago. The pale apron at its foot is an avalanche. Debris from Tycho, a crater [[2,200 km]] away, may have set it off about 108 million years ago.",
-          "theory": "The link between the avalanche and Tycho is a leading idea, not yet proven.",
+          "theory": {
+            "explorer": "Rocks slid down this mountain long ago. Another crash far away may have shaken them loose, but we are not sure.",
+            "scientist": "The link between the avalanche and Tycho is a leading idea, not yet proven."
+          },
           "source": "NASA, Apollo 17 Preliminary Science Report; LROC",
           "hint": "Find the marker with the best view of the big mountain.",
           "find": {"in":"surface","site":"taurus","at":[36,-58],"name":"South Massif view","view":[231,7,38]},
@@ -1174,7 +1189,10 @@
           "wow": ["4.5 billion years ago","the Moon formed"],
           "explorer": "Most scientists think a world as big as Mars once hit the young Earth. Hot rock flew into space. It came together and made the Moon.",
           "scientist": "In the giant impact model, a body named Theia struck the proto-Earth about 4.5 billion years ago and the debris gathered into the Moon. It explains the Moon’s small core and why lunar rocks share Earth’s mix of oxygen isotopes, though the details are still debated.",
-          "theory": "The giant impact is the leading theory of how the Moon formed.",
+          "theory": {
+            "explorer": "This is the best idea we have, but nobody was there to see it.",
+            "scientist": "The giant impact is the leading theory of how the Moon formed."
+          },
           "source": "NASA, Moon Formation",
           "hint": "Scan the pale southern highlands.",
           "find": {"in":"orbit","at":[-26,10],"name":"Ancient highlands","hidden":true},
@@ -1450,7 +1468,10 @@
           "wow": ["A possible sign","of ancient life, still to be tested"],
           "explorer": "The rover found a rock with spots like a leopard. On Earth, tiny living things can make spots like these. But other things can make them too. We do not know the answer yet.",
           "scientist": "The rock Cheyava Falls, drilled in 2024 in Neretva Vallis, carries pale spots ringed by iron phosphate and iron sulphide minerals along with organic carbon. In 2025 researchers called it a potential biosignature. Reactions without life could explain it, so samples need laboratory study.",
-          "theory": "A possible sign of life. It has not been confirmed.",
+          "theory": {
+            "explorer": "This might be a sign of old life. It might not. Nobody has proved it.",
+            "scientist": "A possible sign of life. It has not been confirmed."
+          },
           "source": "Hurowitz et al., Nature (2025); NASA",
           "hint": "Scan the edge of Jezero Crater from orbit.",
           "find": {"in":"orbit","at":[18.6,77.1],"name":"Neretva Vallis","hidden":true},
@@ -1477,7 +1498,7 @@
           "wow": ["[[80 km]]","across the pits at the summit"],
           "explorer": "This giant hole was not made by a space rock. Lava drained away under the volcano and the top fell in. That happened at least six times.",
           "scientist": "The summit holds six nested collapse craters, each formed when a magma chamber emptied. Counts of small impact craters suggest that the youngest floors are roughly 150 million years old, and that some flows on the flanks may be only a few million years old. The volcano may not be dead.",
-          "theory": "Ages from crater counts are estimates.",
+          "theory": {"explorer":"We can only guess when it happened. Scientists count craters to work it out.","scientist":"Ages from crater counts are estimates."},
           "source": "Neukum et al., Nature (2004); ESA Mars Express",
           "hint": "Use a survey pulse along the rim of the caldera.",
           "find": {"in":"surface","site":"olympus","at":[-72,-88],"name":"Collapse cliffs","hidden":true,"view":[120,-2,34]},
@@ -1544,7 +1565,7 @@
           "wow": ["[[11.5 km]] to [[20 km]]","down, where water may fill the cracks"],
           "explorer": "Mars once had rivers, lakes and maybe a sea. Some of the water froze and some leaked into space. A robot that listened to marsquakes found a clue: a lot of it may be deep under the ground.",
           "scientist": "In 2024 a team used seismic waves recorded by the InSight lander to study the crust. The speeds fit cracked volcanic rock soaked with water between [[11.5 km]] and [[20 km]] down. If that holds across Mars, it is more water than a lost ocean held. It is far too deep to drill for now.",
-          "theory": "Other scientists think that dry rock could fit the data too.",
+          "theory": {"explorer":"Some scientists think it could be dry rock instead.","scientist":"Other scientists think that dry rock could fit the data too."},
           "source": "Wright, Morzfeld and Manga, PNAS (2024); NASA InSight",
           "hint": "Pass the Scientist quiz about Mars.",
           "alt": "The dusty red globe of Mars at half light."
@@ -1648,7 +1669,7 @@
           "wow": ["[[9 km]]","wide, on a moon about [[22 km]] across"],
           "explorer": "You are inside Stickney, the biggest crater on Phobos. The crash that made it nearly broke the moon apart. Look for long grooves too. Rolling boulders may have carved them.",
           "scientist": "Stickney spans two fifths of the moon’s mean width. A slightly larger impact would have shattered Phobos. Models suggest that boulders thrown out at low speed rolled around the moon and cut many of its parallel grooves, although tides from Mars may also have opened some.",
-          "theory": "The origin of the grooves is still debated.",
+          "theory": {"explorer":"Scientists still disagree about what made the grooves.","scientist":"The origin of the grooves is still debated."},
           "source": "NASA, Phobos; Ramsley and Head (2018)",
           "hint": "Look across the crater from its floor.",
           "find": {"in":"surface","site":"stickney","at":[30,34],"name":"Crater wall","view":[276,14,60]},
@@ -1662,7 +1683,10 @@
           "wow": ["50 million years","until it breaks up or crashes"],
           "explorer": "Phobos is very close to Mars, and it creeps closer all the time. One day it will crash, or break into pieces and give Mars a ring.",
           "scientist": "Phobos orbits only [[6,000 km]] above the ground, faster than Mars turns. Tides therefore drain its orbit by about [[1.8 m]] every hundred years. In roughly 50 million years it will hit Mars or, more likely, be torn into a ring.",
-          "theory": "Whether it crashes or becomes a ring depends on how strong it is inside.",
+          "theory": {
+            "explorer": "Will it crash or make a ring? That depends on how strong it is inside.",
+            "scientist": "Whether it crashes or becomes a ring depends on how strong it is inside."
+          },
           "source": "NASA, Phobos",
           "hint": "Look up at Mars.",
           "find": {"in":"surface","site":"stickney","at":[-28,22],"name":"Mars overhead","view":[90,41,52]},
@@ -1716,7 +1740,7 @@
           "wow": ["2 theories","and one spacecraft on its way to decide"],
           "explorer": "Where did Phobos come from? It looks like an asteroid, so maybe Mars caught it. Or maybe a huge crash on Mars threw up rocks that stuck together. Samples from Phobos should give us the answer.",
           "scientist": "Its dark surface looks like a carbon-rich asteroid, which suggests capture. But captured bodies rarely end up on round orbits above the equator, as Phobos has. That favours debris from a giant impact, and 2024 models add a third idea: an asteroid torn apart by Mars. JAXA’s MMX should decide.",
-          "theory": "All of these ideas are still being tested.",
+          "theory": {"explorer":"Scientists are still testing all of these ideas.","scientist":"All of these ideas are still being tested."},
           "source": "JAXA, MMX; Kegerreis et al., Icarus (2024)",
           "hint": "Pass the Scientist quiz about Phobos.",
           "alt": "The rough, grooved surface of Phobos."
@@ -1868,7 +1892,7 @@
           "wow": ["[[103 km]]","away: the closest look in decades"],
           "explorer": "A spacecraft from the United Arab Emirates, called Hope, flew close to Deimos in 2023. It took the first clear pictures of the side that always faces away from Mars.",
           "scientist": "In March 2023 the Emirates Mars Mission passed within about [[103 km]] of Deimos. Its infrared and ultraviolet spectra looked more like volcanic rock from Mars than like a carbon-rich asteroid. That is a clue that Deimos may have formed from material of Mars itself.",
-          "theory": "The spectra are a clue, not proof.",
+          "theory": {"explorer":"The pictures hint that Deimos came from Mars. That is a clue, not proof.","scientist":"The spectra are a clue, not proof."},
           "source": "Emirates Mars Mission (April 2023)",
           "hint": "Pass the Scientist quiz about Deimos.",
           "alt": "Smooth, tan Deimos with Mars far behind it."
@@ -2048,7 +2072,7 @@
           "wow": ["2 parts water","to 1 part ammonia: the recipe for a mushball"],
           "explorer": "Jupiter has giant thunderstorms. They throw ice high into the sky, where it mixes with ammonia. The mix makes slushy hailstones that scientists call mushballs. Then they fall deep into the planet.",
           "scientist": "Voyager 1 first saw flashes here in 1979. Juno found that some lightning starts far above the water clouds, where it is too cold for liquid water. Ammonia acts as antifreeze there and forms soft hail. This also explains why ammonia is missing from much of the upper air.",
-          "theory": "Mushballs fit the measurements, but nobody has seen one.",
+          "theory": {"explorer":"The clues fit, but nobody has ever seen a mushball.","scientist":"Mushballs fit the measurements, but nobody has seen one."},
           "source": "NASA JPL, Juno (August 2020)",
           "hint": "Dive under the brown clouds and watch for flashes.",
           "find": {"in":"clouds","at":[26,44],"alt":-34,"name":"Storm tower","hidden":true},
@@ -2102,7 +2126,7 @@
           "wow": ["Up to half","of the radius: the size of the blurred core"],
           "explorer": "Scientists used to think that Jupiter had a hard ball of rock in the middle. The Juno spacecraft found something stranger. The rock and ice are spread out and mixed into the hydrogen, with no clear edge.",
           "scientist": "Juno measures gravity by the tiny shifts in its radio signal. The results fit a dilute core, with heavy elements blended into metallic hydrogen across a third to a half of the radius. A huge early collision may have stirred it, or Jupiter may simply have grown that way.",
-          "theory": "How the core became blurred is still argued about.",
+          "theory": {"explorer":"Scientists still argue about how the middle got so mixed up.","scientist":"How the core became blurred is still argued about."},
           "source": "NASA, Juno; Wahl et al. (2017)",
           "hint": "Pass the Scientist quiz about Jupiter.",
           "alt": "A thin sunlit edge of Jupiter against the dark."
@@ -2384,7 +2408,7 @@
           "wow": ["Twice as much","water as in all of Earth’s oceans"],
           "explorer": "Under this ice there is probably a deep, salty sea. It is dark down there, but it may be warm at the bottom. It is one of the best places to look for life beyond Earth.",
           "scientist": "As Jupiter’s magnetic field sweeps past, something inside Europa answers with a field of its own. A salty ocean fits best. It may be [[60 km]] to [[150 km]] deep and rest on rock, so hot springs on its floor could supply energy as they do on Earth.",
-          "theory": "The evidence for an ocean is strong, but nobody has sampled it.",
+          "theory": {"explorer":"The clues are strong, but nobody has touched the sea.","scientist":"The evidence for an ocean is strong, but nobody has sampled it."},
           "source": "NASA, Europa Clipper; Galileo",
           "hint": "Send out a survey pulse near the ship.",
           "find": {"in":"surface","site":"conamara","at":[18,-42],"name":"Magnetic reading","hidden":true},
@@ -2398,7 +2422,7 @@
           "wow": ["Up to [[20 km]]","wide: the biggest ice blocks here"],
           "explorer": "The ice here broke into giant blocks. They drifted and tipped, then froze in place again. It looks like the floating ice in the Arctic Ocean, but each block is as big as a town.",
           "scientist": "In Conamara Chaos old ridged crust has split into rafts that moved and turned, and the pieces can still be matched like a jigsaw. Warm ice or shallow pockets of salt water probably weakened the shell from below. Reddish stains mark where salty material reached the surface.",
-          "theory": "How chaos ground forms is still debated.",
+          "theory": {"explorer":"Scientists still disagree about how the ice broke up.","scientist":"How chaos ground forms is still debated."},
           "source": "NASA JPL, Galileo: Conamara Chaos",
           "hint": "Walk towards the ice cliffs.",
           "find": {"in":"surface","site":"conamara","at":[-44,46],"name":"Ice raft","view":[300,4,60]},
@@ -2425,7 +2449,10 @@
           "wow": ["Over [[1,500 km]]","long: the longest cracks"],
           "explorer": "Europa is one of the smoothest worlds we know. But long brown lines run all over it, like scratches on a marble. They are cracks where the ice was pulled apart.",
           "scientist": "Europa’s orbit is slightly oval, so tides flex the ice every 3.5 days and crack it. Many lines are double ridges with a groove between. Similar ridges in Greenland formed when water froze inside the ice. The stains are probably sea salt, browned by radiation.",
-          "theory": "The Greenland comparison is a new idea, published in 2022.",
+          "theory": {
+            "explorer": "Ridges like these also grow on the ice of Greenland. They may form in the same way.",
+            "scientist": "The Greenland comparison is a new idea, published in 2022."
+          },
           "source": "NASA, Europa: Facts; Culberg et al. (2022)",
           "hint": "Look for long brown lines from orbit.",
           "find": {"in":"orbit","at":[18,-160],"name":"Long ridges"},
@@ -2453,7 +2480,7 @@
           "wow": ["Green, blue or white","the colours seen in the lab"],
           "explorer": "Tiny fast bits from Jupiter hit Europa all the time. In a lab, scientists fired bits like that at salty ice, and it glowed! So Europa’s night side may shine very faintly.",
           "scientist": "A NASA team beamed electrons at ice mixed with different salts. Each mix gave off its own faint colour. If Europa’s night side glows in the same way, Clipper’s cameras might use the light to work out which salts are in the ice, and perhaps in the ocean.",
-          "theory": "This is a prediction. Nobody has seen the glow yet.",
+          "theory": {"explorer":"This is a good guess. Nobody has seen the glow yet.","scientist":"This is a prediction. Nobody has seen the glow yet."},
           "source": "NASA JPL; Gudipati et al., Nature Astronomy (2020)",
           "hint": "Pass the Explorer quiz about Europa.",
           "alt": "The night side of Europa with a faint blue-green glow."
@@ -2467,7 +2494,10 @@
           "wow": ["5.4 sieverts","a day: over 2,000 times the natural dose of a whole year on Earth"],
           "explorer": "Jupiter’s magnetic field throws tiny fast bits at Europa. They would make an unprotected person very ill within a day. Deep under the ice it is safe, and that is where life could hide.",
           "scientist": "Trapped radiation gives Europa’s surface about 5.4 sieverts a day, more than a person could survive for long. It also splits ice into hydrogen and oxygen: about 1,000 tonnes of oxygen a day, by Juno’s count. If some of that sinks into the ocean, it could serve as food for microbes.",
-          "theory": "Whether oxygen reaches the ocean is not known.",
+          "theory": {
+            "explorer": "Living things may need oxygen. We do not know if any gets down to the sea.",
+            "scientist": "Whether oxygen reaches the ocean is not known."
+          },
           "source": "NASA JPL; Szalay et al., Nature Astronomy (2024)",
           "hint": "Pass the Scientist quiz about Europa.",
           "alt": "Jupiter on the horizon beyond fields of ice."
@@ -2568,7 +2598,10 @@
           "wow": ["Up to [[700 m]]","high, and thousands of kilometres long"],
           "explorer": "These long ridges look like a ploughed field, but they are made of ice. Long ago the ground here was stretched. It cracked into strips, and each strip tipped over a little.",
           "scientist": "More than half of Ganymede is bright, grooved ground like this. The icy crust was pulled apart and broke into tilted blocks, much like the valleys of East Africa. It may have happened when the orbits of Io, Europa and Ganymede fell into step, and tides heated the ice.",
-          "theory": "The date of the stretching is uncertain, perhaps 2 billion years ago.",
+          "theory": {
+            "explorer": "It may have happened about 2 billion years ago, but nobody is sure.",
+            "scientist": "The date of the stretching is uncertain, perhaps 2 billion years ago."
+          },
           "source": "NASA JPL, Galileo: Uruk Sulcus",
           "hint": "Walk to the foot of the nearest ridge.",
           "find": {"in":"surface","site":"uruk","at":[40,-32],"name":"Icy ridges","view":[122,4,60]},
@@ -2622,7 +2655,10 @@
           "wow": ["[[100 km]]","deep, ten times deeper than Earth’s oceans"],
           "explorer": "Deep inside Ganymede there is probably a salty sea. It lies between two thick layers of ice. The Hubble telescope found the clue by watching this moon’s auroras.",
           "scientist": "Jupiter’s turning magnetic field should make Ganymede’s auroras rock by 6° to each side. Hubble saw only 2°. Salt water, which conducts electricity, would push back in just this way. The ocean may be [[100 km]] deep, under about [[150 km]] of mostly ice.",
-          "theory": "The depth comes from models. Juice will measure it.",
+          "theory": {
+            "explorer": "We worked out the sea from clues. A spacecraft called Juice will check.",
+            "scientist": "The depth comes from models. Juice will measure it."
+          },
           "source": "NASA, Hubble (March 2015)",
           "hint": "Pass the Scientist quiz about Ganymede.",
           "alt": "A crescent of Ganymede."
@@ -2728,7 +2764,10 @@
           "wow": ["[[3,800 km]]","wide, the largest set of rings we know"],
           "explorer": "A giant rock hit Callisto long ago. The ground rippled like a pond when you drop in a stone. Then the ripples froze. They are still here.",
           "scientist": "Valhalla has a bright centre [[600 km]] wide, with rings of ridges and troughs out to [[1,900 km]] from the middle. The shell broke into rings because the ice beneath was soft enough to flow. There is no sign of the impact on the opposite side, perhaps because an ocean soaked up the shock.",
-          "theory": "The ocean explanation is a leading idea, not a proven one.",
+          "theory": {
+            "explorer": "A hidden sea may explain why the ripples look like this. It is an idea, not a fact.",
+            "scientist": "The ocean explanation is a leading idea, not a proven one."
+          },
           "source": "NASA JPL, Galileo: Valhalla",
           "hint": "Look for a bright patch with rings around it.",
           "find": {"in":"orbit","at":[14.7,-56],"name":"Valhalla"},
@@ -2755,7 +2794,7 @@
           "wow": ["2003","when NASA studied how people could live here"],
           "explorer": "Callisto is far enough from Jupiter to be safe from most of its dangerous rays. It has plenty of ice for water. One day, people exploring the outer planets might live here.",
           "scientist": "Callisto orbits outside Jupiter’s main radiation belts. A NASA study in 2003, called HOPE, chose it as the best target for a crew in the outer solar system. Its ice could be split into oxygen to breathe and hydrogen for fuel. It was only a study: no such mission is planned.",
-          "theory": "This is a plan on paper, not a mission.",
+          "theory": {"explorer":"This is only an idea on paper. Nobody has a plan to go.","scientist":"This is a plan on paper, not a mission."},
           "source": "NASA, HOPE study: Troutman et al. (2003)",
           "hint": "Send out a survey pulse near the ship.",
           "find": {"in":"surface","site":"valhalla","at":[-22,-44],"name":"Level ground","hidden":true},
@@ -2783,7 +2822,7 @@
           "wow": ["Nearly 30 years","from the first clue to stronger proof"],
           "explorer": "Callisto looks frozen solid. But a spacecraft felt a strange magnetic echo from inside. It may come from a salty sea, hidden deep under the ice.",
           "scientist": "In the 1990s Galileo found a magnetic response like that of a buried salt ocean, though charged gas high above Callisto could have caused it too. In 2025 a team studied more of the old flybys together and found that gas alone cannot explain the signal. An ocean fits much better.",
-          "theory": "The case is stronger now, but still not closed.",
+          "theory": {"explorer":"New work makes the sea more likely, but we are still not sure.","scientist":"The case is stronger now, but still not closed."},
           "source": "Cochrane et al., AGU Advances (2025)",
           "hint": "Pass the Scientist quiz about Callisto.",
           "alt": "The edge of Callisto with sunlight catching its bright craters."
@@ -2991,7 +3030,7 @@
           "wow": ["2.5 times","as much energy given out as it gets from the Sun"],
           "explorer": "Far below us, it may rain drops of helium. That is the gas in party balloons! As the drops fall, they rub against the hydrogen and make heat. That could be why Saturn is so warm inside.",
           "scientist": "Saturn gives out about 2.5 times the energy it receives from the Sun, too much for a planet its age. At around a million bar, helium should stop mixing with hydrogen and fall as droplets, which releases heat. The upper air does hold less helium than the young Sun did, as this predicts.",
-          "theory": "Lab tests support helium rain, but nobody has seen it.",
+          "theory": {"explorer":"Tests in a lab fit this idea, but nobody has seen the rain.","scientist":"Lab tests support helium rain, but nobody has seen it."},
           "source": "NASA, Cassini; Brygoo et al., Nature (2021)",
           "hint": "Dive until the ship can go no deeper.",
           "find": {"in":"clouds","at":[0,0],"alt":-146,"name":"Hull limit","deep":true},
@@ -3019,7 +3058,7 @@
           "wow": ["100 million","or 4.5 billion years old? Nobody is sure"],
           "explorer": "Some scientists say that the rings are younger than the first dinosaurs. Others say that they are as old as Saturn. It is a real puzzle, and clever people disagree!",
           "scientist": "Dust should darken the ice over time. The rings are so clean that a 2023 study made them at most 400 million years old. In December 2024 another team showed that fast grains may turn to vapour on impact and leave little dirt behind. That would let the rings be billions of years old.",
-          "theory": "The age of the rings is an open question.",
+          "theory": {"explorer":"Nobody knows for certain how old the rings are.","scientist":"The age of the rings is an open question."},
           "source": "Kempf et al., Science Advances (2023); Hyodo et al., Nature Geoscience (2024)",
           "hint": "Pass the Scientist quiz about Saturn.",
           "alt": "Close view of the fine lines in Saturn’s rings."
@@ -3197,7 +3236,10 @@
           "wow": ["1.5 times","the air pressure on Earth"],
           "explorer": "Titan is the only moon with thick air. Sunlight turns the gas high up into sticky orange bits, a bit like city smog. They drift down slowly and cover the ground.",
           "scientist": "The air is 95% nitrogen, like most of our own, with a surface pressure of [[1.47 bar]]. Sunlight breaks up methane in the upper haze and the pieces join into large carbon molecules. Early Earth may have had a similar haze, so Titan is a natural lab for our own past.",
-          "theory": "The early Earth comparison comes from models.",
+          "theory": {
+            "explorer": "The young Earth may have had a haze like this. Scientists worked that out on computers.",
+            "scientist": "The early Earth comparison comes from models."
+          },
           "source": "NASA, Titan: Facts",
           "hint": "Pass the Explorer quiz about Titan.",
           "alt": "Titan’s orange globe with a thin blue haze layer."
@@ -3211,7 +3253,7 @@
           "wow": ["15 hours","the delay in Titan’s tides that raised the question"],
           "explorer": "For years we thought that a deep sea of water lay under Titan’s ice. In 2025 scientists looked at the old data again. Now some think it is thick slush with warm pockets of water. Both could be good for life.",
           "scientist": "Saturn’s pull flexes Titan, and Cassini’s radio tracking shows that the shape lags about 15 hours behind the pull. A study in December 2025 argued that an ocean would respond faster, so the inside must be slushy ice with pockets of melt. Other scientists want more proof. Dragonfly will carry a seismometer.",
-          "theory": "Ocean or slush: the question is open.",
+          "theory": {"explorer":"Sea or slush? Nobody knows yet.","scientist":"Ocean or slush: the question is open."},
           "source": "NASA JPL; Petricca et al., Nature (2025)",
           "hint": "Pass the Scientist quiz about Titan.",
           "alt": "Titan seen in infrared light, with dark dunes and bright highlands."
@@ -3313,7 +3355,10 @@
           "wow": ["About [[30 km]]","deep, and it goes all the way round"],
           "explorer": "Enceladus wobbles a little as it goes round Saturn. It wobbles too much to be solid. So the ice must float on a sea that goes all the way round the moon!",
           "scientist": "In 2015 Cassini images showed that the ice shell rocks by 0.12° each orbit. That is only possible if a global ocean separates the shell from the rocky core. The ice is [[20 km]] to [[25 km]] thick on average but probably under [[5 km]] at the south pole. Tides in the porous core keep the water warm.",
-          "theory": "The depths come from models that fit the wobble and the gravity data.",
+          "theory": {
+            "explorer": "We are sure about the sea. Its depth was worked out on computers.",
+            "scientist": "The depths come from models that fit the wobble and the gravity data."
+          },
           "source": "NASA JPL, Cassini; Thomas et al. (2016)",
           "hint": "Send out a survey pulse near the ship.",
           "find": {"in":"surface","site":"baghdad","at":[34,-30],"name":"Ice shell reading","hidden":true},
@@ -3327,7 +3372,7 @@
           "wow": ["5 of the 6","main elements of life found for certain"],
           "explorer": "Cassini flew through the jets and tasted them. It found salt, and many of the things that living bodies are made of. That does not mean that something lives there. But it is a very good place to look.",
           "scientist": "The grains hold carbon, hydrogen, nitrogen, oxygen and, since a discovery in 2023, phosphorus. The sixth, sulphur, is only a tentative find. In 2025 a new look at grains caught just [[21 km]] up showed complex carbon molecules straight from the ocean. ESA is studying a mission to land here in the 2050s.",
-          "theory": "These are ingredients, not signs of life.",
+          "theory": {"explorer":"These are the things life needs. They are not signs of life.","scientist":"These are ingredients, not signs of life."},
           "source": "Postberg et al., Nature (2023); Khawaja et al., Nature Astronomy (2025); ESA",
           "hint": "Look at the frost that has fallen east of the ship.",
           "find": {"in":"surface","site":"baghdad","at":[52,44],"name":"Fallen plume snow"},
@@ -3381,7 +3426,10 @@
           "wow": ["At least [[90 C]]","where the sea meets the rock"],
           "explorer": "At the bottom of the hidden sea there are probably hot springs. On Earth, places like that are full of life, even where there is no sunlight at all.",
           "scientist": "Tiny grains of silica in the plume can form only where water of at least [[90 C]] meets rock. In 2017 Cassini also found molecular hydrogen, which hot water makes as it reacts with iron-rich rock. On Earth, microbes at hydrothermal vents live on hydrogen and carbon dioxide.",
-          "theory": "The vents are inferred from chemistry. Nobody has seen them.",
+          "theory": {
+            "explorer": "Tiny grains and gas in the jets give the clue. Nobody has seen the hot springs.",
+            "scientist": "The vents are inferred from chemistry. Nobody has seen them."
+          },
           "source": "Hsu et al., Nature (2015); Waite et al., Science (2017)",
           "hint": "Pass the Scientist quiz about Enceladus.",
           "alt": "The four blue tiger stripes across the south pole of Enceladus."
@@ -3509,7 +3557,7 @@
           "wow": ["98°","of tilt, so it rolls round the Sun"],
           "explorer": "Most planets spin like a top. Uranus lies on its side and rolls along like a ball. Something huge may have crashed into it and knocked it over, long ago.",
           "scientist": "Uranus’s axis is tipped by 97.8°. Computer models show that one or two collisions with bodies heavier than Earth could have done it early on, while still leaving moons that circle its tilted equator. In 2025 Hubble measured its spin very exactly: 17 hours, 14 minutes and 52 seconds.",
-          "theory": "The giant impact is the leading idea, not a proven one.",
+          "theory": {"explorer":"A big crash is the best idea so far, but nobody has proved it.","scientist":"The giant impact is the leading idea, not a proven one."},
           "source": "NASA, Uranus: Facts; Lamy et al., Nature Astronomy (2025)",
           "hint": "Look at the bright pole of Uranus.",
           "find": {"in":"orbit","at":[70,0],"name":"The sunlit pole"},
@@ -3536,7 +3584,7 @@
           "wow": ["[[-224 C]]","the record low for a planet’s air"],
           "explorer": "Neptune is farther from the Sun, but the air on Uranus gets even colder. Something seems to be wrong with its heating! Uranus hardly gives out any warmth of its own.",
           "scientist": "Voyager 2 measured [[-224 C]] just above the clouds. Jupiter, Saturn and Neptune give out about twice the heat they get from the Sun. Studies in 2025 found that Uranus gives out only about 12.5% more than it gets. A giant impact may have stirred out its heat early on, or layers inside may trap it.",
-          "theory": "Why Uranus is so cool inside is not known.",
+          "theory": {"explorer":"Nobody knows why Uranus is so cool inside.","scientist":"Why Uranus is so cool inside is not known."},
           "source": "NASA (July 2025); Wang et al. (2025)",
           "hint": "Look for a marker high above the clouds.",
           "find": {"in":"clouds","at":[-24,34],"alt":46,"name":"Cold trap"},
@@ -3589,7 +3637,7 @@
           "wow": ["Thousands of degrees","inside the planet that we call an ice giant"],
           "explorer": "Uranus is called an ice giant. But deep inside it is hotter than an oven. The “ice” is a thick, hot soup of water, ammonia and methane. There might be more rock in there than ice!",
           "scientist": "“Ices” are what planet scientists call water, ammonia and methane, even when they are hot fluids. In December 2025 researchers in Zurich showed that the gravity data fit a rock-rich Uranus just as well as an icy one. Only an orbiter could settle it, and none is on its way yet.",
-          "theory": "Nobody knows the true mix of rock and ice.",
+          "theory": {"explorer":"Nobody knows how much is rock and how much is ice.","scientist":"Nobody knows the true mix of rock and ice."},
           "source": "Morf and Helled, Astronomy & Astrophysics (2025)",
           "hint": "Dive until the ship can go no deeper.",
           "find": {"in":"clouds","at":[0,0],"alt":-88,"name":"Hull limit","deep":true},
@@ -3617,7 +3665,10 @@
           "wow": ["59°","between its magnetic axis and its spin axis"],
           "explorer": "On Earth, a compass points nearly north. On Uranus it would point almost anywhere. Its magnetic field is tipped over and pushed off to one side.",
           "scientist": "The magnetic axis leans 59° from the spin axis and misses the centre by about a third of the radius. The field is probably made in a shallow layer of salty, electrically charged water rather than in a core. As Uranus turns, its magnetic shield opens and closes every day. Webb mapped its auroras in height for the first time in 2026.",
-          "theory": "The source of the field is worked out from models.",
+          "theory": {
+            "explorer": "It may be made by the hot, salty soup deep inside. Nobody has checked.",
+            "scientist": "The source of the field is worked out from models."
+          },
           "source": "NASA, Voyager 2; ESA, Webb (February 2026)",
           "hint": "Pass the Scientist quiz about Uranus.",
           "alt": "A slim crescent of Uranus."
@@ -3725,7 +3776,7 @@
           "wow": ["[[1,500 km]]","long, on a moon [[1,578 km]] wide"],
           "explorer": "Water grows when it freezes. That is why ice can burst a pipe. Long ago, water inside Titania froze and the whole moon swelled. The ground split open and made this giant canyon.",
           "scientist": "Messina Chasma runs for almost [[1,500 km]], from near the equator towards the south pole. It is a pair of faults with the ground dropped down between them. Few craters lie on its walls, so it is younger than the plains. Freezing at depth probably stretched the crust by less than 1%.",
-          "theory": "Freezing from within is the best explanation so far.",
+          "theory": {"explorer":"This is the best idea so far. Nobody has checked it.","scientist":"Freezing from within is the best explanation so far."},
           "source": "NASA JPL, Voyager 2: Titania",
           "hint": "Walk to the edge of the canyon.",
           "find": {"in":"surface","site":"messina","at":[74,96],"name":"Canyon rim","view":[28,-4,62]},
@@ -3779,7 +3830,10 @@
           "wow": ["Up to [[50 km]]","deep: a possible hidden sea"],
           "explorer": "Some scientists think that Titania has a sea deep inside. Salt stops the water from freezing, just as salt melts ice on roads in winter.",
           "scientist": "In 2023 a team at NASA’s Jet Propulsion Laboratory looked at the old Voyager data again. They modelled how heat leaks out of the moons. Titania and Oberon may keep a salty layer less than [[50 km]] thick between ice and rock, warmed by radioactive elements and kept liquid by salts and ammonia.",
-          "theory": "This comes from models. No spacecraft has checked it.",
+          "theory": {
+            "explorer": "Scientists worked this out on computers. No spacecraft has checked it.",
+            "scientist": "This comes from models. No spacecraft has checked it."
+          },
           "source": "NASA JPL; Castillo-Rogez et al. (2023)",
           "hint": "Pass the Scientist quiz about Titania.",
           "alt": "Titania with its long bright canyon."
@@ -3864,7 +3918,7 @@
           "wow": ["Up to [[20 km]]","high: the tallest cliff that we know of"],
           "explorer": "Look over the edge, but not too close! Verona Rupes may be the tallest cliff in the solar system. It is more than ten times as deep as the Grand Canyon.",
           "scientist": "Verona Rupes is a fault scarp, where one side of a crack dropped away. Estimates from Voyager 2’s images put it between [[5 km]] and [[20 km]] high. Here we show about [[10 km]]. Grooves run down the bright face, scraped as the two blocks of ice slid past each other.",
-          "theory": "The height is an estimate from a single flyby.",
+          "theory": {"explorer":"We have only seen it once, from far away. The height is a good guess.","scientist":"The height is an estimate from a single flyby."},
           "source": "NASA JPL, Voyager 2: Miranda",
           "hint": "Walk west to the edge.",
           "find": {"in":"surface","site":"verona","at":[-150,24],"name":"The edge","view":[262,-14,64]},
@@ -3891,7 +3945,10 @@
           "wow": ["3 giant patches","of grooves, each over [[200 km]] wide"],
           "explorer": "Miranda looks as if someone broke it and glued it together the wrong way. Some parts are old and full of craters. Others have grooves like a race track.",
           "scientist": "The three grooved regions are called coronae. Early ideas had Miranda smashed apart and put back together. Most scientists now think that warm ice rose from inside and pulled the crust apart above it, at a time when tides from Uranus were heating the moon.",
-          "theory": "The warm-ice idea fits best, but it is based on one flyby.",
+          "theory": {
+            "explorer": "Warm ice rising from inside may have done this. We have only looked once, so we are not sure.",
+            "scientist": "The warm-ice idea fits best, but it is based on one flyby."
+          },
           "source": "NASA, Miranda; Hammond and Barr (2014)",
           "hint": "Look for a pattern of grooves from orbit.",
           "find": {"in":"orbit","at":[-60,80],"name":"Grooved corona"},
@@ -3919,7 +3976,7 @@
           "wow": ["At least [[100 km]]","deep, in the not so distant past"],
           "explorer": "Miranda is tiny and very cold. Yet it may once have had a deep sea under its ice. Some of that water might still be there today.",
           "scientist": "In 2024 a team matched Miranda’s cracks and ridges to models of tidal stress. The best fit was an ocean at least [[100 km]] deep, under [[30 km]] or less of ice, within the last 100 to 500 million years. Tides raised by neighbouring moons could have melted the ice.",
-          "theory": "It rests on models and pictures from 1986.",
+          "theory": {"explorer":"The clues come from pictures taken in 1986. We need to go back and look.","scientist":"It rests on models and pictures from 1986."},
           "source": "Strom et al., Planetary Science Journal (2024)",
           "hint": "Pass the Scientist quiz about Miranda.",
           "alt": "The edge of Miranda with its giant cliffs in profile."
@@ -4121,7 +4178,10 @@
           "wow": ["[[8,000 km]]","down, where diamonds may form"],
           "explorer": "Far below us, the squeeze is so strong that it may turn gas into diamonds. They would sink like slow, shiny rain. Nobody has seen this. But scientists have made tiny diamonds in the lab to test the idea.",
           "scientist": "Under more than a million times Earth’s air pressure, the carbon in methane can split off and squeeze into diamond. Laser experiments at Stanford made diamonds a few millionths of a millimetre wide in this way in 2017. In a planet they could grow far larger, sink and release heat.",
-          "theory": "Diamond rain is supported by experiments but has never been observed.",
+          "theory": {
+            "explorer": "Tests in a lab fit this idea, but nobody has seen the rain.",
+            "scientist": "Diamond rain is supported by experiments but has never been observed."
+          },
           "source": "Kraus et al., Nature Astronomy (2017)",
           "hint": "Dive until the ship can go no deeper.",
           "find": {"in":"clouds","at":[0,0],"alt":-72,"name":"Hull limit","deep":true},
@@ -4136,7 +4196,10 @@
           "wow": ["27 years","for one trip round Neptune"],
           "explorer": "Neptune has 16 known moons. The farthest one takes 27 years to go round just once. That is a longer trip than any other moon we know. If you started school when it set off, you would be grown up before it finished.",
           "scientist": "S/2021 N1, announced in 2024, travels about [[50 million km]] from Neptune, a third of the distance from Earth to the Sun. It could be a piece of a moon that broke up when Neptune captured Triton. Neptune’s weak rival, the Sun, is so far away that even such a wide orbit is safe.",
-          "theory": "Where these outer moons came from is still being worked out.",
+          "theory": {
+            "explorer": "Scientists are still working out where the far moons came from.",
+            "scientist": "Where these outer moons came from is still being worked out."
+          },
           "source": "Carnegie Science; IAU (February 2024)",
           "hint": "Pass the Explorer quiz about Neptune.",
           "alt": "Neptune, small and blue, with a faint moon far away."
@@ -4262,7 +4325,10 @@
           "wow": ["Only one","large moon goes round its planet backwards"],
           "explorer": "Triton goes round Neptune the wrong way. It was probably not born here. It used to go round the Sun, like Pluto. Then it came too close and Neptune caught it.",
           "scientist": "A moon that forms with its planet should orbit in the direction of the planet’s spin. Triton does the opposite, so it must have been captured, perhaps when it lost a partner in a close pass. It arrived on a stretched orbit, and the tides that made it round would have melted its insides.",
-          "theory": "The capture is widely accepted. How it happened is not certain.",
+          "theory": {
+            "explorer": "Nearly all scientists agree. They are not sure how it was caught.",
+            "scientist": "The capture is widely accepted. How it happened is not certain."
+          },
           "source": "NASA, Triton; Agnor and Hamilton, Nature (2006)",
           "hint": "Look up at Neptune.",
           "find": {"in":"surface","site":"cap","at":[34,20],"name":"Neptune overhead","view":[0,34,50]},
@@ -4276,7 +4342,10 @@
           "wow": ["[[8 km]]","high, then bent sideways by the wind"],
           "explorer": "Those dark columns are not smoke. They are gas and dust that burst through the ice. They rise [[8 km]], as high as a plane flies. Then the thin wind blows them sideways.",
           "scientist": "Voyager 2 caught plumes erupting in August 1989. Sunlight may pass through clear nitrogen ice and warm the dark layer below, until gas bursts out. The dark streaks on the ground are more than [[100 km]] long in places. Heat from inside the moon could also be the cause.",
-          "theory": "Sunlight or inner heat: the cause is not settled.",
+          "theory": {
+            "explorer": "Sunlight may warm the ice from below, like a greenhouse. Or the heat may come from inside.",
+            "scientist": "Sunlight or inner heat: the cause is not settled."
+          },
           "source": "NASA JPL, Voyager 2; Soderblom et al., Science (1990)",
           "hint": "Face the dark columns on the skyline.",
           "find": {"in":"surface","site":"cap","at":[44,60],"name":"Plumes","view":[58,7,54]},
@@ -4303,7 +4372,7 @@
           "wow": ["[[30 km]] to [[40 km]]","the width of each dimple"],
           "explorer": "Part of Triton looks just like the skin of a melon. It is covered in dimples and ridges. Nothing else in the solar system looks quite like it.",
           "scientist": "Scientists call it cantaloupe terrain. The dimples are too alike and too evenly spaced to be craters. They may be places where lighter ice rose through a heavier crust, as salt domes do on Earth. It is probably the oldest ground on Triton, yet still young for a moon.",
-          "theory": "The rising-ice idea comes from its pattern.",
+          "theory": {"explorer":"Warm ice may have pushed up in blobs. That is an idea, not a fact.","scientist":"The rising-ice idea comes from its pattern."},
           "source": "NASA JPL, Voyager 2; Schenk and Jackson (1993)",
           "hint": "Look for dimpled ground from orbit.",
           "find": {"in":"orbit","at":[16,20],"name":"Cantaloupe terrain"},
@@ -4318,7 +4387,7 @@
           "wow": ["Under 100 million","years old: the ground on Triton"],
           "explorer": "Triton has hardly any craters. That means the ground is new. Something keeps covering up the old marks. It may be ice that flows out like lava.",
           "scientist": "Crater counts suggest that most of the surface is less than 100 million years old, and perhaps under 10 million. That puts Triton with Io, Earth and Europa among the most active solid worlds. Smooth plains and pits show where slushy ice once erupted.",
-          "theory": "Ages from so few craters are rough.",
+          "theory": {"explorer":"There are so few craters that its age is a rough guess.","scientist":"Ages from so few craters are rough."},
           "source": "NASA JPL; Schenk and Zahnle (2007)",
           "hint": "Pass the Explorer quiz about Triton.",
           "alt": "Smooth, bright plains on Triton."
@@ -4332,7 +4401,10 @@
           "wow": ["3.6 billion years","until Neptune pulls it apart"],
           "explorer": "Triton gets closer to Neptune all the time, very slowly. One day it will be too close. Neptune will pull it apart and make a ring, bigger than Saturn’s.",
           "scientist": "Because Triton orbits against Neptune’s spin, tides steal its energy and its orbit shrinks. In about 3.6 billion years it should pass inside the Roche limit, where tides are stronger than its own gravity. It has as much mass as over 1,000 of Saturn’s ring systems.",
-          "theory": "The date depends on how Neptune’s inside responds to tides.",
+          "theory": {
+            "explorer": "Nobody knows the date for certain. It may take over 3 billion years.",
+            "scientist": "The date depends on how Neptune’s inside responds to tides."
+          },
           "source": "Chyba, Jankowski and Nicholson (1989)",
           "hint": "Pass the Scientist quiz about Triton.",
           "alt": "Triton small against the blue edge of Neptune."
@@ -4535,7 +4607,7 @@
           "wow": ["Under [[40 km]] or more","of ice: a possible sea at the edge of the Sun’s family"],
           "explorer": "Pluto is so far from the Sun that everything on top is frozen. But deep under the heart there may still be liquid water. How it stays warm is a puzzle.",
           "scientist": "The heart sits almost exactly opposite Charon, as if its basin were heavier than it looks. A bulge of dense, salty water beneath thin ice would explain that. A layer of gas trapped in ice could act as a blanket and keep the water from freezing. Others think that a heavy buried lump of rock would do as well.",
-          "theory": "Ocean or rock: we need another visit to know.",
+          "theory": {"explorer":"Sea or rock? We need to visit again to know.","scientist":"Ocean or rock: we need another visit to know."},
           "source": "Nimmo et al., Nature (2016); Ballantyne et al. (2024)",
           "hint": "Pass the Scientist quiz about Pluto.",
           "alt": "A backlit crescent of Pluto with a blue rim."
@@ -4647,7 +4719,7 @@
           "wow": ["[[1,800 km]]","of cracks, right across the moon"],
           "explorer": "This canyon is part of a giant crack that runs around the middle of Charon. A sea once lay inside. As it froze it swelled, and the ground tore open like the seam of a tight coat.",
           "scientist": "New Horizons found a belt of canyons at least [[1,800 km]] long and up to [[7.5 km]] deep, over four times as deep as the Grand Canyon in places. Water expands as it freezes, so an ancient inner ocean turning to ice would have stretched Charon’s crust and split it.",
-          "theory": "The frozen ocean is the leading explanation.",
+          "theory": {"explorer":"A frozen sea is the best idea we have.","scientist":"The frozen ocean is the leading explanation."},
           "source": "NASA, New Horizons (February 2016)",
           "hint": "Walk south to the edge.",
           "find": {"in":"surface","site":"serenity","at":[-40,-170],"name":"Serenity Chasma","view":[200,-8,62]},
@@ -4674,7 +4746,10 @@
           "wow": ["10 to 15 hours","stuck together, before they let go"],
           "explorer": "Long ago, Pluto and Charon may have bumped into each other. They did not smash to bits. They stuck together for a few hours, like a spinning snowman. Then they let go, but stayed close for ever.",
           "scientist": "Earlier models treated both bodies as liquid. In January 2025 a team added the strength of rock and ice. Charon then stayed in one piece, joined Pluto for 10 to 15 hours, was pushed off by the fast spin and spiralled outwards. The authors call it “kiss and capture”.",
-          "theory": "This is a computer model of something billions of years ago.",
+          "theory": {
+            "explorer": "Scientists tested this on a computer. Nobody was there to see it.",
+            "scientist": "This is a computer model of something billions of years ago."
+          },
           "source": "Denton et al., Nature Geoscience (2025)",
           "hint": "Send out a survey pulse near the ship.",
           "find": {"in":"surface","site":"serenity","at":[-46,14],"name":"Old, smooth plain","hidden":true},

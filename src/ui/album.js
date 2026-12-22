@@ -13,7 +13,7 @@ export function showAlbum(app, { world = null } = {}) {
   const total = data.total, got = Object.keys(save.cards).filter((id) => data.cards[id]).length;
   const grid = h('div.albumgrid'), status = h('p.sr', { role: 'status' });
   const select = (label, key, opts) => h('label.sel', null, h('span', label), h('select', { onchange: (e) => { st[key] = e.target.value; draw(); } }, opts.map(([v, t]) => h('option', { value: v, selected: st[key] === v }, t))));
-  const search = h('input', { type: 'search', placeholder: 'Search cards', 'aria-label': 'Search cards', autocomplete: 'off', spellcheck: 'false', oninput: (e) => { st.q = e.target.value.trim().toLowerCase(); draw(); } });
+  const search = h('input', { type: 'search', placeholder: 'Search cards', 'aria-label': 'Search cards', autocomplete: 'off', spellcheck: 'false', oninput: (e) => { st.q = e.target.value.trim().toLowerCase(); draw(); }, onkeydown: (e) => { if (e.key === 'Escape' && search.value) { e.preventDefault(); search.value = ''; st.q = ''; draw(); } } });
   const count = (id) => game.found(id);
   const rail = h('ul.worlds', null, ['all', ...data.order].map((id) => { const c = id === 'all' ? { got, all: total } : count(id); return h('li', null, h('button', { type: 'button', 'aria-pressed': String(st.world === id), dataset: { id }, class: id !== 'all' && data.worlds[id].parent ? 'moon' : '', onclick: () => { st.world = id; draw(); grid.parentElement.scrollTop = 0; audio.play('click'); } }, h('span', id === 'all' ? 'All worlds' : data.worlds[id].name), h('small.num', `${c.got}/${c.all}`))); }));
   const worldSel = select('World', 'world', [['all', 'All worlds'], ...data.order.map((id) => [id, data.worlds[id].name])]); worldSel.classList.add('worldsel');

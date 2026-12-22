@@ -18,16 +18,18 @@ const fresh = () => ({
   last: null // last world visited
 });
 
-let memory = null;
+const kind = (v) => (Array.isArray(v) ? 'list' : typeof v);
 
+/** Damaged or hand-edited entries fall back to an empty one, so a bad file never stops the game. */
 function read() {
+  const out = fresh();
   try {
-    const raw = localStorage.getItem(KEY);
-    if (raw) return { ...fresh(), ...JSON.parse(raw) };
+    const old = JSON.parse(localStorage.getItem(KEY) || '{}');
+    for (const k of Object.keys(out)) if (old[k] != null && (k === 'last' || kind(old[k]) === kind(out[k]))) out[k] = old[k];
   } catch {
-    /* private mode or blocked storage */
+    /* private mode, blocked storage or unreadable data */
   }
-  return fresh();
+  return out;
 }
 
 export const save = read();
@@ -36,9 +38,8 @@ let timer = 0;
 export function persist(now = false) {
   clearTimeout(timer);
   const write = () => {
-    memory = JSON.stringify(save);
     try {
-      localStorage.setItem(KEY, memory);
+      localStorage.setItem(KEY, JSON.stringify(save));
     } catch {
       /* keep the in-memory copy */
     }

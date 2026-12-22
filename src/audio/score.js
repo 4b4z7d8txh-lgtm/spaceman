@@ -130,7 +130,7 @@ export class Score {
       ch = set[this.i++ % set.length],
       len = m.len * 1.45;
     ch.forEach((n, k) => {
-      const f = m.root * 2 ** (n / 12) * (k > 1 ? 1 : 1),
+      const f = m.root * 2 ** (n / 12),
         g = c.createGain(),
         lp = c.createBiquadFilter(),
         pan = c.createStereoPanner ? c.createStereoPanner() : null;

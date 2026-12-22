@@ -24,9 +24,16 @@ export function showQuiz(app, world) {
   let entry;
   if (!quiz) return;
   const body = h('div.scroll.quiz');
+  let prize = null; // a bonus card that was won but not picked up yet
+  const claim = (quiet) => {
+    const id = prize;
+    prize = null;
+    if (id) game.collect(id, { quiet });
+  };
   const bonus = (tier) => data.byWorld[world].find((c) => c.quiz === tier);
 
   const intro = () => {
+    claim(true);
     clear(body).append(
       h('p.lead', `Two quizzes about ${w.name}. Pass one to win its bonus card.`),
       h(
@@ -140,6 +147,7 @@ export function showQuiz(app, world) {
       if (tier === 'scientist') nudge(pass ? 2 : -1);
       game.log(`${w.name} quiz, ${tier === 'explorer' ? 'Explorer' : 'Scientist'} level: ${score} of ${qs.length}.`, 'Quiz');
       const fresh = pass && card && !hasCard(card.id);
+      if (fresh) prize = card.id;
       if (pass) audio.play('done');
       const go = fresh
         ? h(
@@ -147,8 +155,8 @@ export function showQuiz(app, world) {
             {
               type: 'button',
               onclick: () => {
+                claim(false);
                 entry.close();
-                game.collect(card.id);
               }
             },
             'Collect your bonus card'
@@ -179,6 +187,7 @@ export function showQuiz(app, world) {
   entry = ui.open(panel(`${w.name} quiz`, body, { cls: 'mid', onclose: () => entry.close() }), {
     label: `${w.name} quiz`,
     onClose: () => {
+      claim(true);
       speech.stop();
       audio.play('close');
     }

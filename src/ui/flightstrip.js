@@ -1,5 +1,5 @@
 // Ascent read-out: clock, altitude, speed and the flight phases as a progress line.
-import { h, icon } from './dom.js';
+import { h } from './dom.js';
 import { fmt } from '../app/units.js';
 
 const STEPS = [
@@ -28,7 +28,6 @@ export class FlightStrip {
         app.input.isTouch ? null : h('span.key', { 'aria-hidden': 'true' }, 'X')
       )
     );
-    void icon;
   }
 
   set({ T, met, alt, speed }) {

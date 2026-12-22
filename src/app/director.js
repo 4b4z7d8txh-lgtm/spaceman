@@ -4,7 +4,7 @@ import { Pipeline } from '../render/pipeline.js';
 import { Quality } from './quality.js';
 import { configureTextures, Progress, nextFrame } from './assets.js';
 import { bus } from './events.js';
-import { settings, reducedMotion } from './settings.js';
+import { reducedMotion } from './settings.js';
 import { save } from './store.js';
 
 // Scenes are split out of the main bundle and fetched when first needed.
@@ -162,7 +162,7 @@ export class Director {
     this.last = now;
     const dt = Math.min(raw, 0.05);
     const { input, ui, audio } = this.app;
-    input.poll();
+    input.poll(dt);
     if (this.fade !== this.fadeGoal) {
       const s = Math.sign(this.fadeGoal - this.fade);
       this.fade = Math.max(0, Math.min(1, this.fade + s * dt * this.fadeRate));

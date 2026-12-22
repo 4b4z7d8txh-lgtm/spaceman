@@ -84,6 +84,7 @@ export async function showTitle(app, game) {
       status
     )
   );
+  ui.layer.querySelector('.title')?.remove();
   ui.layer.append(el);
   requestAnimationFrame(() => el.classList.add('on'));
 
@@ -119,11 +120,14 @@ export async function showTitle(app, game) {
     { once: true }
   );
 
-  const ok = await director.go('launch', {}, { quick: true });
-  if (!ok) return;
-  audio.mood('title');
-  status.textContent = back ? 'The rocket is on the pad if you want to fly it again.' : 'The rocket is fuelled and ready.';
-  go.disabled = false;
-  if (again) again.disabled = false;
-  if (document.activeElement === document.body) go.focus({ preventScroll: true });
+  const ready = () => {
+    audio.mood('title');
+    status.textContent = back ? 'The rocket is on the pad if you want to fly it again.' : 'The rocket is fuelled and ready.';
+    go.disabled = false;
+    if (again) again.disabled = false;
+    if (document.activeElement === document.body) go.focus({ preventScroll: true });
+  };
+  // When loading fails the player gets a message with a retry button, and the title waits for that.
+  if (await director.go('launch', {}, { quick: true })) ready();
+  else bus.once('scene', ready);
 }

@@ -130,7 +130,7 @@ export class Flight {
     this.yawL = clamp(this.yawL + inp.look.x, -2.6, 2.6);
     this.pitchL = clamp(this.pitchL - inp.look.y, -0.7, 0.6);
     if (this.mode === 'up') this._up(dt);
-    else if (this.phase === 'entry' || this.phase === 'wait') this._entry(dt);
+    else if (this.phase === 'entry' || this.phase === 'wait') this._entry();
     else if (this.phase === 'fall') this._fall(dt);
     else this._settle(dt);
     this._pose(dt);
@@ -153,7 +153,7 @@ export class Flight {
 
   // --- way down -------------------------------------------------------------------------------
 
-  _entry(dt) {
+  _entry() {
     const L = 6.2,
       q = Math.min(1, this.t / L);
     this.heat = Math.sin(Math.min(1, q) * Math.PI) ** 0.6 * this.s.site.entry;
@@ -216,7 +216,7 @@ export class Flight {
         lean = h < 16 ? 0.35 : 0.055;
       _b.copy(f)
         .multiplyScalar(inp.move.y * m)
-        .addScaledVector(r, inp.move.x * m)
+        .addScaledVector(r, inp.steer * m)
         .addScaledVector(this.p, -lean);
       this.v.lerp(_b, 1 - Math.exp(-1.1 * dt));
     } else {
@@ -239,7 +239,7 @@ export class Flight {
       .copy(this.v)
       .multiplyScalar(hands ? -0.012 : -0.0075)
       .addScaledVector(ax, 0.02);
-    if (hands) lean.addScaledVector(this._f, inp.move.y * 0.16).addScaledVector(this._r, inp.move.x * 0.16);
+    if (hands) lean.addScaledVector(this._f, inp.move.y * 0.16).addScaledVector(this._r, inp.steer * 0.16);
     if (lean.length() > 0.62) lean.setLength(0.62);
     this.tilt.lerp(lean.multiplyScalar(ss(2, 26, h)), 1 - Math.exp(-3 * dt));
     if (this.legs < 1 && h < 760) {

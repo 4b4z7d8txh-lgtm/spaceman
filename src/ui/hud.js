@@ -6,6 +6,8 @@ import { settings } from '../app/settings.js';
 import { data } from '../app/data.js';
 
 const BEARINGS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+/** Read-outs hover around zero, where rounding would show -0. */
+const tidy = (t) => t.replace(/^-(?=0(?:\.0+)?(?:\D|$))/, '').replace(/^-/, '−');
 
 export class Hud {
   constructor(app, { mode = 'surface', compass = false } = {}) {
@@ -20,7 +22,7 @@ export class Hud {
     this.found = h('p.found');
     this.gaugeBox = h('dl.gauges');
     this.logBox = h('ol.minilog', { 'aria-hidden': 'true' });
-    this.teleBody = h('dl');
+    this.teleBody = h('div.groups');
     this.tele = h(
       'aside.tele',
       { hidden: !settings.telemetry, 'aria-label': 'Telemetry' },
@@ -48,6 +50,8 @@ export class Hud {
       this.cx = this.compass.getContext('2d');
     }
     this.actions = h('div.actions');
+    this.suit = h('section.suit', { 'aria-label': 'Instruments' }, this.gaugeBox, this.logBox);
+    this.left = [this.suit];
     this.el = h(
       `div.hud.${mode}`,
       null,
@@ -57,7 +61,7 @@ export class Hud {
       this.compass,
       this.tools,
       this.tele,
-      h('section.suit', { 'aria-label': 'Instruments' }, this.gaugeBox, this.logBox),
+      this.suit,
       this.actions
     );
     app.ui.layer.append(this.el);
@@ -71,10 +75,9 @@ export class Hud {
     );
     this._counts();
     this._log();
-    // Captions and lessons move up when the buttons would be in their way.
+    // Captions and lessons move when read-outs or buttons would be in their way.
     this.watch = new ResizeObserver(() => this._clearance());
-    this.watch.observe(this.actions);
-    this.watch.observe(this.el);
+    for (const el of [this.el, this.suit, this.actions]) this.watch.observe(el);
     requestAnimationFrame(() => {
       if (this._on !== false) this.el.classList.add('on');
     });
@@ -163,19 +166,29 @@ export class Hud {
     const now = performance.now();
     if (now - (this._tt || 0) < 250) return;
     this._tt = now;
-    const rows = make();
-    if (!this._rows || this._rows.length !== rows.length) {
-      this._rows = rows.map((r) => (typeof r === 'string' ? { head: h('h3', r) } : { k: h('dt', r[0]), v: h('dd.num', r[1]) }));
-      clear(this.teleBody).append(...this._rows.map((r) => r.head || h('div', null, r.k, r.v)));
+    const rows = make(),
+      shape = rows.map((r) => (typeof r === 'string' ? r : '.')).join();
+    if (this._shape !== shape) {
+      this._shape = shape;
+      clear(this.teleBody);
+      let list = null;
+      this._rows = rows.map((r) => {
+        if (typeof r === 'string') {
+          list = h('dl');
+          this.teleBody.append(h('section', null, h('h3', r), list));
+          return null;
+        }
+        const c = { k: h('dt'), v: h('dd.num') };
+        list.append(h('div', null, c.k, c.v));
+        return c;
+      });
     }
     rows.forEach((r, i) => {
       const c = this._rows[i];
-      if (typeof r === 'string') {
-        if (c.head && c.head.textContent !== r) c.head.textContent = r;
-      } else if (c.v) {
-        if (c.k.textContent !== r[0]) c.k.textContent = r[0];
-        if (c.v.textContent !== r[1]) c.v.textContent = r[1];
-      }
+      if (!c) return;
+      const v = tidy(r[1]);
+      if (c.k.textContent !== r[0]) c.k.textContent = r[0];
+      if (c.v.textContent !== v) c.v.textContent = v;
     });
   }
 
@@ -358,13 +371,30 @@ export class Hud {
     g.fillRect(mid - 0.75, 17, 1.5, 9);
   }
 
+  /** Keep captions clear of another read-out in the lower left corner. */
+  mind(el) {
+    this.left.push(el);
+    this.watch.observe(el);
+  }
+  /** Centre captions in the free space between the instruments and the edge, above any buttons in the way. */
   _clearance() {
-    const root = this.app.ui.root,
-      r = this.actions.getBoundingClientRect(),
-      wide = Math.min(44 * parseFloat(getComputedStyle(document.documentElement).fontSize), innerWidth - 28),
-      low = r.height && r.top > innerHeight * 0.45 && r.left < innerWidth / 2 + wide / 2 + 12;
-    if (low) root.style.setProperty('--foot', `${Math.round(innerHeight - r.top + 12)}px`);
-    else root.style.removeProperty('--foot');
+    const { style } = this.app.ui.root,
+      rem = parseFloat(getComputedStyle(document.documentElement).fontSize),
+      edge = this.world.getBoundingClientRect().left || 14,
+      boxes = this.left.map((e) => e.getBoundingClientRect()).filter((b) => b.height && b.bottom > innerHeight * 0.6),
+      side = Math.max(0, ...boxes.map((b) => b.right)) + 14,
+      room = innerWidth - side - edge,
+      full = Math.min(44 * rem, innerWidth - 2 * edge),
+      shift = boxes.length > 0 && (innerWidth - full) / 2 < side && room > 15 * rem,
+      mid = shift ? side + room / 2 : innerWidth / 2;
+    if (shift) {
+      style.setProperty('--mid', `${Math.round(mid)}px`);
+      style.setProperty('--room', `${Math.floor(room)}px`);
+    } else for (const name of ['--mid', '--room']) style.removeProperty(name);
+    const r = this.actions.getBoundingClientRect(),
+      low = r.height && r.top > innerHeight * 0.45 && r.left < mid + Math.min(full, shift ? room : full) / 2 + 12;
+    if (low) style.setProperty('--foot', `${Math.round(innerHeight - r.top + 12)}px`);
+    else style.removeProperty('--foot');
   }
 
   accent(color) {
@@ -382,7 +412,7 @@ export class Hud {
   dispose() {
     this.offs.forEach((f) => f());
     this.watch.disconnect();
-    this.app.ui.root.style.removeProperty('--foot');
+    for (const name of ['--foot', '--mid', '--room']) this.app.ui.root.style.removeProperty(name);
     this.el.remove();
   }
 }

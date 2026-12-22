@@ -1,6 +1,6 @@
 // Small phrases built from numbers.
 import { data } from '../app/data.js';
-import { fmt, formatNumber, imperial } from '../app/units.js';
+import { fmt, formatNumber } from '../app/units.js';
 import { defaultLevel, pick } from '../app/level.js';
 import { realDistance } from '../worlds/orbits.js';
 
@@ -24,6 +24,11 @@ export function trip(a, b, km) {
   const A = data.worlds[a],
     B = data.worlds[b],
     same = (A.parent || a) === (B.parent || b);
+  if (a === b)
+    return {
+      explorer: `Back to ${B.id === 'moon' || B.id === 'sun' ? 'the ' : ''}${B.name}.`,
+      scientist: `Returning to orbit. Range to ${B.name}: ${fmt.km(km)}.`
+    };
   if (same)
     return {
       explorer: `${the(B)} is ${fmt.km(km)} from here. That is a short hop in space.`,
@@ -71,6 +76,5 @@ export function factRows(w) {
     ]);
   if (f.period) out.push([`Goes round ${data.worlds[w.parent].name} in`, hours(f.period * 24)]);
   if (f.moons) out.push(['Known moons', String(f.moons)]);
-  void imperial;
   return out;
 }

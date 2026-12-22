@@ -123,7 +123,7 @@ export class Walker {
       v = this.vel,
       held = (a) => !this.frozen && input.held(a);
     // Looking.
-    const lx = this.frozen ? 0 : input.look.x,
+    const lx = this.frozen ? 0 : input.look.x + input.turn * dt * 1.9,
       ly = this.frozen ? 0 : input.look.y;
     this.yaw += lx;
     this.pitch = clamp(this.pitch - ly, -1.25, 1.35);

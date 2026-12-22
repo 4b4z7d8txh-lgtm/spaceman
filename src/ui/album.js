@@ -4,7 +4,6 @@ import { panel } from './shell.js';
 import { data } from '../app/data.js';
 import { hasCard, save } from '../app/store.js';
 import { render } from '../app/units.js';
-import { pick } from '../app/level.js';
 import { imageOf, RARITY, showCard } from './card.js';
 
 export function showAlbum(app, { world = null } = {}) {
@@ -229,5 +228,4 @@ export function showAlbum(app, { world = null } = {}) {
     onClose: () => audio.play('close')
   });
   draw();
-  void pick;
 }

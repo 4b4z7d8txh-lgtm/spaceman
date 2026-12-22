@@ -2,7 +2,6 @@
 import { h, clear } from './dom.js';
 import { panel } from './shell.js';
 import { choice, toggle, slider } from './controls.js';
-import { settings, setSetting, reducedMotion } from '../app/settings.js';
 import { resetProgress, save } from '../app/store.js';
 import { speech } from '../audio/speech.js';
 import { data } from '../app/data.js';
@@ -191,7 +190,4 @@ export function showSettings(app) {
     { label: 'Settings', onClose: () => speech.stop(), focus: '[role=tab]' }
   );
   select(0);
-  void reducedMotion;
-  void setSetting;
-  void settings;
 }

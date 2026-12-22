@@ -372,7 +372,7 @@ export default class LaunchScene {
     }
   }
 
-  update(dt, time) {
+  update(dt) {
     this.t += dt;
     const { app, rocket } = this,
       ui = app.ui;

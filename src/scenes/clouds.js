@@ -316,8 +316,18 @@ export default class CloudScene {
         { action: 'run', icon: 'run', label: 'Boost', big: true }
       ]);
     clear(this.hud.actions).append(
-      h('button.btn', { type: 'button', onclick: () => showInside(app, world.id) }, icon('info'), 'Why no landing?'),
-      h('button.btn', { type: 'button', onclick: () => this._leave() }, icon('up'), 'Climb to orbit')
+      h(
+        'button.btn',
+        { type: 'button', onclick: () => showInside(app, world.id) },
+        input.isTouch ? icon('info') : h('span.key', 'I'),
+        'Why no landing?'
+      ),
+      h(
+        'button.btn',
+        { type: 'button', onclick: () => this._leave() },
+        input.isTouch ? icon('up') : h('span.key', 'H'),
+        'Climb to orbit'
+      )
     );
     const fly = () => this.phase === 'fly' && !this.gaze;
     this.tutor = new Tutor(app, [
@@ -377,6 +387,8 @@ export default class CloudScene {
       setSetting('view', this.first ? 'first' : 'third');
       this.app.audio.play('lamp');
     } else if (a === 'pulse') this._pulse();
+    else if (a === 'home') this._leave();
+    else if (a === 'info') showInside(this.app, this.world.id);
     else if (a === 'interact' && this.hot) this._examine(this.hot);
   }
 
@@ -436,7 +448,7 @@ export default class CloudScene {
     const { app, look, pos } = this,
       { input } = app,
       free = !this.gaze && this.phase === 'fly';
-    let tx = free ? input.move.x : 0,
+    let tx = free ? input.steer : 0,
       ty = free ? input.move.y * (settings.invertY ? -1 : 1) : 0;
     if (free && input.held('jump')) ty += 1;
     if (free && input.held('down')) ty -= 1;
@@ -679,7 +691,7 @@ export default class CloudScene {
 
   // --- every frame ------------------------------------------------------------------------------
 
-  update(dt, time) {
+  update(dt) {
     this.t += dt;
     const { app, look } = this,
       pipe = app.director.pipeline,

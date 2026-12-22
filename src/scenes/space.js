@@ -16,7 +16,7 @@ import { save, hasCard } from '../app/store.js';
 import { bus } from '../app/events.js';
 import { fmt, render } from '../app/units.js';
 import { pick } from '../app/level.js';
-import { settings, reducedMotion } from '../app/settings.js';
+import { reducedMotion } from '../app/settings.js';
 import { Hud } from '../ui/hud.js';
 import { Tutor } from '../ui/tutor.js';
 import { TouchControls } from '../ui/touch.js';
@@ -297,7 +297,7 @@ export default class SpaceScene {
 
   enter() {
     const { app } = this,
-      { input, ui, audio } = app;
+      { input } = app;
     this.running = true;
     input.wantLock = false;
     this.hud = new Hud(app, { mode: 'space' });
@@ -600,11 +600,17 @@ export default class SpaceScene {
   travel(id) {
     if (!data.worlds[id] || this.mode === 'transit' || this.leaving) return false;
     if (id === this.focus && this.mode === 'orbit') return false;
+    // In free flight the trip starts wherever the ship is, so the nearest world stands in for the last one.
     const { app } = this,
-      A = this.focus,
+      loose = this.mode === 'free',
+      A = loose ? this._closest().id : this.focus,
       B = id,
+      km = loose ? this._gap(B) : realDistance(A, B),
       ra = data.worlds[A].parent || A,
       rb = data.worlds[B].parent || B;
+    this.touch?.dispose();
+    this.touch = null;
+    this.nearby = null;
     this.mode = 'transit';
     this.lens = false;
     this.examining = 0;
@@ -651,7 +657,7 @@ export default class SpaceScene {
       ready: false,
       last: p0.clone(),
       quiet: reducedMotion(),
-      km: realDistance(A, B)
+      km
     };
     const wb = data.worlds[B];
     this.hud.discoveries(null);
@@ -801,16 +807,7 @@ export default class SpaceScene {
     this._enterOrbit(this.nearby || this._closest().id);
   }
   _enterOrbit(id) {
-    if (this.mode !== 'free') return;
-    this.touch?.dispose();
-    this.touch = null;
-    this.app.ui.prompt(null);
-    this.nearby = null;
-    const same = id === this.focus;
-    this.mode = 'orbit';
-    if (same) this.focus = null;
-    this.focus ??= id === 'earth' ? 'moon' : 'earth';
-    this.travel(id);
+    if (this.mode === 'free') this.travel(id);
   }
 
   _closest() {
@@ -834,7 +831,7 @@ export default class SpaceScene {
       this.fTurn -= dt;
       this.fq.slerp(this.fGoal, ease(2.4, dt));
     }
-    const yaw = -(input.look.x * 0.75 + input.move.x * dt * 0.95),
+    const yaw = -(input.look.x * 0.75 + input.steer * dt * 0.95),
       pit = -input.look.y * 0.75;
     if (yaw || pit) this.fTurn = 0;
     this.fq.multiply(_q.setFromAxisAngle(Y, yaw)).multiply(_q.setFromAxisAngle(_c.set(1, 0, 0), pit));
@@ -880,10 +877,9 @@ export default class SpaceScene {
 
   _orbit(dt) {
     const { input } = this.app,
-      b = this.sys[this.focus],
       near = clamp((this.dist - 1) / 2.2, 0.16, 1.2),
       k = near * 1.05;
-    let dx = -input.look.x * k * 1.25 - input.move.x * -dt * 0.9 * near,
+    let dx = -input.look.x * k * 1.25 + input.steer * dt * 0.9 * near,
       dy = input.look.y * k * 1.25 + input.move.y * dt * 0.8 * near;
     const z = input.zoom + (input.held('down') ? dt * 9 : 0) - (input.held('jump') ? dt * 9 : 0);
     if (this.leaving) {
@@ -905,7 +901,6 @@ export default class SpaceScene {
     this.dist += (this.gDist - this.dist) * (this.leaving ? ease(2.1, dt) : e);
     this.vYaw += ((this.yaw - y0) / Math.max(dt, 1e-3) - this.vYaw) * ease(4, dt);
     this._pose(this.focus, this.yaw, this.pitch, this.dist, this.farCam.position, this.farCam.quaternion);
-    void b;
     this.cruise = 0;
     this.speedK = 0;
     if (this.examining > 0) {
@@ -923,8 +918,8 @@ export default class SpaceScene {
     return out.copy(dir).multiplyScalar(r).applyMatrix4(e.planet.mesh.matrixWorld);
   }
 
-  update(dt, time) {
-    const { director, input, audio } = this.app;
+  update(dt) {
+    const { director } = this.app;
     this.t += dt;
     this._place(dt);
     if (this.leaving) this.leaving += dt;
@@ -1008,9 +1003,6 @@ export default class SpaceScene {
     this._read(dt);
     this.tutor.update(dt);
     if (this.pulse > 0) this.pulse -= dt;
-    void input;
-    void audio;
-    void time;
   }
 
   _place() {
@@ -1045,7 +1037,7 @@ export default class SpaceScene {
   }
 
   _ship(dt, cam, close) {
-    const { director, input } = this.app,
+    const { director } = this.app,
       wide = director.aspect,
       k = this.cruise || 0,
       s = this.ship;
@@ -1124,7 +1116,6 @@ export default class SpaceScene {
       reducedMotion() ? 0 : this.boost * 0.5 * (1 - close),
       nc.position
     );
-    void input;
   }
 
   // --- read-outs ------------------------------------------------------------------------------
@@ -1293,7 +1284,7 @@ export default class SpaceScene {
       hud.gauge('c', 'Sunlight', this._sunlight(tr.t < 0.5 ? tr.A : tr.B));
       hud.telemetry(() => [
         'Transit',
-        ['Leg', `${data.worlds[tr.A].name} to ${data.worlds[tr.B].name}`],
+        ['Leg', tr.A === tr.B ? `Back to ${data.worlds[tr.B].name}` : `${data.worlds[tr.A].name} to ${data.worlds[tr.B].name}`],
         ['Distance today', fmt.km(tr.km)],
         ['Light travel time', signalDelay(tr.km)],
         ['Average speed', `${Math.round((kmh / C) * 10) / 10} × light`],
@@ -1408,7 +1399,6 @@ export default class SpaceScene {
     this.ship.dispose();
     this.env.dispose();
     this.light.shadow.dispose?.();
-    void settings;
     this.app.audio.engine(0);
     this.app.audio.thruster(0);
     this.app.director.pipeline.setSun(null, null, 0, 0);

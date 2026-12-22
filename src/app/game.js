@@ -8,11 +8,25 @@ import { pick } from './level.js';
 import { data, indexData } from './data.js';
 import { showTitle } from '../ui/title.js';
 
+// Menus are separate files, fetched after the title screen is up.
+const help = () => import('../ui/help.js');
+const MENUS = {
+  map: [() => import('../ui/map.js'), 'showMap'],
+  album: [() => import('../ui/album.js'), 'showAlbum'],
+  quiz: [() => import('../ui/quiz.js'), 'showQuiz'],
+  log: [() => import('../ui/log.js'), 'showLog'],
+  settings: [() => import('../ui/settings.js'), 'showSettings'],
+  pause: [() => import('../ui/pause.js'), 'showPause'],
+  finale: [() => import('../ui/finale.js'), 'showFinale'],
+  help: [help, 'showHelp'],
+  credits: [help, 'showCredits'],
+  scale: [help, 'showScale']
+};
+
 export class Game {
   constructor(app) {
     this.app = app;
     this.where = null; // world the player is at
-    this.logLines = save.log;
     app.input.on('press', (a) => this._action(a));
     app.input.on('lockLost', () => {
       if (!app.ui.stack.length && app.director.scene && !app.director.switching) this.openPause();
@@ -24,6 +38,7 @@ export class Game {
   async start() {
     indexData(await loadJSON('data/planets.json'));
     await showTitle(this.app, this);
+    this.prepare();
   }
 
   // --- voice of the game ----------------------------------------------------------------------
@@ -38,8 +53,8 @@ export class Game {
   }
 
   log(text, who = 'Mission Control') {
-    this.logLines.push({ t: Math.round(save.met), who, text });
-    if (this.logLines.length > 240) this.logLines.splice(0, this.logLines.length - 240);
+    save.log.push({ t: Math.round(save.met), who, text });
+    if (save.log.length > 240) save.log.splice(0, save.log.length - 240);
     persist();
     bus.emit('logged');
   }
@@ -111,8 +126,17 @@ export class Game {
         this.app.ui.toast(`Every ${data.worlds[world].name} card found.`);
         this.app.audio.play('done');
       }, 900);
-    const n = Object.keys(save.cards).length;
-    if (n === data.total) this.log('Every card in the album has been found. Outstanding work.');
+    if (Object.keys(save.cards).filter((id) => data.cards[id]).length === data.total) this._finale();
+  }
+
+  /** The album is full. Say so once the last card has been read. */
+  _finale() {
+    this.log(`All ${data.total} cards found. Outstanding work.`);
+    const off = bus.on('dialog', (open) => {
+      if (open) return;
+      off();
+      setTimeout(() => this._menu('finale'), 900);
+    });
   }
 
   found(world) {
@@ -129,11 +153,14 @@ export class Game {
       if (this.app.director.scene && !this.titleUp) this.openPause();
       return;
     }
+    if (a === 'mute') {
+      this.toggleMute();
+      return;
+    }
     if (this.titleUp || this.app.director.switching) return;
     if (a === 'map') this.openMap();
     else if (a === 'album') this.openAlbum();
     else if (a === 'log') this.openLog();
-    else if (a === 'mute') this.toggleMute();
     else if (a === 'telemetry') setSetting('telemetry', !settings.telemetry);
   }
 
@@ -142,46 +169,50 @@ export class Game {
     this.app.ui.toast(settings.muted ? 'Sound off' : 'Sound on', 1.6);
   }
 
-  async openMap(opts) {
-    const { showMap } = await import('../ui/map.js');
-    this._open(() => showMap(this.app, opts));
+  openMap(opts) {
+    return this._menu('map', opts);
   }
-  async openAlbum(opts) {
-    const { showAlbum } = await import('../ui/album.js');
-    this._open(() => showAlbum(this.app, opts));
+  openAlbum(opts) {
+    return this._menu('album', opts);
   }
-  async openQuiz(world) {
-    const { showQuiz } = await import('../ui/quiz.js');
-    this._open(() => showQuiz(this.app, world));
+  openQuiz(world) {
+    return this._menu('quiz', world);
   }
-  async openLog() {
-    const { showLog } = await import('../ui/log.js');
-    this._open(() => showLog(this.app));
+  openLog() {
+    return this._menu('log');
   }
-  async openSettings() {
-    const { showSettings } = await import('../ui/settings.js');
-    this._open(() => showSettings(this.app));
+  openSettings() {
+    return this._menu('settings');
   }
-  async openPause() {
-    const { showPause } = await import('../ui/pause.js');
-    this._open(() => showPause(this.app));
+  openPause() {
+    return this._menu('pause');
   }
-  async openHelp() {
-    const { showHelp } = await import('../ui/help.js');
-    this._open(() => showHelp(this.app));
+  openHelp() {
+    return this._menu('help');
   }
-  async openCredits() {
-    const { showCredits } = await import('../ui/help.js');
-    this._open(() => showCredits(this.app));
+  openCredits() {
+    return this._menu('credits');
   }
-  async openScale() {
-    const { showScale } = await import('../ui/help.js');
-    this._open(() => showScale(this.app));
+  openScale() {
+    return this._menu('scale');
   }
 
-  _open(fn) {
-    this.app.audio.play('open');
-    fn();
+  async _menu(name, arg) {
+    const [load, show] = MENUS[name];
+    try {
+      const module = await load();
+      this.app.audio.play('open');
+      module[show](this.app, arg);
+    } catch (err) {
+      console.error(err);
+      this.app.ui.toast('That menu could not be opened. Check your connection.');
+    }
+  }
+
+  /** Fetch every menu while the player is busy, so that they open at once and without a connection. */
+  prepare() {
+    const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1500));
+    idle(() => Promise.allSettled(Object.values(MENUS).map(([load]) => load())));
   }
 
   async toTitle() {

@@ -22,11 +22,11 @@ import { Walker } from './walk.js';
 import { Flight } from './descent.js';
 import { data } from '../app/data.js';
 import { loadJSON } from '../app/assets.js';
-import { hasCard, save } from '../app/store.js';
+import { hasCard } from '../app/store.js';
 import { bus } from '../app/events.js';
 import { pick } from '../app/level.js';
 import { fmt, render } from '../app/units.js';
-import { settings, setSetting, reducedMotion } from '../app/settings.js';
+import { setSetting, reducedMotion } from '../app/settings.js';
 import { Hud } from '../ui/hud.js';
 import { Tutor } from '../ui/tutor.js';
 import { TouchControls } from '../ui/touch.js';
@@ -47,8 +47,7 @@ const V = () => new THREE.Vector3(),
 const _a = V(),
   _b = V(),
   _q = new THREE.Quaternion(),
-  _m = new THREE.Matrix4(),
-  _e = new THREE.Euler(0, 0, 0, 'YXZ');
+  _m = new THREE.Matrix4();
 /** Unit vector for an azimuth from north and a height above the horizon, in degrees. */
 const toward = (az, el, out = V()) =>
   out.set(Math.sin(az * D) * Math.cos(el * D), Math.sin(el * D), -Math.cos(az * D) * Math.cos(el * D));
@@ -350,6 +349,7 @@ export default class SurfaceScene {
     this.hud.place(place.name, this._where(), coords(place.lat, place.lon));
     this.hud.discoveries(world.id);
     this.hud.quiet(true);
+    this.hud.mind(this.flight.el);
     this.unbind.push(
       input.on('press', (a) => this._press(a)),
       bus.on('card', () => {
@@ -445,13 +445,12 @@ export default class SurfaceScene {
     this.intro = reducedMotion() ? 0 : 4.2;
     this._acts();
     audio.mood(world.mood);
-    const first = game.arrived(world.id, 'surface');
+    game.arrived(world.id, 'surface');
     ui.title(place.name, render(pick(place.note)));
     game.log(`Outside on ${world.id === 'moon' ? 'the Moon' : world.name}. All suit systems are good.`, 'Suit');
     setTimeout(() => {
       if (!this.gone) game.say(this.line('arrive'));
     }, 6800);
-    void first;
     this.wantLock = true;
     input.wantLock = true;
     if (input.isTouch)
@@ -561,7 +560,7 @@ export default class SurfaceScene {
       this._homing = false;
       const out = this.site.door ?? this.site.look ?? 0,
         s = this.ship.object.position;
-      this.walker.place(s.x + Math.sin(out * D) * 7.5, s.z - Math.cos(out * D) * 7.5, out + 180);
+      this.walker.place(s.x + Math.sin(out * D) * 5.9, s.z - Math.cos(out * D) * 5.9, out + 180); // close enough to climb aboard
       this.shadows.reset();
       this._acts();
     });
@@ -867,7 +866,7 @@ export default class SurfaceScene {
     else if (this.phase === 'walk') {
       if (this.intro) {
         this.intro = Math.max(0, this.intro - dt);
-        if (app.input.move.x || app.input.move.y || Math.abs(app.input.look.x) + Math.abs(app.input.look.y) > 0.02)
+        if (app.input.steer || app.input.move.y || Math.abs(app.input.look.x) + Math.abs(app.input.look.y) > 0.02)
           this.intro = Math.min(this.intro, 0.9);
         walker.frozen = this.intro > 0.9;
         walker.update(dt);
@@ -881,7 +880,7 @@ export default class SurfaceScene {
       this._mark('target', 0, this.base, 0, 'Landing spot', '', 'home', 1);
       this.hud.sweep();
     }
-    this._view(dt);
+    this._view();
     const f = this._focus(_b);
     this.rocks?.update(this.phase === 'walk' ? walker.pos.x : 0, this.phase === 'walk' ? walker.pos.z : 0);
     this.shadows.update(this.near, f, this.day.sun);
@@ -943,7 +942,7 @@ export default class SurfaceScene {
     );
   }
 
-  _view(dt = 0) {
+  _view() {
     const c = this.cam;
     c.near = this.phase === 'walk' ? 0.12 : 0.5;
     c.updateProjectionMatrix();
@@ -959,7 +958,6 @@ export default class SurfaceScene {
     f.updateMatrixWorld();
     for (const b of this.bodies) b.p.update(f.position, this.day.sun, this.t);
     this.stars.update(this.app.director.pipeline.scale, this.t);
-    void dt;
   }
 
   _lights(dt) {
@@ -1083,8 +1081,7 @@ export default class SurfaceScene {
   _panel(dt) {
     const w = this.walker,
       f = this.world.facts,
-      hud = this.hud,
-      audio = this.app.audio;
+      hud = this.hud;
     this._slow = (this._slow || 0) - dt;
     this.app.audio.breath((w.first ? 0.22 : 0.05) + 0.5 * w.effort);
     if (this._slow <= 0) {
@@ -1124,7 +1121,7 @@ export default class SurfaceScene {
         ['Of Earth’s', `${((g / 9.81) * 100).toPrecision(3)}%`],
         ['You and suit weigh', `${(m * g).toPrecision(3)} N`],
         ['Jump height', fmt.length(jump)],
-        ['Fall from 10 m', fmt.duration(Math.sqrt(20 / g))],
+        [`Fall from ${fmt.length(10)}`, fmt.duration(Math.sqrt(20 / g))],
         ['Escape velocity', fmt.speed((f.escape || Math.sqrt(2 * g * f.radius * 1000) / 1000) * 1000)],
         'Surroundings',
         ['Pressure', fmt.pressure(f.pressure || 0)],
@@ -1133,7 +1130,6 @@ export default class SurfaceScene {
         ['Horizon', fmt.length(Math.sqrt(2 * f.radius * 1000 * 1.7))]
       ];
     });
-    void audio;
   }
 
   resize(w, hgt) {
@@ -1180,7 +1176,5 @@ export default class SurfaceScene {
     audio.engine(0);
     audio.thruster(0);
     audio.breath(null);
-    void settings;
-    void save;
   }
 }

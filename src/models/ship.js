@@ -7,7 +7,6 @@ import { MAT } from './materials.js';
 const SM_Y = 2.3; // underside of the service module above the footpads
 const SM_H = 3.1,
   SM_R = 2.0,
-  CAP_H = 3.5,
   CAP_R = 2.12;
 
 function capsuleSkin() {

@@ -247,10 +247,10 @@ label,
 /* Captions and prompts */
 .captions {
   position: absolute;
-  left: 50%;
+  left: var(--mid, 50%);
   bottom: calc(var(--foot) + var(--safe-b));
   transform: translateX(-50%);
-  width: min(44rem, 100% - 2 * var(--gut));
+  width: min(44rem, var(--room, 100% - 2 * var(--gut)));
   text-align: center;
 }
 .captions p {
@@ -279,14 +279,14 @@ label,
 }
 .prompt {
   position: absolute;
-  left: 50%;
+  left: var(--mid, 50%);
   bottom: calc(var(--low) + var(--safe-b));
   transform: translateX(-50%);
   display: flex;
   gap: 0.7em;
   align-items: center;
   width: max-content;
-  max-width: calc(100% - 2 * var(--gut));
+  max-width: var(--room, calc(100% - 2 * var(--gut)));
   opacity: 0;
   transition: opacity 0.2s;
 }

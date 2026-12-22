@@ -2,8 +2,9 @@
 import { h } from './dom.js';
 import { panel } from './shell.js';
 import { data } from '../app/data.js';
-import { pick, defaultLevel } from '../app/level.js';
+import { pick } from '../app/level.js';
 import { render } from '../app/units.js';
+import { url } from '../app/assets.js';
 
 const K = (...k) => k.map((x) => h('span.key', x));
 
@@ -13,6 +14,7 @@ const DESK = [
     [
       [K('W', 'A', 'S', 'D'), 'Walk'],
       [['Mouse'], 'Look around'],
+      [K('←', '→'), 'Turn without a mouse'],
       [K('Space'), 'Jump. Hold it in the air to hover'],
       [K('C'), 'Come down while hovering'],
       [K('Shift'), 'Run'],
@@ -30,7 +32,18 @@ const DESK = [
       [K('E'), 'Examine the point in the centre'],
       [K('F'), 'Survey pulse: shows hidden points'],
       [K('G'), 'Free flight on or off'],
-      [K('W', 'A', 'S', 'D'), 'Steer in free flight and in clouds']
+      [K('W', 'A', 'S', 'D'), 'Speed and steering in free flight']
+    ]
+  ],
+  [
+    'In the clouds',
+    [
+      [K('W', 'S'), 'Climb and dive'],
+      [K('A', 'D'), 'Turn'],
+      [K('Shift'), 'Fly faster'],
+      [K('F'), 'Survey pulse: shows hidden discoveries nearby'],
+      [K('I'), 'Why there is no landing'],
+      [K('H'), 'Climb back to orbit']
     ]
   ],
   [
@@ -65,6 +78,14 @@ const TOUCH = [
       [['Pinch'], 'Move closer or further'],
       [['Tap a marker'], 'Examine it'],
       [['Survey'], 'Shows hidden points']
+    ]
+  ],
+  [
+    'In the clouds',
+    [
+      [['Left pad'], 'Push up to climb, down to dive, sideways to turn'],
+      [['Boost'], 'Fly faster'],
+      [['Survey'], 'Shows hidden discoveries nearby']
     ]
   ],
   ['Everywhere', [[['Top right'], 'Map, album and pause menu']]]
@@ -108,28 +129,30 @@ const CREDITS = [
     'Planet and moon maps',
     [
       [
-        'Moon: Clementine and Lunar Reconnaissance Orbiter mosaics, Kaguya laser altimetry',
-        'NASA, USGS Astrogeology, JAXA. Public domain.'
+        'Moon: Clementine and Lunar Reconnaissance Orbiter photographs, Kaguya heights',
+        'NASA, Arizona State University, USGS, JAXA.'
       ],
-      ['Mars: Viking colour mosaic and MOLA altimetry', 'NASA, USGS, NASA Ames. Public domain.'],
-      ['Mercury: MESSENGER. Venus: Magellan radar', 'NASA, Johns Hopkins APL, JPL, USGS. Public domain.'],
-      ['Jupiter: Cassini cylindrical map', 'NASA, JPL, Space Science Institute. Public domain.'],
-      ['Io, Europa, Ganymede, Callisto: Galileo and Voyager', 'NASA, JPL, USGS. Public domain.'],
-      ['Enceladus and Titan: Cassini. Triton: Voyager 2', 'NASA, JPL, Space Science Institute, USGS. Public domain.'],
-      ['Pluto and Charon: New Horizons', 'NASA, Johns Hopkins APL, Southwest Research Institute, USGS. Public domain.'],
-      ['Phobos: Viking and Mars Express. Deimos: Viking', 'NASA, ESA, DLR, USGS, Philip Stooke.'],
-      [
-        'Earth: Blue Marble and Black Marble',
-        'NASA Earth Observatory. Public domain. Files from the three-globe project, MIT licence.'
-      ],
+      ['Mars: Viking photographs and MOLA heights', 'NASA, USGS, NASA Ames.'],
+      ['Mercury: MESSENGER. Venus: Magellan radar', 'NASA, Johns Hopkins APL, JPL, USGS.'],
+      ['Jupiter: Cassini', 'NASA, JPL, Space Science Institute.'],
+      ['Io, Europa, Ganymede, Callisto: Galileo and Voyager', 'NASA, JPL, USGS.'],
+      ['Enceladus and Titan: Cassini. Triton: Voyager 2', 'NASA, JPL, Space Science Institute, USGS.'],
+      ['Pluto and Charon: New Horizons', 'NASA, Johns Hopkins APL, Southwest Research Institute, USGS.'],
+      ['Phobos: Viking and Mars Express. Deimos: Viking', 'NASA, ESA, DLR, FU Berlin, USGS, Philip Stooke.'],
+      ['Earth: Blue Marble and Black Marble', 'NASA Earth Observatory. Files from the three-globe project, MIT licence.'],
       ['Earth clouds', 'Tom Patterson, shadedrelief.com. Public domain.']
     ]
   ],
   [
     'Landing sites',
     [
-      ['Taurus-Littrow, Apollo 17: terrain model and photo mosaic', 'NASA, LROC, Arizona State University; Haase and others.'],
-      ['Jezero crater, Mars: terrain models for Perseverance', 'NASA, JPL-Caltech, USGS Astrogeology. Public domain.']
+      [
+        'Taurus-Littrow, Apollo 17',
+        'Terrain model by Haase and others, from Lunar Reconnaissance Orbiter photographs. NASA, Arizona State University.'
+      ],
+      ['Tranquility Base, Apollo 11, and the wider Moon', 'Lunar Reconnaissance Orbiter and Kaguya heights. NASA, USGS, JAXA.'],
+      ['Jezero crater, Mars', 'Terrain models made for Perseverance. NASA, JPL-Caltech, USGS.'],
+      ['Every other landing site', 'Computer-made for Spaceman, guided by mission data.']
     ]
   ],
   [
@@ -138,7 +161,7 @@ const CREDITS = [
       ['Star positions, brightness and colour', 'Hipparcos catalogue, from d3-celestial, BSD 3-clause licence.'],
       [
         'Milky Way',
-        'Rebuilt from the Tycho-2 sky map, NASA Goddard Scientific Visualization Studio, from CesiumJS, Apache 2.0 licence.'
+        'Rebuilt from the Tycho-2 sky map of the NASA Goddard Scientific Visualization Studio. Files from CesiumJS.'
       ]
     ]
   ],
@@ -146,9 +169,10 @@ const CREDITS = [
     'Made for this game',
     [
       [
-        'Saturn, Uranus, Neptune, Titan haze, Titania and Miranda maps, all smoke, clouds, ground detail, rockets, ship and spacesuit',
+        'Maps of Saturn, Uranus, Neptune, Titania and Miranda, the haze of Titan, all clouds, smoke and ground detail, the rocket, the ship and the spacesuit',
         'Computer-made for Spaceman, guided by mission photographs.'
       ],
+      ['Pictures on the cards', 'Photographed inside the game.'],
       ['All music and sound', 'Generated live in your browser.']
     ]
   ],
@@ -163,10 +187,26 @@ const CREDITS = [
 
 export function showCredits(app) {
   let entry;
+  // The full texts are long, so they are fetched only when somebody asks for them.
+  const texts = h('pre', { tabindex: '0' }, 'Loading');
+  const licences = h('details.licences', null, h('summary', 'Full licence texts'), texts);
+  licences.addEventListener(
+    'toggle',
+    async () => {
+      try {
+        const reply = await fetch(url('licences.txt'));
+        if (!reply.ok) throw new Error(String(reply.status));
+        texts.textContent = await reply.text();
+      } catch {
+        texts.textContent = 'The texts could not be loaded. They are in the file licences.txt next to the game.';
+      }
+    },
+    { once: true }
+  );
   const body = h(
     'div.scroll',
     { tabindex: '0' },
-    h('p', 'Spaceman is a learning game. It is not made or endorsed by NASA, ESA or any space agency.'),
+    h('p', 'Spaceman is a learning game. It is not made or endorsed by NASA, ESA or any other space agency.'),
     CREDITS.map(([name, rows]) =>
       h(
         'section.credits',
@@ -177,7 +217,8 @@ export function showCredits(app) {
           rows.map(([a, b]) => h('li', null, h('b', a), h('span', b)))
         )
       )
-    )
+    ),
+    licences
   );
   entry = app.ui.open(panel('Credits and sources', body, { cls: 'mid', onclose: () => entry.close() }), {
     label: 'Credits and sources'
@@ -204,7 +245,6 @@ export function showScale(app) {
   entry = app.ui.open(panel('How big is it really?', body, { cls: 'mid', onclose: () => entry.close() }), {
     label: 'About the scale'
   });
-  void defaultLevel;
 }
 
 export function showProblem(app, title, text, retry) {

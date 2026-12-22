@@ -8,7 +8,7 @@ import { pick } from '../app/level.js';
 import { fmt, render } from '../app/units.js';
 import { url } from '../app/assets.js';
 import { helio, realDistance, drawRadius } from '../worlds/orbits.js';
-import { factRows, the } from './words.js';
+import { factRows } from './words.js';
 
 const UNIT = 21; // pixels per Earth radius after the square-root rule
 const DISC = { saturn: 0.404, uranus: 0.47, pluto: 0.82, titan: 0.86 }; // part of each picture filled by the globe itself
@@ -17,7 +17,11 @@ const disc = (id) => DISC[id] || 0.88;
 export function showMap(app, { select } = {}) {
   const { ui, audio, game, director } = app;
   let entry;
-  const here = game.where || 'earth';
+  // In free flight the ship is not at any world, so the map marks the nearest one.
+  const ship = director.name === 'space' && director.scene?.mode === 'free' ? director.scene : null,
+    here = ship ? ship._closest().id : game.where || 'earth',
+    mark = ship ? 'Nearest to you' : 'You are here',
+    away = (id) => (ship ? ship._gap(id) : realDistance(here, id));
   let sel = select && data.worlds[select] ? select : here;
   save.tutorial['map.open'] = 1;
   persist();
@@ -34,7 +38,7 @@ export function showMap(app, { select } = {}) {
         class: w.parent ? 'moon' : '',
         dataset: { id },
         'aria-pressed': 'false',
-        'aria-label': `${w.name}${w.parent ? `, moon of ${data.worlds[w.parent].name}` : ''}${id === here ? ', you are here' : ''}`,
+        'aria-label': `${w.name}${w.parent ? `, moon of ${data.worlds[w.parent].name}` : ''}${id === here ? `, ${mark.toLowerCase()}` : ''}`,
         style: { '--accent': w.accent },
         onclick: () => choose(id, true)
       },
@@ -51,7 +55,7 @@ export function showMap(app, { select } = {}) {
         })
       ),
       h('span.name', w.name),
-      h('span.got', { 'aria-hidden': 'true' }, id === here ? 'You are here' : got ? `${got}/${all}` : '')
+      h('span.got', { 'aria-hidden': 'true' }, id === here ? mark : got ? `${got}/${all}` : '')
     );
     buttons.set(id, b);
     return b;
@@ -62,11 +66,11 @@ export function showMap(app, { select } = {}) {
       type: 'button',
       dataset: { id: 'sun' },
       'aria-pressed': 'false',
-      'aria-label': `Sun${here === 'sun' ? ', you are here' : ''}`,
+      'aria-label': `Sun${here === 'sun' ? `, ${mark.toLowerCase()}` : ''}`,
       onclick: () => choose('sun', true)
     },
     h('span.name', 'Sun'),
-    h('span.got', here === 'sun' ? 'You are here' : '')
+    h('span.got', here === 'sun' ? mark : '')
   );
   buttons.set('sun', sun);
   const strip = h(
@@ -97,7 +101,7 @@ export function showMap(app, { select } = {}) {
     audio.play('open');
     entry.close();
     if (id === here && director.name !== 'space') game.toOrbit(id, { from: 'surface' });
-    else if (id !== here) game.travel(id);
+    else if (id !== here || ship) game.travel(id);
   };
   const choose = (id, click) => {
     sel = id;
@@ -107,16 +111,14 @@ export function showMap(app, { select } = {}) {
     info.style.setProperty('--accent', w.accent);
     name.textContent = w.name;
     line.textContent = render(pick(w.tagline));
-    const same = id === here,
-      km = realDistance(here, id);
+    const same = id === here && !ship,
+      km = away(id);
     go.disabled = same && director.name === 'space';
     clear(go).append(
       icon(same ? 'up' : 'rocket'),
       same ? (director.name === 'space' ? 'You are here' : 'Return to orbit') : 'Set course'
     );
-    clear(land).append(
-      director.name === 'space' && same && w.sites ? h('span.hint', 'Close the map to land here.') : null || ''
-    );
+    clear(land).append(director.name === 'space' && same && w.sites ? h('span.hint', 'Close the map to land here.') : '');
     clear(rows).append(
       ...[
         ...(same ? [] : [['Distance from you', fmt.km(km)]]),
@@ -195,7 +197,7 @@ export function showMap(app, { select } = {}) {
     }
     chart.setAttribute(
       'aria-label',
-      `The solar system from above. You are at ${data.worlds[here].name}. ${sel === here ? '' : `${data.worlds[sel].name} is ${fmt.km(realDistance(here, sel))} away.`}`
+      `The solar system from above. You are ${ship ? 'near' : 'at'} ${data.worlds[here].name}. ${sel === here && !ship ? '' : `${data.worlds[sel].name} is ${fmt.km(away(sel))} away.`}`
     );
     chartNote.textContent = 'Seen from above, today';
   };
@@ -238,5 +240,4 @@ export function showMap(app, { select } = {}) {
   );
   choose(sel);
   requestAnimationFrame(() => requestAnimationFrame(() => buttons.get(sel).focus({ preventScroll: true })));
-  void the;
 }

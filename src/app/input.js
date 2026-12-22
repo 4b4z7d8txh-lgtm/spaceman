@@ -8,14 +8,13 @@ const KEYS = {
   KeyS: 'back',
   ArrowDown: 'back',
   KeyA: 'left',
-  ArrowLeft: 'left',
+  ArrowLeft: 'turnLeft',
   KeyD: 'right',
-  ArrowRight: 'right',
+  ArrowRight: 'turnRight',
   Space: 'jump',
   ShiftLeft: 'run',
   ShiftRight: 'run',
   KeyC: 'down',
-  ControlLeft: 'down',
   KeyE: 'interact',
   Enter: 'interact',
   KeyF: 'pulse',
@@ -29,8 +28,7 @@ const KEYS = {
   Escape: 'pause',
   KeyG: 'autopilot',
   KeyH: 'home',
-  KeyQ: 'rollLeft',
-  KeyR: 'rollRight',
+  KeyI: 'info',
   KeyX: 'skip'
 };
 
@@ -43,6 +41,8 @@ export class Input extends Emitter {
     this.pad = { move: { x: 0, y: 0 }, held: new Set() };
     this.stick = { x: 0, y: 0 };
     this.move = { x: 0, y: 0 };
+    this.turn = 0; // the left and right arrow keys: turning for players without a mouse
+    this.steer = 0; // sideways wish of anything that flies, from either set of keys
     this.look = { x: 0, y: 0 };
     this._look = { x: 0, y: 0 };
     this.zoom = 0;
@@ -98,7 +98,7 @@ export class Input extends Emitter {
   }
 
   _key(e, down) {
-    if ((e.ctrlKey && e.code !== 'ControlLeft') || e.metaKey || e.altKey) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     const action = KEYS[e.code];
     if (!action || e.defaultPrevented || (this._typing(e) && e.code !== 'Escape')) return;
     this.lastActive = performance.now();
@@ -216,8 +216,8 @@ export class Input extends Emitter {
   }
 
   /** Called once per frame by the director before the scene updates. */
-  poll() {
-    this._gamepad();
+  poll(dt = 1 / 60) {
+    this._gamepad(dt * 60);
     const on = (a) => (this.keys.has(a) ? 1 : 0);
     let x = on('right') - on('left') + this.stick.x + this.pad.move.x;
     let y = on('fwd') - on('back') + this.stick.y + this.pad.move.y;
@@ -226,15 +226,18 @@ export class Input extends Emitter {
       x /= l;
       y /= l;
     }
+    this.turn = on('turnRight') - on('turnLeft');
     if (!this.enabled) {
       x = 0;
       y = 0;
+      this.turn = 0;
       this._look.x = 0;
       this._look.y = 0;
       this._zoom = 0;
     }
     this.move.x = x;
     this.move.y = y;
+    this.steer = Math.max(-1, Math.min(1, x + this.turn));
     const s = 0.0022 * settings.sensitivity;
     this.look.x = this._look.x * s;
     this.look.y = this._look.y * s * (settings.invertY ? -1 : 1);
@@ -242,7 +245,7 @@ export class Input extends Emitter {
     this._look.x = 0;
     this._look.y = 0;
     this._zoom = 0;
-    if (x || y || this.look.x || this.look.y) this.lastActive = performance.now();
+    if (x || y || this.turn || this.look.x || this.look.y) this.lastActive = performance.now();
   }
 
   clear() {
@@ -252,7 +255,7 @@ export class Input extends Emitter {
     this.stick.y = 0;
   }
 
-  _gamepad() {
+  _gamepad(k) {
     const pads = navigator.getGamepads?.() || [];
     let gp = null;
     for (const p of pads)
@@ -273,8 +276,8 @@ export class Input extends Emitter {
     const dz = (v) => (Math.abs(v) < 0.14 ? 0 : v);
     this.pad.move.x = dz(gp.axes[0]);
     this.pad.move.y = -dz(gp.axes[1]);
-    this._look.x += dz(gp.axes[2]) * 11;
-    this._look.y += dz(gp.axes[3]) * 9;
+    this._look.x += dz(gp.axes[2]) * 11 * k;
+    this._look.y += dz(gp.axes[3]) * 9 * k;
     const map = { 0: 'jump', 1: 'down', 2: 'interact', 3: 'pulse', 4: 'view', 5: 'run', 7: 'run', 8: 'map', 9: 'pause' };
     for (const [i, a] of Object.entries(map)) {
       const b = gp.buttons[i]?.pressed;

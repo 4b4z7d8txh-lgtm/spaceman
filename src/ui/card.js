@@ -116,10 +116,13 @@ export function cardElement(card, { audio, flipped = false } = {}) {
       set(true);
     }
   });
+  const speaking = (on) => {
+    say.classList.toggle('on', on);
+    say.setAttribute('aria-pressed', String(on));
+  };
   const off = [
-    bus.on('speech', () => {}),
-    speech.on('start', (id) => say.classList.toggle('on', id === card.id)),
-    speech.on('end', () => say.classList.remove('on')),
+    speech.on('start', (id) => speaking(id === card.id)),
+    speech.on('end', () => speaking(false)),
     bus.on('setting:units', draw)
   ];
   return {

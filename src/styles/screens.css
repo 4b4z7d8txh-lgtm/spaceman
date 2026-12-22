@@ -506,6 +506,25 @@
   color: var(--ink-2);
   font-size: 0.97rem;
 }
+.licences {
+  margin-top: 1.4rem;
+}
+.licences summary {
+  cursor: pointer;
+  padding: 0.5rem 0;
+  color: var(--accent);
+}
+.licences pre {
+  margin: 0.4rem 0 0;
+  max-height: 24rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--panel-2);
+  font: 400 0.8rem/1.5 var(--mono);
+}
 .lead {
   font-size: 1.12rem;
   text-wrap: pretty;

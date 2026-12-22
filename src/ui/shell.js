@@ -73,12 +73,14 @@ export class Shell {
   }
 
   // --- captions ---
-  /** Show a line of dialogue. Lines queue unless `now` is set. */
+  /** Show a line of dialogue. Lines queue, and wait for an arrival title to leave, unless `now` is set. */
   say(text, { who = 'Mission Control', hold = 0, now = false, log = true } = {}) {
     if (!text) return;
     if (now) {
       this.captionQueue.length = 0;
+      clearTimeout(this._capTimer);
       this._capTimer = 0;
+      this.hideTitle();
     }
     if (this.captionQueue.length > 3) this.captionQueue.shift();
     this.captionQueue.push({
@@ -92,7 +94,7 @@ export class Shell {
   _nextCaption() {
     clearTimeout(this._capTimer);
     this._capTimer = 0;
-    const c = this.captionQueue.shift();
+    const c = this._titled ? null : this.captionQueue.shift();
     if (!c) {
       this.capText.classList.remove('on');
       this._room(false);
@@ -127,6 +129,7 @@ export class Shell {
 
   // --- arrival title ---
   title(main, sub, hold = 6.5) {
+    this._titled = true;
     this.thirdTitle.textContent = main;
     this.thirdSub.textContent = sub || '';
     this.thirdEl.classList.remove('on');
@@ -147,6 +150,9 @@ export class Shell {
     clearTimeout(this._thirdTimer);
     this.thirdEl.classList.remove('on');
     this.root.classList.remove('titled');
+    if (!this._titled) return;
+    this._titled = false;
+    if (!this._capTimer && this.captionQueue.length) this._capTimer = setTimeout(() => this._nextCaption(), 700);
   }
 
   toast(text, hold = 4) {

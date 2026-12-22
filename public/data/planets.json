@@ -149,6 +149,15 @@
           "note": {
             "explorer": "A giant crater made by a space rock. The whole trip from London to Rome would fit inside it.",
             "scientist": "Smooth lava plains inside an impact basin about [[1,550 km]] across, cut by later faults."
+          },
+          "approach": {
+            "explorer": "That ground was once hot lava. It filled the giant crater and set hard, billions of years ago.",
+            "scientist": "Caloris Planitia below: lava that flooded the basin more than 3.5 billion years ago."
+          },
+          "contact": {"explorer":"Contact! You are on Mercury.","scientist":"Contact light. Engine stop. Gravity here is [[3.7 m/s2]]."},
+          "arrive": {
+            "explorer": "The Sun looks more than twice as wide here as it does from Earth. The sky is black, even in the daytime.",
+            "scientist": "The Sun spans 1.4 degrees here, and its light is almost seven times stronger than on Earth."
           }
         }
       ],
@@ -190,6 +199,18 @@
           "note": {
             "explorer": "Flat stone slabs under an orange sky. A robot called Venera 13 landed near here.",
             "scientist": "The basaltic plain where Venera 13 touched down on 1 March 1982, 7.5 degrees south."
+          },
+          "approach": {
+            "explorer": "The air down here presses on the ship as hard as the sea does 900 metres down.",
+            "scientist": "Below the cloud base at [[48 km]] the air is clear, dense carbon dioxide: [[92 bar]] and [[464 C]] at the ground."
+          },
+          "contact": {
+            "explorer": "We are down. Nobody has ever stood here before.",
+            "scientist": "Contact. Engine stop. The longest any lander has lasted here is 127 minutes."
+          },
+          "arrive": {
+            "explorer": "No real suit could keep you alive here. Ours is imaginary, so take your time.",
+            "scientist": "No real suit could cope with this heat and pressure. Ours is imaginary, but the slabs and the light follow the Venera pictures."
           }
         }
       ],
@@ -231,6 +252,15 @@
           "note": {
             "explorer": "Huge sand hills that run right down to the sea in Namibia, Africa.",
             "scientist": "A coastal desert at least 55 million years old, where dunes meet the cold Benguela Current."
+          },
+          "approach": {
+            "explorer": "Home! Those red hills are sand, and that is the Atlantic Ocean beside them.",
+            "scientist": "The Namib Sand Sea ahead, where dunes up to [[300 m]] tall meet the cold Benguela Current."
+          },
+          "contact": {"explorer":"Touchdown. Welcome back to Earth.","scientist":"Contact. Engine stop. Full Earth gravity again: you may feel heavy."},
+          "arrive": {
+            "explorer": "Listen: you can hear the sea and the wind. No other world we know has air you can breathe.",
+            "scientist": "Fog from the ocean brings more water here than rain does. Beetles and plants have learned to drink it."
           }
         }
       ],
@@ -274,6 +304,18 @@
           "note": {
             "explorer": "A deep valley between tall grey mountains. The last Apollo astronauts explored it in 1972.",
             "scientist": "The Apollo 17 valley, rebuilt from Lunar Reconnaissance Orbiter stereo images at [[1.5 m]] spacing."
+          },
+          "approach": {
+            "explorer": "That mountain ahead is called South Massif. It is taller than the Grand Canyon is deep.",
+            "scientist": "South Massif ahead: it stands about [[2,300 m]] above the valley floor, more than the Grand Canyon is deep."
+          },
+          "contact": {
+            "explorer": "Contact! We are on the Moon.",
+            "scientist": "Contact light. Engine stop. See how the dust drops straight down: there is no air to hold it up."
+          },
+          "arrive": {
+            "explorer": "Look down. With no wind or rain, your footprints could last for millions of years.",
+            "scientist": "Gravity is [[1.62 m/s2]], one sixth of Earth’s. With no wind or water, prints here fade only as tiny meteoroids wear them away."
           }
         },
         {
@@ -284,6 +326,18 @@
           "note": {
             "explorer": "The place where people first stepped onto another world, on 20 July 1969.",
             "scientist": "The Apollo 11 site: flat mare basalt under a few metres of regolith."
+          },
+          "approach": {
+            "explorer": "People first landed here in 1969. Part of their landing craft is still down there.",
+            "scientist": "Tranquility Base ahead. The Eagle’s descent stage stands [[114 m]] north-west of our landing point."
+          },
+          "contact": {
+            "explorer": "We have landed. Walk with care: this place is history.",
+            "scientist": "Contact light. Engine stop. We are outside the [[75 m]] zone that NASA asks visitors to keep around the Eagle."
+          },
+          "arrive": {
+            "explorer": "Neil Armstrong and Buzz Aldrin spent two and a half hours outside here. Their footprints are still in the dust.",
+            "scientist": "Armstrong and Aldrin worked outside for 2 hours 31 minutes, and never went more than about [[60 m]] from the Eagle."
           }
         }
       ],
@@ -509,6 +563,15 @@
           "note": {
             "explorer": "A river once flowed into a lake here. A robot called Perseverance came to look for signs of old life.",
             "scientist": "A [[45 km]] crater that held a lake about 3.7 billion years ago, rebuilt from rover landing-site terrain models."
+          },
+          "approach": {
+            "explorer": "Long ago, this was the bottom of a lake. A river ran in past those cliffs.",
+            "scientist": "Jezero crater floor. A river built the delta ahead of us more than 3 billion years ago."
+          },
+          "contact": {"explorer":"We made it. Welcome to Mars!","scientist":"Contact. Engine stop. The air pressure here is less than 1% of Earth’s."},
+          "arrive": {
+            "explorer": "If tiny living things ever lived on Mars, an old lake like this is a good place to look for signs of them.",
+            "scientist": "Clays and carbonates here formed in water. That is why Perseverance was sent to this crater."
           }
         },
         {
@@ -519,6 +582,18 @@
           "note": {
             "explorer": "The tallest volcano we know. You will stand near the rim of the crater at its top.",
             "scientist": "The summit caldera of the largest known volcano, [[21.9 km]] above the Martian datum."
+          },
+          "approach": {
+            "explorer": "This volcano is so wide that you cannot see its edges. It covers about as much ground as Italy.",
+            "scientist": "Olympus Mons is about [[600 km]] across, yet its slopes average only 5 degrees."
+          },
+          "contact": {
+            "explorer": "Down! You are on top of the tallest volcano we know.",
+            "scientist": "Contact. We are about [[21 km]] above the Martian datum, with most of the atmosphere below us."
+          },
+          "arrive": {
+            "explorer": "Walk to the edge of the giant pit. The ground sank there when the lava underneath drained away.",
+            "scientist": "Walk south-east to the caldera rim. Six overlapping pits formed as magma chambers drained and their roofs fell in."
           }
         }
       ],
@@ -611,12 +686,12 @@
           "category": "History and Missions",
           "rarity": "rare",
           "wow": ["72 flights","by a helicopter built for five"],
-          "explorer": "A small helicopter called Ingenuity flew over this place. It was the first aircraft to fly on another planet. It weighed about as much as a big bag of rice.",
+          "explorer": "This is a full-size model of Ingenuity. The real one was the first aircraft to fly on another planet. It weighed about as much as a big bag of rice.",
           "scientist": "Ingenuity weighed [[1.8 kg]] and spun its [[1.2 m]] blades at about 2,500 turns a minute to grip air 1% as dense as ours. It first flew on 19 April 2021 and scouted ahead of the rover until a hard landing on 18 January 2024, after [[17 km]] in the air.",
           "source": "NASA JPL, Ingenuity Mars Helicopter",
-          "hint": "Use the survey pulse near the foot of the delta.",
-          "find": {"in":"surface","site":"jezero","at":[-96,108],"name":"Flight path","hidden":true},
-          "alt": "A view over the Martian delta from the height of a small helicopter."
+          "hint": "Look for a small machine with long blades, north-west of the ship.",
+          "find": {"in":"surface","site":"jezero","at":[-96,108],"name":"Model helicopter","prop":"ingenuity","turn":150,"up":1,"hidden":true},
+          "alt": "A small helicopter with two long rotors standing on Martian soil."
         },
         {
           "id": "mars-spots",
@@ -736,6 +811,15 @@
           "note": {
             "explorer": "A crater nearly as big as this side of the moon. Gravity is so weak that you will float.",
             "scientist": "The rim of a [[9 km]] crater. Surface gravity is about 1/1,700 of Earth’s."
+          },
+          "approach": {
+            "explorer": "Phobos pulls so gently that we float down like a feather.",
+            "scientist": "Surface gravity is only [[0.0057 m/s2]]. This is closer to docking than to landing."
+          },
+          "contact": {"explorer":"Touching down, very softly.","scientist":"Contact. Small thrusters will hold us against the ground."},
+          "arrive": {
+            "explorer": "That is Mars! It looks huge because Phobos flies so close to it.",
+            "scientist": "Mars spans 42 degrees from here, about 80 times the width of our Moon seen from Earth."
           }
         }
       ],
@@ -832,6 +916,18 @@
           "note": {
             "explorer": "Soft, thick dust has filled most of the craters here.",
             "scientist": "One of only two named features on Deimos, half buried by a thick regolith blanket."
+          },
+          "approach": {
+            "explorer": "Deimos is about as big as a city. Its dust is deep and soft.",
+            "scientist": "Deimos is about [[12 km]] across. Loose dust has buried most of its small craters."
+          },
+          "contact": {
+            "explorer": "Softly does it. We are down.",
+            "scientist": "Contact. Escape speed is [[5.6 m/s]], so a running jump could send you into orbit around Mars."
+          },
+          "arrive": {
+            "explorer": "Do not worry about jumping too hard. Your suit’s jets will always bring you back.",
+            "scientist": "In your suit you weigh about as much here as one hen’s egg weighs on Earth."
           }
         }
       ],
@@ -935,7 +1031,7 @@
         "tilt": 0,
         "mass": 8.932e+22,
         "density": 3.528,
-        "temp": {"mean":-143,"max":1600},
+        "temp": {"mean":-143,"max":1300},
         "pressure": 0.0001,
         "air": {"explorer":"A wisp of volcano gas","scientist":"Thin, patchy sulphur dioxide"},
         "moons": 0,
@@ -950,6 +1046,15 @@
           "note": {
             "explorer": "The shore of a giant lake of lava. Yellow sulphur covers the ground.",
             "scientist": "The edge of a lava lake about [[200 km]] wide, the most powerful volcano in the solar system."
+          },
+          "approach": {
+            "explorer": "Lava lake ahead! Io has more active volcanoes than any other world we know.",
+            "scientist": "Loki Patera ahead: about [[200 km]] across, and the source of roughly a tenth of all the heat Io gives off."
+          },
+          "contact": {"explorer":"Down and safe. The ground here is colder than any freezer.","scientist":"Contact. Away from the lava, the surface is near [[-143 C]]."},
+          "arrive": {
+            "explorer": "The yellow ground is sulphur, and the white is sulphur frost. Do not go too close to the lava!",
+            "scientist": "Sulphur and sulphur dioxide frost coat the plains. Lava on Io has been measured at more than [[1,200 C]]."
           }
         }
       ],
@@ -991,6 +1096,18 @@
           "note": {
             "explorer": "Broken blocks of ice that drifted, then froze again. Long cracks run past them.",
             "scientist": "Rafts of crust that broke, tilted and refroze, crossed by double ridges."
+          },
+          "approach": {
+            "explorer": "Cracks everywhere! This ice broke into pieces, drifted and froze again.",
+            "scientist": "Conamara Chaos: rafts of old crust set in refrozen slush, probably softened from below."
+          },
+          "contact": {
+            "explorer": "We are standing on ice. There is probably an ocean underneath.",
+            "scientist": "Contact. Beneath us there may be [[20 km]] of ice, and then an ocean about [[100 km]] deep."
+          },
+          "arrive": {
+            "explorer": "That big planet is Jupiter. It never rises or sets here, because Europa always turns the same face to it.",
+            "scientist": "Europa keeps one face towards Jupiter, so the planet hangs almost still in the west. Without shielding, the radiation here would kill within days."
           }
         }
       ],
@@ -1032,6 +1149,15 @@
           "note": {
             "explorer": "Long rows of icy ridges, like a ploughed field made of ice.",
             "scientist": "Bright grooved terrain, where the icy crust stretched and split into parallel ridges."
+          },
+          "approach": {
+            "explorer": "Look at those lines. They are long ridges of ice, side by side.",
+            "scientist": "Grooved terrain below: blocks of icy crust that slipped and tilted as the surface stretched."
+          },
+          "contact": {"explorer":"Down on the biggest moon of all.","scientist":"Contact. Gravity is [[1.43 m/s2]], a little less than on our Moon."},
+          "arrive": {
+            "explorer": "Ganymede makes its own magnetic field. No other moon we know can do that.",
+            "scientist": "Jupiter never rises here: this side always faces away from it. Ganymede’s own magnetic field shields some places from radiation."
           }
         }
       ],
@@ -1070,6 +1196,15 @@
           "note": {
             "explorer": "Rings of ridges left by a huge crash, long ago. Icy knobs stand in dark dust.",
             "scientist": "Inside a multi-ring impact structure up to [[3,800 km]] wide."
+          },
+          "approach": {
+            "explorer": "This is one of the oldest surfaces we know. Space rocks have hit it again and again.",
+            "scientist": "Valhalla’s rings spread up to [[3,800 km]] across. Little else has changed here for about 4 billion years."
+          },
+          "contact": {"explorer":"Down. It is very quiet here.","scientist":"Contact. Callisto shows no sign of volcanoes or moving crust."},
+          "arrive": {
+            "explorer": "The white tops are frost. The dark dust slid down and left them clean.",
+            "scientist": "These knobs are worn-out crater rims. As their ice escaped into space, dark dust was left behind and frost settled on the tops."
           }
         }
       ],
@@ -1154,6 +1289,15 @@
           "note": {
             "explorer": "The shore of a huge lake of liquid methane. Methane is the gas used in cookers.",
             "scientist": "A hydrocarbon sea larger than Lake Superior, fed by methane rain and rivers."
+          },
+          "approach": {
+            "explorer": "The air is thick here, so we can drift down gently. Can you see the sea?",
+            "scientist": "The air is over four times denser than Earth’s and gravity is one seventh. With strap-on wings, a person could fly here."
+          },
+          "contact": {"explorer":"Welcome to Titan, the only moon with thick air.","scientist":"Contact. It is [[-179 C]] outside, at [[1.5 bar]] of nitrogen."},
+          "arrive": {
+            "explorer": "That sea is not water. It is liquid methane, and it is far colder than ice.",
+            "scientist": "Ligeia Mare is mostly methane, with some ethane and nitrogen. Cassini’s radar measured depths of up to [[160 m]]."
           }
         }
       ],
@@ -1192,6 +1336,15 @@
           "note": {
             "explorer": "A long crack at the south pole. Jets of ice and steam shoot out of it.",
             "scientist": "One of four warm fractures, the tiger stripes, that feed the plume."
+          },
+          "approach": {
+            "explorer": "Those tall jets are ice and steam. They come from a hidden ocean.",
+            "scientist": "Jets ahead, leaving their vents at about [[400 m/s]]. Cassini flew through them and found salty ice grains."
+          },
+          "contact": {"explorer":"Down. The ground here is like fresh snow.","scientist":"Contact. Gravity is about 1% of Earth’s, so ice falls back very slowly."},
+          "arrive": {
+            "explorer": "Most of the ice falls back here as snow. The rest flies off and becomes one of Saturn’s rings.",
+            "scientist": "Most of the ice falls back as snow, and the rest feeds Saturn’s E ring. The crack lies to the north."
           }
         }
       ],
@@ -1273,6 +1426,15 @@
           "note": {
             "explorer": "The edge of a canyon about 1,500 km long, cut into ice and rock.",
             "scientist": "A rift nearly [[1,500 km]] long, opened as the interior froze and expanded."
+          },
+          "approach": {
+            "explorer": "That canyon is about as long as the trip from London to Rome.",
+            "scientist": "Messina Chasma ahead. It probably opened when water inside Titania froze, swelled and split the crust."
+          },
+          "contact": {"explorer":"Down. The Sun is far away, so its light is weak here.","scientist":"Contact. Sunlight here is about 1/370 as strong as on Earth."},
+          "arrive": {
+            "explorer": "One spacecraft flew past this moon, in 1986. Most of Titania has never been seen up close.",
+            "scientist": "Voyager 2 pictured about 40% of Titania in 1986, and nothing has been back. This landscape is a simulation built from its images."
           }
         }
       ],
@@ -1311,6 +1473,15 @@
           "note": {
             "explorer": "One of the tallest cliffs we know. You will stand near the top.",
             "scientist": "A fault scarp estimated at up to [[20 km]] high, seen once, by Voyager 2 in 1986."
+          },
+          "approach": {
+            "explorer": "Here comes the edge. This may be the tallest cliff we know.",
+            "scientist": "Verona Rupes ahead: a fault scarp, with height estimates from [[5 km]] up to [[20 km]]."
+          },
+          "contact": {"explorer":"Down, close to the edge.","scientist":"Contact. Gravity is [[0.077 m/s2]], less than a hundredth of Earth’s."},
+          "arrive": {
+            "explorer": "A stone dropped from here would take more than eight minutes to reach the bottom. Your jets will catch you if you fall.",
+            "scientist": "Our cliff drops about [[10 km]]. In this gravity a stone would need over eight minutes to fall that far."
           }
         }
       ],
@@ -1396,6 +1567,18 @@
           "note": {
             "explorer": "Pink nitrogen ice. Dark plumes of gas and dust shoot up from below.",
             "scientist": "The seasonal nitrogen cap where Voyager 2 saw plumes [[8 km]] tall."
+          },
+          "approach": {
+            "explorer": "Pink ice ahead! It is frozen nitrogen. Nitrogen is the main gas in the air you breathe.",
+            "scientist": "The south polar cap: nitrogen ice tinted by traces of methane. The dark streaks are soot from old plumes."
+          },
+          "contact": {
+            "explorer": "Down. This is one of the coldest places ever measured.",
+            "scientist": "Contact. The ground is at [[-235 C]], only 38 degrees above absolute zero."
+          },
+          "arrive": {
+            "explorer": "Look for the tall dark plumes. Gas bursts out of the ice, and the thin wind carries the dust away.",
+            "scientist": "Voyager 2 saw plumes rise [[8 km]] and then bend with the wind. Sunlight warming nitrogen under clear ice is one explanation."
           }
         }
       ],
@@ -1432,6 +1615,18 @@
           "note": {
             "explorer": "A shore where mountains of water ice meet a sea of frozen nitrogen.",
             "scientist": "The edge of a convecting nitrogen-ice glacier below the [[3.5 km]] high al-Idrisi Montes."
+          },
+          "approach": {
+            "explorer": "Below us is a sea of frozen nitrogen. Beyond it are mountains made of water ice.",
+            "scientist": "Sputnik Planitia: nitrogen ice kilometres deep, slowly turning over. The water-ice peaks of al-Idrisi Montes rise in the west."
+          },
+          "contact": {
+            "explorer": "We are on Pluto, more than five billion kilometres from home.",
+            "scientist": "Contact. Engine stop. Our radio signal takes about five hours to reach Earth."
+          },
+          "arrive": {
+            "explorer": "The Sun is only a bright star here. Even so, it is hundreds of times brighter than a full Moon.",
+            "scientist": "Sunlight is about 1,500 times weaker than on Earth, yet over 200 times brighter than a full Moon. Look for blue haze along the horizon."
           }
         }
       ],
@@ -1476,7 +1671,19 @@
           "lon": 0,
           "note": {
             "explorer": "The edge of a canyon deeper than the Grand Canyon. Pluto hangs in the sky.",
-            "scientist": "Part of a rift system over [[1,600 km]] long, torn open as an inner ocean froze."
+            "scientist": "Part of a rift system about [[1,800 km]] long, torn open as an inner ocean froze."
+          },
+          "approach": {
+            "explorer": "The canyon ahead is deeper than the Grand Canyon. Charon is much smaller than our Moon!",
+            "scientist": "Serenity Chasma ahead: part of a belt of canyons about [[1,800 km]] long and up to [[7.5 km]] deep."
+          },
+          "contact": {
+            "explorer": "Down on Charon. Look up: that is Pluto.",
+            "scientist": "Contact. Pluto spans about 7 degrees, and always hangs at the same spot in this sky."
+          },
+          "arrive": {
+            "explorer": "Long ago, water inside Charon froze and swelled. The ground split open and made this canyon.",
+            "scientist": "The likely story: an ocean inside Charon froze and expanded, and the crust was pulled apart."
           }
         }
       ],

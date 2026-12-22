@@ -7,7 +7,7 @@ import { SHADOW_GLSL } from './shadow.js';
 
 const MICRO = 64;                                   // metres covered by the repeating fine-relief tile
 
-const HEIGHT_GLSL = /* glsl */`
+export const HEIGHT_GLSL = /* glsl */`
 uniform highp sampler2D tH0, tH1, tH2, tHm; uniform vec4 uT0, uT1, uT2; uniform vec2 uMi;
 float lerp4(vec4 h, vec2 f) { return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y); }
 float tap(highp sampler2D t, vec4 k, vec2 p) {

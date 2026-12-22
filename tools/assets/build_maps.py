@@ -52,12 +52,29 @@ def venus():
     save_webp(rgb, 'venus.webp', 84)
 
 
+def mend(c, cols, rows, half=4):
+    """Join the picture across hairline gaps between mosaic frames: columns at given longitudes and rows at given latitudes."""
+    H, W = c.shape
+    for lines, along in ((cols, 0), (rows, 1)):
+        d = c if along == 0 else c.T
+        n, m = d.shape
+        for v in lines:
+            k = int(round((v + 180) / 360 * W - 0.5)) if along == 0 else int(round((90 - v) / 180 * H - 0.5))
+            left, right = d[:, (k - half - 1) % m], d[:, (k + half + 1) % m]
+            dark = np.minimum(left, right) - d[:, [(k + o) % m for o in range(-half, half + 1)]].min(1)
+            on = ndi.binary_dilation(ndi.uniform_filter1d(dark, 25) > 0.05, iterations=14)
+            for o in range(-half, half + 1):
+                f = (o + half + 1) / (2 * half + 2)
+                d[on, (k + o) % m] = (left * (1 - f) + right * f)[on]
+    return c
+
+
 def moon():
     W = 4096
     wac = np.load(os.path.join(RAW, 'moon_wac_6144.npy')).astype(np.float32) / 255
     wac = np.asarray(Image.fromarray(wac).resize((W, W // 2), Image.BICUBIC))
     a, _ = read_map('wms_basemaps/Moon/uv750_basemap_warp_mosaic_100m_dd_clon180_v2_addo.tif', W)
-    c = a[0] / 255
+    c = mend(a[0] / 255, (9.93, 99.95, 119.62, 154.51, 158.86), (0.04,))
     bad = c < 0.03
     bad = ndi.binary_dilation(bad, iterations=3)
     # Clementine gives true albedo (dark seas, bright rays); LROC adds crisp relief.

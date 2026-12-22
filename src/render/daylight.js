@@ -39,13 +39,16 @@ vec3 shadeGround(vec3 alb, vec3 n, vec3 wp, float sun, float ao, float rough, fl
 }`;
 
 const DOME_FRAG = /* glsl */`
-precision highp float; ${SKY_GLSL} uniform vec4 uDisc; uniform vec4 uWisp; uniform vec3 uWispCol; uniform float uTime, uHigh; varying vec3 vD;
+precision highp float; ${SKY_GLSL} uniform vec4 uDisc; uniform vec4 uWisp, uBand; uniform vec3 uWispCol; uniform float uTime, uHigh; varying vec3 vD;
 float fbm(vec2 p) { float s = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { s += a * skyNoise(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p + 7.3; a *= 0.5; } return s; }
 void main() {
   vec3 d = normalize(vD); vec3 c = skyColor(d);
   if (uWisp.x > 0.0 && d.y > 0.0) {                       // thin high cloud, or broad mottling in a thick sky
     vec2 q = d.xz / (d.y + uWisp.z) * uWisp.y + uTime * 0.002; float n = fbm(q + vec2(fbm(q * 0.7 + 3.0) * 1.7, 0.0)), k = smoothstep(uWisp.w, 1.0, n) * uWisp.x * smoothstep(0.0, 0.12, d.y);
     float s = max(dot(d, uSunDir), 0.0); c = mix(c, uWispCol * (1.0 + 1.6 * pow(s, 14.0)), k);
+  }
+  if (uBand.w > 0.0) {                                    // stacked sheets of thin haze, brightest towards the Sun
+    float e = asin(clamp(d.y, -1.0, 1.0)), s = max(dot(d, uSunDir), 0.0), w = skyNoise(vec2(atan(d.z, d.x) * 2.5, 3.0)) * 0.35; c += uWispCol * uBand.w * exp(-max(e, 0.0) * uBand.x) * (0.55 + 0.45 * sin(e * uBand.y + w * 6.0)) * (0.25 + 0.75 * pow(s, 3.0)) * smoothstep(-0.06, 0.02, e);
   }
   if (uBank.x > 0.0) {                                    // a bank of fog lying on the sea
     float az = max(dot(normalize(d.xz + 1e-5), uBank.yz), 0.0), top = 0.022 + 0.050 * uBank.x * az + 0.030 * (fbm(vec2(atan(d.z, d.x) * 9.0, 2.0)) - 0.5); c = mix(c, uBankCol, smoothstep(top, top * 0.35, d.y) * smoothstep(0.15, 0.7, az) * 0.92);
@@ -76,7 +79,7 @@ export class Daylight {
     };
     const r = site.sunRadius ?? 0.267 * D;
     this.discRadius = r;
-    this.domeU = { ...this.u, uDisc: { value: new THREE.Vector4(s.disc === false ? 0 : r, s.discGain ?? 60, 0, 0) }, uWisp: { value: new THREE.Vector4(...(s.wisps || [0, 1, 0.1, 0.5])) }, uWispCol: { value: v3(s.wispColor || [1, 1, 1]) }, uTime: { value: 0 }, uHigh: { value: 0 } };
+    this.domeU = { ...this.u, uDisc: { value: new THREE.Vector4(s.disc === false ? 0 : r, s.discGain ?? 60, 0, 0) }, uWisp: { value: new THREE.Vector4(...(s.wisps || [0, 1, 0.1, 0.5])) }, uWispCol: { value: v3(s.wispColor || [1, 1, 1]) }, uBand: { value: new THREE.Vector4(...(s.bands || [1, 1, 0, 0])) }, uTime: { value: 0 }, uHigh: { value: 0 } };
     this.dome = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), new THREE.ShaderMaterial({
       uniforms: this.domeU, side: THREE.BackSide, depthTest: false, depthWrite: false, fragmentShader: DOME_FRAG, blending: this.airless ? THREE.AdditiveBlending : THREE.NormalBlending,
       vertexShader: 'varying vec3 vD; void main() { vD = position; gl_Position = projectionMatrix * vec4(mat3(viewMatrix) * position * 10.0, 1.0); gl_Position.z = gl_Position.w * 0.99999; }'

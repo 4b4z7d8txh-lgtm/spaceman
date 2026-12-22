@@ -25,10 +25,10 @@ export class Flight {
     if (site.entry && !calm) { this.phase = 'entry'; this.shot = ''; this.s.ship.setLegs(0); } else this._start(calm ? 210 : TOP);
   }
 
-  _start(from) { this.phase = 'fall'; this.heat = 0; this.h = from; this.vh = -Math.min(105, 1.2 + from * 0.19); this.p.copy(this.dir).multiplyScalar(-OUT * Math.pow(from / TOP, 0.95)); this.v.copy(this.dir).multiplyScalar(from * 0.15); this.shot = ''; this.el.hidden = false; this.legs = from > 800 ? 0 : 1; this.s.ship.setLegs(this.legs); }
+  _start(from) { if (this.phase === 'still') return; this.phase = 'fall'; this.heat = 0; this.h = from; this.vh = -Math.min(105, 1.2 + from * 0.19); this.p.copy(this.dir).multiplyScalar(-OUT * Math.pow(from / TOP, 0.95)); this.v.copy(this.dir).multiplyScalar(from * 0.15); this.shot = ''; this.el.hidden = false; this.legs = from > 800 ? 0 : 1; this.s.ship.setLegs(this.legs); }
 
   /** Finish at once, for the skip button. */
-  land() { this.phase = 'still'; this.s.ship.setLegs(1); this.heat = 0; this.h = 0; this.vh = 0; this.p.set(0, 0, 0); this.v.set(0, 0, 0); this.throttle = 0; this.tilt.set(0, 0, 0); this.squat = 0; this.done = true; this.el.hidden = true; this._pose(0); }
+  land() { this.phase = 'still'; this.s.ship.setLegs(1); this.heat = 0; this.h = 0; this.vh = 0; this.p.set(0, 0, 0); this.v.set(0, 0, 0); this.throttle = 0; this.tilt.set(0, 0, 0); this.squat = 0; this.done = true; this.down = 1; this.el.hidden = true; this._pose(0); this._exhaust(0); }
 
   liftOff() { this.mode = 'up'; this.phase = 'light'; this.t = 0; this.h = 0; this.vh = 0; this.done = false; this.shot = ''; }
 

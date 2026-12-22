@@ -115,7 +115,7 @@ export const RECIPES = {
       });
       f.craters({ seed, min: 2.2, max: 1500, density: 0.40, fresh: 0.10, clear: 26 });
       // Hollows: shallow, bright, flat-floored pits found only on Mercury.
-      f.disc(-330, -300, 420, (x, z, k, d) => { const c = nz.border(x / 74 + nz.at(x / 46, z / 46) * 0.35, z / 74 + nz.at(x / 46 + 9, z / 46) * 0.35, 0.9), id = nz.id, on = id * 0.7 + 0.55 * smooth(420, 90, d) > 0.62 ? 1 : 0, pit = on * smooth(0.05, 0.13, c) * f.sees(20); f.h[k] -= 13 * pit; f.third[k] = Math.max(f.third[k], clamp(on * 0.75 + 0.5 * smooth(420, 160, d) * smooth(0.4, 0.8, id)) * smooth(420, 330, d)); f.rock[k] *= 1 - pit; });
+      f.disc(-330, -300, 420, (x, z, k, d) => { const c = nz.border(x / 74 + nz.at(x / 46, z / 46) * 0.35, z / 74 + nz.at(x / 46 + 9, z / 46) * 0.35, 0.9), id = nz.id, on = id * 0.7 + 0.50 * smooth(420, 90, d) > 0.74 ? 1 : 0, pit = on * smooth(0.05, 0.13, c) * f.sees(20); f.h[k] -= 13 * pit; f.third[k] = Math.max(f.third[k], clamp(on * 0.80 + 0.30 * smooth(420, 160, d) * smooth(0.4, 0.8, id)) * smooth(420, 330, d)); f.rock[k] *= 1 - pit; });
     }
   },
   phoebe: {
@@ -153,12 +153,12 @@ export const RECIPES = {
     build(f, { seed }) {
       const nz = new Noise(seed);
       f.each((x, z, k) => {
-        const n = nz.fbm(x / 1900, z / 1900, f.oct(1900), 0.5), r = Math.hypot(x, z), shore = -250 + 190 * nz.fbm(x / 1100, 2, f.oct(1100), 0.52) * smooth(60, 700, r), s = z - shore, wall = z - 1150 - 260 * nz.fbm(x / 1700, 7, f.oct(1700), 0.5);
+        const n = nz.fbm(x / 1900, z / 1900, f.oct(1900), 0.5), r = Math.hypot(x, z), shore = -250 + 190 * nz.fbm(x / 1100, 2, f.oct(1100), 0.52) * smooth(60, 700, r), s = z - shore + 46 * nz.fbm(x / 210 + 4, z / 210, f.oct(210), 0.55) * smooth(700, 60, Math.abs(z - shore)), wall = z - 1150 - 260 * nz.fbm(x / 1700, 7, f.oct(1700), 0.5);
         // Lava lake to the north, its old floor underfoot, and the wall of the great crater to the south.
         let y = 2.2 + 0.012 * s + roll(f, nz, x, z, 1.7, 160, 0.52); y = s < 26 ? smin(y, s * 0.16, 1.5) : y; if (s < 0) y = Math.max(-9, s * 0.22); y += (140 + scarp(-wall + 40, { face: 60, steep: 1.6, talus: 0.7, drop: 140 }) + smooth(0, 900, wall) * (18 * n + 12)) * smooth(-400, -120, wall);
         // Mountains on Io are single blocks of crust pushed up and tilted, far taller than Everest.
         for (const [mx, mz, w, l, hgt, an] of [[9200, 5200, 3000, 4700, 5600, 0.5], [-9400, 7600, 3300, 3900, 4300, -0.7], [3400, 13200, 2300, 5200, 3700, 1.3]]) { const c = Math.cos(an), q = Math.sin(an), a = (x - mx) * c + (z - mz) * q, b = -(x - mx) * q + (z - mz) * c, e = Math.max(Math.abs(a) / w, Math.abs(b) / l) + nz.fbm(x / 2300, z / 2300, f.oct(2300), 0.5) * 0.2; if (e < 1.5) y += hgt * smooth(1.15, 0.40, e) * (0.72 + 0.4 * a / w) * (0.85 + 0.35 * nz.ridge(x / 1500, z / 1500, f.oct(1500), 0.5)); }
-        f.h[k] = y; const hot = smooth(140, 0, s + n * 60); f.tone[k] = clamp(0.30 + 0.55 * n + hot * 0.9 - smooth(200, 900, s) * 0.12); f.rock[k] = clamp(hot * 0.85 + smooth(160, 600, y) * 0.55); f.third[k] = clamp(smooth(0.12, 0.5, nz.fbm(x / 420 + 8, z / 420, f.oct(420), 0.6)) * smooth(120, 420, s) + smooth(900, 2600, y) * 0.5);
+        f.h[k] = y; const hot = smooth(140, 0, s + n * 60); f.tone[k] = clamp(0.40 + 0.5 * n + 0.42 * nz.fbm(x / 150, z / 150 + 6, f.oct(150), 0.6) + hot * 0.9 - smooth(200, 900, s) * 0.12); f.rock[k] = clamp(hot * 0.85 + smooth(160, 600, y) * 0.55); f.third[k] = clamp(smooth(-0.05, 0.42, nz.fbm(x / 420 + 8, z / 420, f.oct(420), 0.6)) * smooth(90, 380, s) + smooth(900, 2600, y) * 0.5);
       });
     }
   },
@@ -213,7 +213,7 @@ export const RECIPES = {
       f.each((x, z, k) => {
         const r = Math.hypot(x, z), wx = x + nz.fbm(x / 1500, z / 1500, f.oct(1500), 0.5) * 420, wz = z + nz.fbm(x / 1500 + 7, z / 1500, f.oct(1500), 0.5) * 420, ridge = nz.ridge(wx / 3100, wz / 3100, f.oct(3100), 0.5);
         // River valleys flooded by a methane sea, so the coast is all inlets and headlands.
-        let y = (ridge - 0.44) * 260 + (z + 420) * 0.034 * smooth(9000, 1500, r); y += smooth(3000, 12000, z) * 240 * ridge; const river = Math.abs(x - 330 - 190 * nz.fbm(z / 700, 5, 4, 0.5)); y = mix(mix(y, (z + 170) * 0.022, smooth(900, 330, r)), Math.min(y, (z + 190) * 0.012 - 1.4), smooth(46, 16, river) * smooth(-230, -60, z) * smooth(2600, 1500, z));
+        let y = (ridge - 0.44) * 260 + (z + 420) * 0.034 * smooth(9000, 1500, r) - smooth(-1300, -5200, z + x * 0.25) * 190; y += smooth(3000, 12000, z) * 240 * ridge; const river = Math.abs(x - 330 - 190 * nz.fbm(z / 700, 5, 4, 0.5)); y = mix(mix(y, (z + 150 + 120 * nz.fbm(x / 230, z / 420 + 2, f.oct(230), 0.5)) * 0.024, smooth(1700, 420, r + 260 * nz.fbm(x / 700, z / 700 + 5, 3, 0.5))), Math.min(y, (z + 190) * 0.012 - 1.4), smooth(46, 16, river) * smooth(-230, -60, z) * smooth(2600, 1500, z));
         y += roll(f, nz, x, z, 0.7, 60, 0.5) * smooth(-2, 6, y); f.h[k] = y < -40 ? -40 : y; f.tone[k] = clamp(0.4 + 0.5 * nz.fbm(x / 520, z / 520, f.oct(520), 0.55)); f.rock[k] = clamp(smooth(22, 90, y) * 0.6 + smooth(0.3, 0.7, nz.fbm(x / 60, z / 60, f.oct(60), 0.6)) * 0.4); f.third[k] = clamp(smooth(2.6, 0.2, y) + smooth(44, 14, river) * 0.8);
       });
     }
@@ -280,12 +280,13 @@ export const RECIPES = {
     build(f, { seed }) {
       const nz = new Noise(seed);
       f.each((x, z, k) => {
-        const r = Math.hypot(x, z), shore = -1050 + 700 * nz.fbm(z / 3800, 2, f.oct(3800), 0.5), s = shore - x + 0.22 * z, b = nz.border(x / 1650 + 0.27 + nz.at(x / 1500, z / 1500) * 0.16, z / 1650 + 0.30, 0.85) * 1650;
+        const r = Math.hypot(x, z), shore = -2300 + 800 * nz.fbm(z / 3800, 2, f.oct(3800), 0.5), s = shore - x + 0.22 * z, b = nz.border(x / 1650 + 0.27 + nz.at(x / 1500, z / 1500) * 0.16, z / 1650 + 0.30, 0.85) * 1650;
         // Nitrogen ice turns over like slow porridge. Each cell is a low dome with a trough around it.
         let y = 24 * smooth(0, 620, b) - 15 * Math.exp(-((b / 34) ** 2)) + roll(f, nz, x, z, 2.2, 170, 0.45); const pits = nz.cells(x / 96 + nz.at(x / 230, z / 230) * 0.4, z / 62, 0.95), field = smooth(0.02, 0.32, nz.fbm(x / 1100 + 5, z / 1100, 3, 0.5)) * smooth(130, 330, r); y -= 9 * smooth(0.46, 0.12, pits) * field * f.sees(26);
         // The shore: blocks of water ice as big as the Rockies, adrift on softer ice.
-        const m = smooth(-120, 900, s), wx = x / 2700 + nz.fbm(x / 2400, z / 2400, f.oct(2400), 0.5) * 0.2, wz = z / 2700 + nz.fbm(x / 2400 + 4, z / 2400, f.oct(2400), 0.5) * 0.2, e = nz.border(wx, wz, 0.9) * 2700, id = nz.id, tilt = (nz.dx * (id - 0.5) + nz.dy * (0.5 - (id * 3 % 1))) * 1500, block = id > 0.22 ? smooth(60, 820, e + nz.fbm(x / 420, z / 420, f.oct(420), 0.55) * 170) : 0, rough = nz.ridge(x / 900, z / 900, f.oct(900), 0.55), top = block * (900 + 1700 * id + tilt) * (0.72 + 0.42 * rough); y += m * top;
-        f.h[k] = y; f.rock[k] = clamp(m * smooth(120, 420, top) * 0.95); f.tone[k] = clamp(0.35 + 0.35 * nz.fbm(x / 900, z / 900, f.oct(900), 0.5) + m * smooth(260, 0, top) * 0.6 + Math.exp(-((b / 26) ** 2)) * (1 - m) * 0.6); f.third[k] = clamp(m * smooth(1300, 2300, top + rough * 500) + field * smooth(0.4, 0.1, pits) * 0.5);
+        const m = smooth(-200, 1500, s), wx = x / 4300 + 0.2 + nz.fbm(x / 2900, z / 2900, f.oct(2900), 0.5) * 0.16, wz = z / 4300 + nz.fbm(x / 2900 + 4, z / 2900, f.oct(2900), 0.5) * 0.16, e = nz.border(wx, wz, 0.9) * 4300, id = nz.id, tilt = (nz.dx * (id - 0.5) + nz.dy * (0.5 - (id * 3 % 1))) * 900;
+        const edge = clamp((e + nz.fbm(x / 640, z / 640, f.oct(640), 0.5) * 260) / 1350), block = id > 0.16 ? Math.pow(edge, 0.86) : 0, rough = nz.ridge(x / 1500, z / 1500, f.oct(1500), 0.46), top = Math.max(0, block * (700 + 1150 * id + tilt) * (0.80 + 0.36 * rough)); y += m * top;
+        f.h[k] = y; f.rock[k] = clamp(m * smooth(120, 420, top) * 0.95); f.tone[k] = clamp(0.35 + 0.35 * nz.fbm(x / 900, z / 900, f.oct(900), 0.5) + m * smooth(260, 0, top) * 0.6 + Math.exp(-((b / 26) ** 2)) * (1 - m) * 0.6); f.third[k] = clamp(m * smooth(900, 1700, top + rough * 500) + field * smooth(0.4, 0.1, pits) * 0.5);
       });
       f.level_(0, 0, 22, 60);
     }

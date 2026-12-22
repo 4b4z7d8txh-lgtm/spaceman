@@ -111,6 +111,16 @@ const MAKERS = {
     for (const [x, z, a] of at) { k.at(x, 0.014, z, 0, a, 0); k.cyl(white, 0.0115, 0.0115, 0.105, 0, 0, -0.02, { seg: 16, rx: Math.PI / 2 }); k.cyl(ti, 0.0118, 0.0118, 0.045, 0, 0, 0.055, { seg: 16, rx: Math.PI / 2 }); k.cyl(ti, 0.0145, 0.0145, 0.012, 0, 0, 0.078, { seg: 16, rx: Math.PI / 2 }); k.cyl(dark, 0.0145, 0.0145, 0.010, 0, 0, -0.078, { seg: 16, rx: Math.PI / 2 }); k.up(); } return { object: k.build(), solids: [] };
   },
 
+  /** Full-size model of the Ingenuity helicopter: two rotors, four thin legs and a box no bigger than a football. */
+  ingenuity() {
+    const k = new Kit(), dark = MAT.black(), grey = MAT.grey(), white = MAT.whitePlain(), blade = std({ color: 0x1b1d20, roughness: 0.42, metalness: 0.1 }), cell = std({ color: 0x1a2b52, roughness: 0.25, metalness: 0.4 });
+    k.box(white, 0.195, 0.165, 0.137, 0, 0.215, 0, 0, 0, 0, 0.012); k.box(grey, 0.165, 0.02, 0.112, 0, 0.13, 0, 0, 0, 0, 0.004); k.box(dark, 0.05, 0.035, 0.01, 0, 0.19, 0.071, 0, 0, 0, 0.003); k.cyl(grey, 0.012, 0.012, 0.30, 0, 0.44, 0, { seg: 14 }); k.cyl(grey, 0.030, 0.030, 0.045, 0, 0.36, 0, { seg: 18 }); k.cyl(grey, 0.030, 0.030, 0.045, 0, 0.47, 0, { seg: 18 });
+    for (const [y, a] of [[0.385, 0.5], [0.495, 1.9]]) for (const f of [0, Math.PI]) { k.at(0, y, 0, 0, a + f, 0); k.box(blade, 0.10, 0.007, 0.030, 0.075, 0, 0, 0.16, 0, 0, 0.002); k.box(blade, 0.30, 0.006, 0.068, 0.265, 0, 0.004, 0.13, 0, 0, 0.002); k.box(blade, 0.20, 0.005, 0.045, 0.505, 0, 0.002, 0.09, 0, 0, 0.002); k.up(); }
+    k.box(dark, 0.425, 0.008, 0.165, 0, 0.605, 0, 0, 0, 0, 0.002); k.box(cell, 0.405, 0.004, 0.150, 0, 0.611, 0, 0, 0, 0, 0.001); k.cyl(grey, 0.003, 0.003, 0.14, 0.12, 0.68, 0, { seg: 6 });
+    for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4, c = Math.cos(a), q = Math.sin(a); k.beam(dark, [c * 0.07, 0.29, q * 0.06], [c * 0.30, 0.02, q * 0.30], 0.0055, null, 8); k.sphere(grey, 0.014, c * 0.30, 0.014, q * 0.30, { seg: 10 }); }
+    return { object: k.build(), solids: [{ x: 0, z: 0, r: 0.35, top: 0.6 }] };
+  },
+
   /** Venera 13: a pressure sphere on a landing ring, with its lens caps lying where they fell. */
   venera() {
     const k = new Kit(), hull = std({ color: 0x8d8a80, roughness: 0.55, metalness: 0.5 }), dark = MAT.dark(), ring = std({ color: 0x6c665a, roughness: 0.7, metalness: 0.5 }), white = std({ color: 0xb9b3a4, roughness: 0.8 }), black = MAT.black();

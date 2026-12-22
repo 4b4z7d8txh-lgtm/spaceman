@@ -1,5 +1,6 @@
 // Lazy, cached texture and data loading with progress. Worlds load only when the player heads for them.
 import * as THREE from 'three';
+import { unzlibSync } from 'three/addons/libs/fflate.module.js';
 
 const base = new URL('./', document.baseURI).href;
 export const url = (path) => new URL(path, base).href;
@@ -83,18 +84,13 @@ export function releaseTexture(texture) {
   }
 }
 
-/** Decode a 16-bit height image (high byte in red, low byte in green) to normalised floats. */
+/** Read a compressed 16-bit height grid (written by write_heights in tools/assets/common.py) as floats from 0 to 1. */
 export async function loadHeights(path) {
-  const image = await decode(path, 8192);
-  const c = document.createElement('canvas');
-  c.width = image.width; c.height = image.height;
-  const ctx = c.getContext('2d', { willReadFrequently: true, colorSpace: 'srgb' });
-  ctx.drawImage(image, 0, 0);
-  const px = ctx.getImageData(0, 0, c.width, c.height).data;
-  const out = new Float32Array(c.width * c.height);
-  for (let i = 0, j = 0; i < out.length; i++, j += 4) out[i] = (px[j] * 256 + px[j + 1]) / 65535;
-  image.close?.();
-  return { data: out, width: c.width, height: c.height };
+  const raw = new Uint8Array(await loadBuffer(path)), w = raw[0] | raw[1] << 8, h = raw[2] | raw[3] << 8, n = w * h, z = unzlibSync(raw.subarray(4)), q = new Int32Array(n), out = new Float32Array(n);
+  for (let j = 0, k = 0; j < h; j++) for (let i = 0; i < w; i++, k++) {
+    const v = z[k] << 8 | z[k + n], d = v & 1 ? -((v + 1) >> 1) : v >> 1, l = i ? q[k - 1] : 0, u = j ? q[k - w] : 0, c = i && j ? q[k - w - 1] : 0; q[k] = d + l + u - c; out[k] = q[k] / 65535;
+  }
+  return { data: out, width: w, height: h };
 }
 
 export async function loadJSON(path) {

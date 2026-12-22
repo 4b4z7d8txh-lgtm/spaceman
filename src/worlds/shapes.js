@@ -23,7 +23,7 @@ function displaced(radius, w = 256, h = 128) {
 let phobos = null;
 /** Mars Express stereo shape model, heights in metres above an 11.1 km sphere. */
 export async function phobosShape() {
-  phobos ||= loadHeights('textures/phobos_shape.png');
+  phobos ||= loadHeights('textures/phobos_shape.bin');
   const { data, width: W, height: H } = await phobos, lo = PHOBOS[0], span = PHOBOS[1] - PHOBOS[0];
   const at = (u, v) => { const x = ((u * W - 0.5) % W + W) % W, y = Math.max(0, Math.min(H - 1.001, v * H - 0.5)), i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j, i2 = (i + 1) % W; const a = data[j * W + i], b = data[j * W + i2], c = data[(j + 1) * W + i], d = data[(j + 1) * W + i2]; return (a + (b - a) * fx) + ((c + (d - c) * fx) - (a + (b - a) * fx)) * fy; };
   return displaced((x, y, z, u, v) => 1 + (lo + at(u, v) * span) / 11100);

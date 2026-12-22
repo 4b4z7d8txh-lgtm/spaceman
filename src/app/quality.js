@@ -2,10 +2,10 @@
 import { settings } from './settings.js';
 
 export const TIERS = {
-  low: { name: 'low', dpr: 1, min: 0.5, samples: 2, levels: 5, soft: 0.34, tex: 2048, aniso: 2, near: 1024, grid: 48, rocks: 0.4, smoke: 0.5, steps: 0.6, shadow: 1024, segments: 96 },
-  medium: { name: 'medium', dpr: 1.25, min: 0.6, samples: 4, levels: 6, soft: 0.4, tex: 4096, aniso: 4, near: 1024, grid: 64, rocks: 0.7, smoke: 0.75, steps: 0.8, shadow: 2048, segments: 160 },
-  high: { name: 'high', dpr: 1.5, min: 0.65, samples: 4, levels: 6, soft: 0.5, tex: 4096, aniso: 8, near: 2048, grid: 80, rocks: 1, smoke: 1, steps: 1, shadow: 2048, segments: 192 },
-  ultra: { name: 'ultra', dpr: 2, min: 0.8, samples: 8, levels: 7, soft: 0.6, tex: 4096, aniso: 16, near: 2048, grid: 96, rocks: 1.4, smoke: 1.3, steps: 1.3, shadow: 4096, segments: 256 }
+  low: { name: 'low', dpr: 1, min: 0.5, samples: 2, levels: 5, soft: 0.34, tex: 2048, aniso: 2, grid: 96, rocks: 0.4, smoke: 0.5, steps: 0.6, shadow: 1024, segments: 96 },
+  medium: { name: 'medium', dpr: 1.25, min: 0.6, samples: 4, levels: 6, soft: 0.4, tex: 4096, aniso: 4, grid: 144, rocks: 0.7, smoke: 0.75, steps: 0.8, shadow: 2048, segments: 160 },
+  high: { name: 'high', dpr: 1.5, min: 0.65, samples: 4, levels: 6, soft: 0.5, tex: 4096, aniso: 8, grid: 192, rocks: 1, smoke: 1, steps: 1, shadow: 2048, segments: 192 },
+  ultra: { name: 'ultra', dpr: 2, min: 0.8, samples: 8, levels: 7, soft: 0.6, tex: 4096, aniso: 16, grid: 256, rocks: 1.4, smoke: 1.3, steps: 1.3, shadow: 4096, segments: 256 }
 };
 
 export function detectTier(gl, isTouch) {

@@ -110,14 +110,10 @@ def phobos():
     l = a[0] / 255
     l = np.clip(0.5 + (l - blur(l, 90)) * 1.35, 0, 1)
     save_webp(grade(l, [(0, (0.07, 0.06, 0.055)), (0.5, (0.47, 0.42, 0.385)), (1, (0.92, 0.88, 0.84))]), 'phobos.webp', 80)
-    # Shape model from Mars Express HRSC, stored as a small height image for mesh displacement.
-    z, zm = read_map('Phobos_ME_HRSC_DEM_Global_2ppd.tif', 512)
-    z = z[0]
+    # Shape model from Mars Express HRSC, stored as a small height grid for mesh displacement.
+    z = read_map('Phobos_ME_HRSC_DEM_Global_2ppd.tif', 512)[0][0]
     print('phobos height range m', z.min(), z.max())
-    z8 = (z - z.min()) / (z.max() - z.min())
-    v = (z8 * 65535).astype(np.uint32)
-    img = np.stack([v >> 8, v & 255, np.zeros_like(v)], -1).astype(np.uint8)
-    Image.fromarray(img).save(out_path('phobos_shape.png'), optimize=True)
+    write_heights(out_path('phobos_shape.bin'), (z - z.min()) / (z.max() - z.min()) * 65535)
 
 
 def deimos():

@@ -1,0 +1,60 @@
+{
+ "taurus": {
+  "far": {
+   "file": "terrain/taurus_far.bin",
+   "n": 1024,
+   "cell": 32,
+   "base": -350.0,
+   "step": 0.1
+  },
+  "mid": {
+   "file": "terrain/taurus_mid.bin",
+   "n": 1024,
+   "cell": 6,
+   "base": -125.0,
+   "step": 0.05
+  },
+  "near": {
+   "file": "terrain/taurus_near.bin",
+   "n": 1024,
+   "cell": 2,
+   "base": -93.0,
+   "step": 0.02
+  },
+  "elevation": -2629.6
+ },
+ "tranquility": {
+  "far": {
+   "file": "terrain/tranquility_far.bin",
+   "n": 512,
+   "cell": 64,
+   "base": -215.0,
+   "step": 0.1
+  },
+  "elevation": -1927.7
+ },
+ "jezero": {
+  "far": {
+   "file": "terrain/jezero_far.bin",
+   "n": 1024,
+   "cell": 40,
+   "base": -159.0,
+   "step": 0.1
+  },
+  "mid": {
+   "file": "terrain/jezero_mid.bin",
+   "n": 1024,
+   "cell": 6,
+   "base": -59.0,
+   "step": 0.05
+  },
+  "near": {
+   "file": "terrain/jezero_near.bin",
+   "n": 1024,
+   "cell": 2,
+   "base": -14.0,
+   "step": 0.02
+  },
+  "elevation": -2551.7
+ }
+}

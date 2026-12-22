@@ -88,7 +88,10 @@ def mars():
     a, _ = read_map('wms_basemaps/Mars/MDIM21_AMESColor/MDIM21_AMES_recolor_dd360_jpeg_cog.tif', W)
     rgb = a.transpose(1, 2, 0) / 255
     l = lum(rgb)
-    ice = smoothstep(0.62, 0.8, l) * smoothstep(0.30, 0.12, (rgb.max(-1) - rgb.min(-1)))
+    lat, lon = lat_lon(*l.shape)
+    polar = np.maximum(smoothstep(66, 76, lat), smoothstep(-58, -70, lat))
+    ice = smoothstep(0.62, 0.8, l) * smoothstep(0.30, 0.12, (rgb.max(-1) - rgb.min(-1))) * polar
+    l = np.where(polar > 0.5, l, np.minimum(l, 0.52 + (l - 0.52) * 0.28))
     # Re-grade to the ochre and basalt tones seen in true-colour Viking and Hubble views.
     lb = blur(l, 40)
     l = np.clip(l + (lb - np.median(lb)) * 0.55, 0, 1)

@@ -35,6 +35,20 @@ void main() {
   gl_FragColor = vec4(mix(texture2D(tBase, vUv).rgb, c / 16.0, uMix), 1.0);
 }`;
 
+// Smoke and exhaust are drawn at reduced resolution, then laid over the frame. Weights favour samples at a
+// similar depth, so the edges of sharp objects in front of the smoke stay sharp.
+const OVER_FRAG = /* glsl */`
+precision highp float; uniform sampler2D tSoft, tDepth; uniform vec2 uRes, uNF; varying vec2 vUv;
+float lin(float d) { return uNF.x * uNF.y / (uNF.y - d * (uNF.y - uNF.x)); }
+void main() {
+  vec2 p = vUv * uRes - 0.5, i = floor(p), f = p - i; float z = lin(texture2D(tDepth, vUv).r); vec4 acc = vec4(0.0); float ws = 0.0;
+  for (int k = 0; k < 4; k++) {
+    vec2 o = vec2(float(k & 1), float(k >> 1)), uv = (i + o + 0.5) / uRes; float zl = lin(texture2D(tDepth, uv).r);
+    float w = (o.x > 0.5 ? f.x : 1.0 - f.x) * (o.y > 0.5 ? f.y : 1.0 - f.y) / (0.03 + abs(z - zl) / z) + 1e-5; acc += w * texture2D(tSoft, uv); ws += w;
+  }
+  gl_FragColor = acc / ws;
+}`;
+
 const COMPOSITE_VERT = /* glsl */`
 uniform sampler2D tHdr; uniform vec4 uSun; uniform vec2 uSunRadius;
 varying vec2 vUv; varying float vSunVis; varying vec3 vSunTint;
@@ -174,17 +188,23 @@ export class Pipeline {
       tHdr: { value: null }, tBloom: { value: null },
       uSun: { value: new THREE.Vector4(0, 0, 0, 40) }, uSunRadius: { value: new THREE.Vector2(0.004, 0.007) },
       uSunColor: { value: new THREE.Color(1, 0.95, 0.88) },
-      uExposure: { value: 1 }, uBloom: { value: 0.055 }, uVignette: { value: 0.42 }, uGrain: { value: 0.022 },
+      uExposure: { value: 1 }, uBloom: { value: 0.055 }, uVignette: { value: 0.42 }, uGrain: { value: 0.013 },
       uTime: { value: 0 }, uAspect: { value: 1.78 }, uVisor: { value: 0 }, uFlare: { value: 1 }, uFrost: { value: 0 },
-      uSat: { value: 1.2 }, uContrast: { value: 1.18 },
+      uSat: { value: 1.3 }, uContrast: { value: 1.34 },
       uFade: { value: new THREE.Vector4(0, 0, 0, 0) }, uTint: { value: new THREE.Color(1, 1, 1) }
     });
     this.u = this.composite.uniforms;
+    /** Shared with soft materials: the solid scene's depth, its near and far planes, and the size of the soft buffer. */
+    this.depth = { tDepth: { value: null }, uRes: { value: new THREE.Vector2(1, 1) }, uNF: { value: new THREE.Vector2(0.1, 1000) } };
+    this.softScale = 0.5;
+    this.over = pass(FULLSCREEN_VERT, OVER_FRAG, { tSoft: { value: null }, ...this.depth });
+    Object.assign(this.over, { transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor });
     this._v = new THREE.Vector3();
   }
 
-  setQuality({ samples, levels }) {
+  setQuality({ samples, levels, soft = 0.5 }) {
     this.samples = samples;
+    this.softScale = soft;
     this.levels = levels;
     this.resize(this.cssW || 1, this.cssH || 1, this.scale, true);
   }
@@ -197,12 +217,14 @@ export class Pipeline {
     this.width = w; this.height = h;
     this.renderer.setPixelRatio(1);
     this.renderer.setSize(w, h, false);
-    this.hdr?.dispose();
-    this.mips.forEach((m) => { m.d.dispose(); m.u?.dispose(); });
+    this._free();
     this.hdr = new THREE.WebGLRenderTarget(w, h, {
       type: THREE.HalfFloatType, samples: this.samples, depthBuffer: true, stencilBuffer: false,
-      minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false
+      minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false,
+      depthTexture: new THREE.DepthTexture(w, h, THREE.UnsignedIntType), resolveDepthBuffer: false
     });
+    this.soft = null;
+    this.depth.tDepth.value = this.hdr.depthTexture;
     this.mips = [];
     let mw = w, mh = h;
     const opt = { type: THREE.HalfFloatType, depthBuffer: false, stencilBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false };
@@ -212,6 +234,11 @@ export class Pipeline {
       if (Math.min(mw, mh) < 6) break;
     }
     this.u.uAspect.value = w / h;
+  }
+
+  _free() {
+    this.hdr?.depthTexture?.dispose(); this.hdr?.dispose(); this.soft?.dispose();
+    this.mips.forEach((m) => { m.d.dispose(); m.u?.dispose(); });
   }
 
   _pass(material, target) {
@@ -236,7 +263,20 @@ export class Pipeline {
     if (color) u.uSunColor.value.copy(color);
   }
 
-  /** layers: [{ scene, camera, clearDepth }] drawn back to front into one HDR frame. */
+  /** Draw a scene's smoke and exhaust (everything on layer 1) into the small buffer and lay it over the frame. */
+  _soft({ scene, camera }) {
+    const r = this.renderer, w = Math.max(1, Math.round(this.width * this.softScale)), h = Math.max(1, Math.round(this.height * this.softScale));
+    if (!this.soft) this.soft = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, depthBuffer: false, stencilBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false });
+    this.depth.uRes.value.set(w, h); this.depth.uNF.value.set(camera.near, camera.far);
+    const auto = scene.matrixWorldAutoUpdate; scene.matrixWorldAutoUpdate = false; camera.layers.set(1);
+    r.setRenderTarget(this.soft); r.setClearColor(0x000000, 0); r.clear(true, false, false); r.render(scene, camera); r.setClearColor(0x000000, 1);
+    camera.layers.set(0); scene.matrixWorldAutoUpdate = auto;
+    this.over.uniforms.tSoft.value = this.soft.texture;
+    this._pass(this.over, this.hdr);
+    r.setRenderTarget(this.hdr);
+  }
+
+  /** layers: [{ scene, camera, clearDepth, soft }] drawn back to front into one HDR frame. */
   render(layers, time) {
     const r = this.renderer;
     r.setRenderTarget(this.hdr);
@@ -244,7 +284,10 @@ export class Pipeline {
     r.clear(true, true, false);
     for (const l of layers) {
       if (l.clearDepth) r.clearDepth();
+      const soft = l.soft && hasSoft(l.scene);
+      this.hdr.resolveDepthBuffer = !!soft;
       r.render(l.scene, l.camera);
+      if (soft) { this.hdr.resolveDepthBuffer = false; this._soft(l); }
     }
     let src = this.hdr.texture, sw = this.width, sh = this.height;
     for (let i = 0; i < this.mips.length; i++) {
@@ -269,8 +312,12 @@ export class Pipeline {
     this._pass(this.composite, null);
   }
 
-  dispose() {
-    this.hdr?.dispose();
-    this.mips.forEach((m) => { m.d.dispose(); m.u?.dispose(); });
-  }
+  dispose() { this._free(); }
+}
+
+/** Is anything on the soft layer switched on at the moment? */
+function hasSoft(scene) {
+  let list = scene.userData.soft;
+  if (!list || scene.userData.softCount !== scene.children.length) { list = []; scene.traverse((o) => { if (o.isMesh && o.layers.mask === 2) list.push(o); }); scene.userData.soft = list; scene.userData.softCount = scene.children.length; }
+  return list.some((o) => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; });
 }

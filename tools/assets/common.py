@@ -126,6 +126,48 @@ def fbm3(p, octaves=6, seed=0, gain=0.5, lac=2.03, ridged=False):
     return s / tot
 
 
+def resize_wrap(a, h, w):
+    """Smooth enlargement of an equirectangular field, seamless in longitude."""
+    if a.shape == (h, w):
+        return a
+    pad = 4
+    k = w // a.shape[1]
+    b = np.pad(np.pad(a, ((0, 0), (pad, pad)), mode='wrap'), ((pad, pad), (0, 0)), mode='edge')
+    img = Image.fromarray(b.astype(np.float32), 'F').resize((b.shape[1] * k, b.shape[0] * k), Image.BICUBIC)
+    c = np.asarray(img)
+    return c[pad * k:pad * k + h, pad * k:pad * k + w]
+
+
+def sphere_noise(h, w, scale, octaves=6, seed=0, gain=0.5, lac=2.03, ridged=False, stretch=1.0, warp=None):
+    """Same result as fbm3 on the unit sphere, but each octave is computed only as finely as it needs."""
+    total, amp, tot = np.zeros((h, w), np.float32), 1.0, 0.0
+    f = scale
+    for i in range(octaves):
+        ww = w
+        while ww // 2 >= 256 and ww // 2 > 70 * f * max(1.0, stretch):
+            ww //= 2
+        d = sphere_dirs(ww // 2, ww)
+        if warp is not None:
+            k = w // ww
+            d = d + warp[::k, ::k]
+        d = d * f
+        if stretch != 1.0:
+            d[..., 1] *= stretch
+        n = perlin3(d + 11.3 * i, seed + i * 17)
+        if ridged:
+            n = 1 - np.abs(n) * 2
+            n = n * n
+        total += resize_wrap(n, h, w) * amp
+        tot += amp
+        amp *= gain
+        f *= lac
+    return total / tot
+
+
+def warp_field(h, w, scale, octaves, seed, amp):
+    return np.stack([sphere_noise(h, w, scale, octaves, seed + i * 5) for i in range(3)], -1) * amp
+
+
 # --- output ----------------------------------------------------------------------------------
 
 def to8(a):

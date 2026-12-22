@@ -24,7 +24,7 @@ function bake(range, width, fn) {
   }
   const t = new THREE.DataTexture(data, width, 1, THREE.RGBAFormat);
   t.colorSpace = THREE.SRGBColorSpace;
-  t.minFilter = THREE.LinearFilter; t.magFilter = THREE.LinearFilter; t.wrapS = THREE.ClampToEdgeWrapping;
+  t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.wrapS = THREE.ClampToEdgeWrapping;
   t.needsUpdate = true;
   return t;
 }

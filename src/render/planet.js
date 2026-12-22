@@ -2,7 +2,7 @@
 // rings with mutual shadows, and a scattering atmosphere. All shading happens in the body's own
 // space where its radius is 1, so the same code serves a distant dot and a view from low orbit.
 import * as THREE from 'three';
-import { NOISE, ATMOSPHERE, atmosphereUniforms } from './glsl.js';
+import { NOISE, ATMOSPHERE, ATMOSPHERE_KEYS, atmosphereUniforms } from './glsl.js';
 import { loadTexture, releaseTexture } from '../app/assets.js';
 
 const VERT = /* glsl */`
@@ -38,7 +38,14 @@ float D_ggx(float nh, float a) { float a2 = a * a; float d = nh * nh * (a2 - 1.0
 
 void main() {
   #include <logdepthbuf_fragment>
-  vec3 n0 = normalize(vP);
+  #ifdef RAYCAST
+    // Close to the ground a tessellated sphere is not round enough: intersect the exact one instead.
+    vec3 rd = normalize(vP - uCam); vec2 gh = sphereHit(uCam, rd, 1.0);
+    if (gh.x < 0.0 || gh.x > 1e8) discard;
+    vec3 n0 = normalize(uCam + rd * gh.x);
+  #else
+    vec3 n0 = normalize(vP);
+  #endif
   vec3 toCam = uCam - n0; float dist = length(toCam); vec3 v = toCam / dist;
   float lon = atan(-n0.z, n0.x), lat = asin(clamp(n0.y, -1.0, 1.0));
   vec2 uv = vec2(lon / 6.2831853 + 0.5, 0.5 - lat / 3.14159265);
@@ -170,7 +177,8 @@ void main() {
     float b = dot(-uCam, d); float hmin = length(uCam + d * b) - 1.0;
     float s = 0.0; for (int i = 0; i < 4; i++) { float c = (float(i) + 1.0) * (uAtmTop - 1.0) * 0.17; s += exp(-pow((hmin - c) / ((uAtmTop - 1.0) * 0.018), 2.0)) * (0.8 - 0.16 * float(i)); }
     vec3 pt = uCam + d * b; float lit = smoothstep(-0.25, 0.2, dot(normalize(pt), uSun));
-    L += L * s * uLayer + vec3(0.30, 0.42, 0.75) * s * uLayer * 0.05 * lit * uSunE;
+    float fwd = 0.10 + 0.9 * pow(clamp(0.5 + 0.5 * dot(d, uSun), 0.0, 1.0), 4.0);
+    L += L * s * uLayer * fwd + vec3(0.30, 0.42, 0.75) * s * uLayer * 0.05 * lit * uSunE * fwd;
   }
   gl_FragColor = vec4(L, 1.0 - dot(T, vec3(0.3333)));
 }`;
@@ -249,7 +257,7 @@ export class Planet {
     this.spin.add(this.mesh);
     if (look.atmosphere) {
       const su = { uCam: u.uCam, uSun: u.uSun, uSunE: u.uSunE, uLayer: { value: look.atmosphere.layers || 0 }, uStepsF: { value: look.atmosphere.steps || 16 } };
-      for (const k of ['uBetaR', 'uHR', 'uBetaM', 'uBetaMx', 'uHM', 'uG', 'uBetaA', 'uAbs', 'uAtmTop', 'uAtmSun']) su[k] = u[k];
+      for (const k of ATMOSPHERE_KEYS) su[k] = u[k];
       this.shell = new THREE.Mesh(new THREE.SphereGeometry(1, 128, 64), new THREE.ShaderMaterial({
         vertexShader: VERT.replace('vP = position;', 'vP = position * ' + (look.atmosphere.top * 1.004).toFixed(5) + ';').replace('vec4(position, 1.0)', 'vec4(vP, 1.0)'),
         fragmentShader: SHELL_FRAG, uniforms: su, side: THREE.BackSide, transparent: true, depthWrite: false,
@@ -260,6 +268,22 @@ export class Planet {
       this.spin.add(this.shell);
     }
     if (look.ring) this._buildRing(look.ring, oblate);
+  }
+
+  /** Switch between the mesh (from a distance) and exact per-pixel intersection (low altitude). */
+  setClose(on) {
+    if (on && !this.closeMesh) {
+      const r = ((this.look.atmosphere?.top || 1.002) * 1.003).toFixed(5);
+      this.closeMesh = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 48), new THREE.ShaderMaterial({
+        vertexShader: VERT.replace('vP = position;', `vP = position * ${r};`).replace('vec4(position, 1.0)', 'vec4(vP, 1.0)'),
+        fragmentShader: '#define RAYCAST\n' + SURFACE_FRAG, uniforms: this.u, side: THREE.BackSide, depthWrite: false
+      }));
+      this.closeMesh.scale.copy(this.mesh.scale);
+      this.closeMesh.renderOrder = -1;
+      this.spin.add(this.closeMesh);
+    }
+    if (this.closeMesh) this.closeMesh.visible = on;
+    this.mesh.visible = !on;
   }
 
   _buildRing(ring) {
@@ -335,6 +359,7 @@ export class Planet {
     this.textures.forEach(releaseTexture);
     this.textures = [];
     this.mesh.geometry.dispose(); this.material.dispose();
+    if (this.closeMesh) { this.closeMesh.geometry.dispose(); this.closeMesh.material.dispose(); }
     if (this.shell) { this.shell.geometry.dispose(); this.shell.material.dispose(); }
     if (this.ring) { this.ring.geometry.dispose(); this.ring.material.dispose(); this.ringTexture?.dispose(); }
     this.object.removeFromParent();

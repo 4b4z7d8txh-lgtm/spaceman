@@ -26,6 +26,7 @@ uniform vec3 uBetaR; uniform float uHR;
 uniform vec3 uBetaM; uniform vec3 uBetaMx; uniform float uHM; uniform float uG;
 uniform vec3 uBetaA; uniform vec2 uAbs;      // absorbing layer: centre height, half width
 uniform float uAtmTop; uniform float uAtmSun;
+uniform vec3 uMs; uniform float uMsH;        // light scattered more than once: colour, and how far it reaches into shadow
 
 vec2 sphereHit(vec3 o, vec3 d, float r) {
   float b = dot(o, d);
@@ -45,9 +46,10 @@ vec3 sunTransmittance(vec3 p, vec3 l) {
   float dR = chapman(1.0 / uHR, h / uHR, c) * uHR;
   float dM = chapman(1.0 / uHM, h / uHM, c) * uHM;
   vec3 tau = uBetaR * dR + uBetaMx * dM;
-  // The absorbing layer matters mostly at grazing incidence.
-  float path = uAbs.y * 1.4 / max(0.06, abs(c) + 0.06);
-  tau += uBetaA * path * step(-0.12, c);
+  // Absorbing layer (ozone): slant path through a thin shell. It keeps the twilight zenith blue.
+  float q = r / (1.0 + uAbs.x), cs = sqrt(max(0.0, 1.0 - q * q * (1.0 - c * c)));
+  float above = smoothstep(1.0 + uAbs.x - uAbs.y, 1.0 + uAbs.x + uAbs.y, r);
+  tau += uBetaA * uAbs.y / max(cs, 0.045) * (c > 0.0 ? 1.0 - above : 1.0 + above);
   return exp(-min(tau, vec3(60.0)));
 }
 // Returns in-scattered light; T receives the transmittance along the segment.
@@ -56,7 +58,7 @@ vec3 scatter(vec3 o, vec3 d, float t0, float t1, vec3 l, int steps, float jitter
   float pR = 0.0596831 * (1.0 + mu * mu);
   float g2 = uG * uG;
   float pM = 0.1193662 * ((1.0 - g2) * (1.0 + mu * mu)) / ((2.0 + g2) * pow(max(1e-4, 1.0 + g2 - 2.0 * uG * mu), 1.5));
-  vec3 tau = vec3(0.0), sumR = vec3(0.0), sumM = vec3(0.0);
+  vec3 tau = vec3(0.0), sumR = vec3(0.0), sumM = vec3(0.0), sumS = vec3(0.0);
   float dt = (t1 - t0) / float(steps);
   for (int i = 0; i < 24; i++) {
     if (i >= steps) break;
@@ -65,11 +67,16 @@ vec3 scatter(vec3 o, vec3 d, float t0, float t1, vec3 l, int steps, float jitter
     float dR = exp(-h / uHR) * dt, dM = exp(-h / uHM) * dt;
     float dA = max(0.0, 1.0 - abs(h - uAbs.x) / uAbs.y) * dt;
     vec3 dTau = uBetaR * dR + uBetaMx * dM + uBetaA * dA;
-    vec3 a = exp(-min(tau + dTau * 0.5, vec3(60.0))) * sunTransmittance(p, l);
+    vec3 view = exp(-min(tau + dTau * 0.5, vec3(60.0))), a = view * sunTransmittance(p, l);
     sumR += a * dR; sumM += a * dM; tau += dTau;
+    if (uMs.z > 0.0) {
+      // Height of the planet's shadow above this point: twilight fades with it.
+      float c = dot(p, l) / (1.0 + h), sh = c < 0.0 ? 1.0 / sqrt(max(1e-3, 1.0 - c * c)) - 1.0 : 0.0;
+      sumS += view * (uBetaR * dR + uBetaM * dM * 0.7) * exp(-max(0.0, sh - h) / uMsH) * (0.35 + 0.65 * smoothstep(-0.02, 0.25, c));
+    }
   }
   T = exp(-min(tau, vec3(60.0)));
-  return uAtmSun * (sumR * uBetaR * pR + sumM * uBetaM * pM);
+  return uAtmSun * (sumR * uBetaR * pR + sumM * uBetaM * pM + sumS * uMs);
 }
 `;
 
@@ -78,5 +85,6 @@ export const atmosphereUniforms = (a = {}) => ({
   uBetaR: { value: a.betaR || [0, 0, 0] }, uHR: { value: a.hR || 0.0013 },
   uBetaM: { value: a.betaM || [0, 0, 0] }, uBetaMx: { value: a.betaMx || a.betaM || [0, 0, 0] }, uHM: { value: a.hM || 0.0002 }, uG: { value: a.g ?? 0.76 },
   uBetaA: { value: a.betaA || [0, 0, 0] }, uAbs: { value: a.abs || [0.004, 0.0024] },
-  uAtmTop: { value: a.top || 1.0001 }, uAtmSun: { value: a.sun ?? 20 }
+  uAtmTop: { value: a.top || 1.0001 }, uAtmSun: { value: a.sun ?? 20 }, uMs: { value: a.ms || [0, 0, 0] }, uMsH: { value: a.msH || 0.003 }
 });
+export const ATMOSPHERE_KEYS = Object.keys(atmosphereUniforms());

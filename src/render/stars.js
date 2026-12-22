@@ -1,5 +1,6 @@
 // The real night sky: catalogue stars (position, brightness, colour index) over the Milky Way
-// extracted from the Tycho-2 all-sky map. Coordinates are ecliptic, matching the solar system scene.
+// extracted from the Tycho-2 all-sky map. Both are drawn in the opaque pass so planets always cover them; 
+// coordinates are ecliptic, matching the solar system scene.
 import * as THREE from 'three';
 import { loadBuffer, loadTexture } from '../app/assets.js';
 
@@ -41,7 +42,7 @@ export class Stars {
     this.mu = { tMap: { value: null }, uGain: { value: 1 } };
     this.ready = (shared ||= loadShared()).then(({ geo, milky }) => {
       this.points = new THREE.Points(geo, new THREE.ShaderMaterial({
-        uniforms: this.u, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
+        uniforms: this.u, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
         vertexShader: `attribute float mag; attribute vec3 color; varying vec3 vC; varying float vS; uniform float uGain, uPx, uTwinkle, uTime;
           void main() {
             vec4 mv = viewMatrix * modelMatrix * vec4(position, 0.0); gl_Position = projectionMatrix * vec4(mv.xyz, 1.0); gl_Position.z = gl_Position.w * 0.99999;
@@ -59,7 +60,7 @@ export class Stars {
       this.points.frustumCulled = false; this.points.renderOrder = -9;
       this.mu.tMap.value = milky;
       this.milky = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), new THREE.ShaderMaterial({
-        uniforms: this.mu, side: THREE.BackSide, depthWrite: false, depthTest: false, transparent: true, blending: THREE.AdditiveBlending,
+        uniforms: this.mu, side: THREE.BackSide, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
         vertexShader: `varying vec3 vD; void main() { vD = position; vec4 mv = viewMatrix * modelMatrix * vec4(position, 0.0); gl_Position = projectionMatrix * vec4(mv.xyz, 1.0); gl_Position.z = gl_Position.w * 0.999995; }`,
         fragmentShader: `uniform sampler2D tMap; uniform float uGain; varying vec3 vD;
           void main() { vec3 n = normalize(vD); vec2 uv = vec2(atan(-n.z, n.x) / 6.2831853 + 0.5, 0.5 - asin(n.y) / 3.14159265);

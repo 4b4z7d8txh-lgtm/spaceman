@@ -10,23 +10,23 @@ export const LOOKS = {
   },
   venus: {
     maps: { map: 'venus.webp' }, avg: [0.85, 0.78, 0.62], detail: false, sunE: 2.5, gain: 0.94, lunar: 0,
-    atmosphere: { betaR: [6, 10, 14], hR: 0.0030, betaM: [70, 62, 46], betaMx: [71, 66, 54], hM: 0.0013, g: 0.72, top: 1.018, sun: 9 }
+    atmosphere: { betaR: [2, 3, 4], hR: 0.0026, betaM: [60, 55, 44], betaMx: [61, 58, 50], hM: 0.0011, g: 0.72, top: 1.014, sun: 3.4 }
   },
   earth: {
     maps: { map: 'earth.webp', normal: 'earth_n.jpg', night: 'earth_night.webp', water: 'earth_water.webp', clouds: 'earth_clouds.webp' },
     avg: [0.05, 0.09, 0.18], relief: 0.9, sunE: 3.1, gain: 1.0,
-    atmosphere: { betaR: [36.97, 86.4, 210.9], hR: 0.001256, betaM: [25.5, 25.5, 25.5], betaMx: [28.3, 28.3, 28.3], hM: 0.000188, g: 0.78, betaA: [4.14, 11.98, 0.54], abs: [0.00392, 0.00235], top: 1.0157, sun: 14 }
+    atmosphere: { betaR: [36.97, 86.4, 210.9], hR: 0.001256, betaM: [25.5, 25.5, 25.5], betaMx: [28.3, 28.3, 28.3], hM: 0.000188, g: 0.78, betaA: [4.1, 8.6, 0.54], abs: [0.00392, 0.00235], top: 1.0157, sun: 3.9 }
   },
   moon: { maps: { map: 'moon.webp', normal: 'moon_n.jpg' }, avg: [0.24, 0.235, 0.225], lunar: 0.92, relief: 1.0, gain: 0.95, sunE: 3.6 },
   mars: {
-    maps: { map: 'mars.webp', normal: 'mars_n.jpg' }, avg: [0.45, 0.24, 0.13], lunar: 0.25, relief: 0.95, gain: 1.05, sunE: 3.2,
-    atmosphere: { betaR: [1.6, 3.6, 8.0], hR: 0.0060, betaM: [15, 13.2, 9.4], betaMx: [16, 16, 16], hM: 0.0033, g: 0.70, top: 1.034, sun: 9 }
+    maps: { map: 'mars.webp', normal: 'mars_n.jpg' }, avg: [0.45, 0.24, 0.13], lunar: 0.25, relief: 0.62, gain: 1.05, sunE: 3.2,
+    atmosphere: { betaR: [0.5, 1.1, 2.4], hR: 0.0034, betaM: [13, 11.6, 9.4], betaMx: [14, 13.6, 13], hM: 0.0031, g: 0.68, top: 1.024, sun: 3.4 }
   },
   phobos: { maps: { map: 'phobos.webp' }, avg: [0.13, 0.115, 0.105], lunar: 0.8, gain: 0.72, relief: 1, shapeMap: 'phobos', sunE: 3.6 },
   deimos: { maps: { map: 'deimos.webp' }, avg: [0.16, 0.14, 0.12], lunar: 0.8, gain: 0.74, shapeMap: 'deimos', sunE: 3.6 },
   jupiter: {
     maps: { map: 'jupiter.webp' }, avg: [0.58, 0.50, 0.42], gas: true, oblate: 0.9351, detail: false, edge: 0.72, gain: 1.06, sunE: 2.75,
-    atmosphere: { betaR: [3, 6, 11], hR: 0.0014, betaM: [10, 9, 7], betaMx: [10, 10, 9], hM: 0.0010, g: 0.6, top: 1.010, sun: 8 }
+    atmosphere: { betaR: [1.2, 2.2, 3.8], hR: 0.0012, betaM: [9, 8, 6], betaMx: [9, 9, 8.4], hM: 0.0010, g: 0.6, top: 1.010, sun: 3.2 }
   },
   io: { maps: { map: 'io.webp', normal: 'io_n.jpg' }, avg: [0.66, 0.56, 0.30], lunar: 0.45, relief: 0.8, gain: 1.0, sunE: 3.3 },
   europa: { maps: { map: 'europa.webp', normal: 'europa_n.jpg' }, avg: [0.72, 0.66, 0.56], lunar: 0.35, relief: 0.75, gain: 0.98, sunE: 3.1 },
@@ -34,32 +34,32 @@ export const LOOKS = {
   callisto: { maps: { map: 'callisto.webp', normal: 'callisto_n.jpg' }, avg: [0.17, 0.145, 0.12], lunar: 0.75, relief: 1.0, gain: 1.1, sunE: 3.6 },
   saturn: {
     maps: { map: 'saturn.webp' }, avg: [0.72, 0.62, 0.42], gas: true, oblate: 0.902, detail: false, edge: 0.75, gain: 1.0, sunE: 2.75,
-    ring: { range: [1.105, 2.34], texture: saturnRings, gain: 1.0 },
-    atmosphere: { betaR: [3, 5, 8], hR: 0.0018, betaM: [12, 10.5, 7], betaMx: [12, 11.5, 9.5], hM: 0.0014, g: 0.6, top: 1.012, sun: 8 }
+    ring: { range: [1.105, 2.34], texture: saturnRings, gain: 0.62 },
+    atmosphere: { betaR: [1.2, 1.8, 2.6], hR: 0.0014, betaM: [11, 9.6, 6.6], betaMx: [11, 10.6, 9], hM: 0.0014, g: 0.6, top: 1.012, sun: 3.2 }
   },
   titan: {
     maps: { map: 'titan.webp' }, avg: [0.66, 0.42, 0.16], detail: false, sunE: 2.7, gain: 0.95, lunar: 0,
-    atmosphere: { betaR: [0.5, 1.4, 4.6], hR: 0.030, betaM: [9.5, 6.0, 2.2], betaMx: [10.5, 9.0, 7.5], hM: 0.016, g: 0.62, top: 1.20, sun: 10, layers: 0.25, steps: 20 }
+    atmosphere: { betaR: [0.10, 0.20, 0.55], hR: 0.022, betaM: [13, 7.6, 2.5], betaMx: [13.6, 10.4, 7.6], hM: 0.0135, g: 0.55, top: 1.125, sun: 3.4, layers: 0.10, steps: 22 }
   },
   enceladus: { maps: { map: 'enceladus.webp', normal: 'enceladus_n.jpg' }, avg: [0.88, 0.90, 0.92], lunar: 0.15, relief: 0.8, gain: 0.9, sunE: 2.9 },
   uranus: {
     maps: { map: 'uranus.webp' }, avg: [0.50, 0.71, 0.75], gas: true, oblate: 0.977, detail: false, edge: 0.70, sunE: 2.6,
     ring: { range: [1.62, 2.02], texture: uranusRings, gain: 0.5, shadow: false },
-    atmosphere: { betaR: [2.5, 9, 13], hR: 0.0030, betaM: [5, 7, 8], betaMx: [6, 7, 8], hM: 0.0020, g: 0.5, top: 1.016, sun: 7 }
+    atmosphere: { betaR: [2.5, 9, 13], hR: 0.0030, betaM: [5, 7, 8], betaMx: [6, 7, 8], hM: 0.0020, g: 0.5, top: 1.016, sun: 3.2 }
   },
   titania: { maps: { map: 'titania.webp', normal: 'titania_n.jpg' }, avg: [0.35, 0.325, 0.31], lunar: 0.55, relief: 1, gain: 1.0, sunE: 3.5 },
   miranda: { maps: { map: 'miranda.webp', normal: 'miranda_n.jpg' }, avg: [0.38, 0.375, 0.37], lunar: 0.5, relief: 1, gain: 1.0, sunE: 3.5 },
   neptune: {
     maps: { map: 'neptune.webp' }, avg: [0.34, 0.55, 0.72], gas: true, oblate: 0.983, detail: false, edge: 0.72, sunE: 2.6,
-    atmosphere: { betaR: [2.5, 8, 16], hR: 0.0030, betaM: [4, 6, 8], betaMx: [6, 7, 8], hM: 0.0020, g: 0.5, top: 1.016, sun: 7 }
+    atmosphere: { betaR: [2.5, 8, 16], hR: 0.0030, betaM: [4, 6, 8], betaMx: [6, 7, 8], hM: 0.0020, g: 0.5, top: 1.016, sun: 3.2 }
   },
   triton: {
     maps: { map: 'triton.webp', normal: 'triton_n.jpg' }, avg: [0.66, 0.60, 0.57], lunar: 0.3, relief: 0.8, gain: 0.95, sunE: 3.0,
-    atmosphere: { betaR: [0.12, 0.22, 0.4], hR: 0.011, betaM: [0.10, 0.10, 0.11], hM: 0.006, g: 0.5, top: 1.05, sun: 10, layers: 0.4 }
+    atmosphere: { betaR: [0.04, 0.07, 0.13], hR: 0.009, betaM: [0.10, 0.11, 0.13], hM: 0.006, g: 0.74, top: 1.05, sun: 3.6, layers: 0.4 }
   },
   pluto: {
     maps: { map: 'pluto.webp', normal: 'pluto_n.jpg' }, avg: [0.55, 0.45, 0.35], lunar: 0.35, relief: 0.95, gain: 1.0, sunE: 3.1,
-    atmosphere: { betaR: [0.10, 0.22, 0.46], hR: 0.042, betaM: [0.22, 0.30, 0.42], hM: 0.030, g: 0.62, top: 1.17, sun: 10, layers: 0.9, steps: 18 }
+    atmosphere: { betaR: [0.014, 0.032, 0.07], hR: 0.036, betaM: [0.17, 0.25, 0.37], hM: 0.026, g: 0.80, top: 1.17, sun: 3.6, layers: 0.9, steps: 18 }
   },
   charon: { maps: { map: 'charon.webp', normal: 'charon_n.jpg' }, avg: [0.36, 0.345, 0.33], lunar: 0.5, relief: 0.95, gain: 1.0, sunE: 3.4 }
 };

@@ -42,12 +42,12 @@ export class Input extends Emitter {
     surface.addEventListener('wheel', (e) => { this._zoom += Math.sign(e.deltaY) * Math.min(1, Math.abs(e.deltaY) / 60); e.preventDefault(); }, { passive: false });
     document.addEventListener('pointerlockchange', () => {
       const was = this.locked;
-      this.locked = document.pointerLockElement === surface;
+      this.locked = document.pointerLockElement === surface; if (this.locked) this._misses = 0;
       if (was && !this.locked && !this._releasing) this.emit('lockLost');
       this._releasing = false;
       this.emit('lock', this.locked);
     });
-    document.addEventListener('pointerlockerror', () => { this.lockFailed = true; });
+    document.addEventListener('pointerlockerror', () => this._missed());
   }
 
   _typing(e) {
@@ -116,9 +116,12 @@ export class Input extends Emitter {
     if (this.isTouch || this.lockFailed) return;
     try {
       const r = this.surface.requestPointerLock();
-      r?.catch?.(() => { this.lockFailed = true; });
-    } catch { this.lockFailed = true; }
+      r?.catch?.(() => this._missed());
+    } catch { this._missed(); }
   }
+
+  /** Browsers refuse the pointer for a moment after Escape. Only give up, and use dragging, when it keeps failing. */
+  _missed() { const n = performance.now(); if (n - (this._missAt || 0) < 400) return; this._missAt = n; this._misses = (this._misses || 0) + 1; if (this._misses >= 3) this.lockFailed = true; }
 
   unlock() {
     if (document.pointerLockElement) { this._releasing = true; document.exitPointerLock(); }

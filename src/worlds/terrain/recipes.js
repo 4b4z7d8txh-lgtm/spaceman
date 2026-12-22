@@ -8,8 +8,11 @@ function scarp(s, { face, steep = 1.9, talus = 0.62, drop }) {
   if (s <= 0) return 0; const w = face / steep; if (s < w) return -steep * s; const y = -face - (s - w) * talus; return y > -drop + 200 ? y : -smin(face + (s - w) * talus, drop, drop * 0.12);
 }
 
-/** Spurs and gullies that cut into a cliff, wider lower down. u: metres along the edge. */
-const gullies = (nz, u, s, oct) => (nz.ridge(u / 620, s / 3400, oct, 0.55) - 0.55) * smooth(0, 700, s) * 420 + (nz.ridge(u / 170, s / 1300 + 7, Math.max(0, oct - 2), 0.5) - 0.5) * smooth(0, 180, s) * 70;
+/** Spurs and gullies that cut into a cliff. They wander, and fade out on the slope of fallen rock below. u: metres along the edge. */
+function gullies(nz, u, s, oct) {
+  const w = nz.at(u / 1900, s / 1500 + 3) * 0.6, fade = 1 - 0.86 * smooth(300, 1700, s);
+  return ((nz.ridge(u / 1080 + w, s / 4200, oct, 0.5) - 0.5) * smooth(0, 800, s) * 330 + (nz.ridge(u / 265 + w * 2.4, s / 1500 + 7, Math.max(0, oct - 2), 0.5) - 0.5) * smooth(0, 160, s) * 60) * fade;
+}
 
 /** Rolling ground every site shares: amplitude falls with wavelength like real plains. */
 const roll = (f, nz, x, z, amp, wave, gain = 0.48) => amp * nz.fbm(x / wave, z / wave, f.oct(wave), gain);
@@ -56,14 +59,20 @@ export const RECIPES = {
     micro: 'regolith',
     build(f, { seed }) {
       const nz = new Noise(seed), cx = 9400, cz = 14200, R = Math.hypot(cx, cz) - 340;
+      // Three of the nested pits: the wide one whose rim is a short walk away, and two that sank further inside it.
+      const pits = [[cx, cz, R, 620, 1.75, 1480], [13400, 11800, 8600, 420, 1.6, 980], [1500, 19300, 7600, 260, 1.3, 520]];
       f.each((x, z, k) => {
-        const d = Math.hypot(x - cx, z - cz), a = Math.atan2(z - cz, x - cx), u = a * R, edge = nz.fbm(u / 5200, 3, f.oct(5200), 0.5) * 420 * smooth(0, 2500, Math.hypot(x, z)) + nz.at(u / 700, 9) * 46;
-        let s = R - d + edge; const o = f.oct(620); s += gullies(nz, u, s, o); const y = scarp(s, { face: 330, steep: 2.3, talus: 0.60, drop: 2450 });
-        // Inside: a flat floor of old lava with wrinkle ridges. Outside: overlapping flows and curved cracks along the rim.
-        const floor = smooth(-2250, -2440, y), wr = nz.ridge(x / 5200, z / 5200, 4, 0.5); let h = y + floor * (Math.pow(wr, 4) * 70 + roll(f, nz, x, z, 14, 1500));
-        const top = smooth(40, -60, s); h += top * (roll(f, nz, x, z, 9, 900, 0.5) + 5 * smooth(0.02, 0.14, nz.fbm(x / 740 + 5.4, z / 1700 + 0.4, f.oct(740), 0.5)) - 5.5 * Math.exp(-(((s + 170 + nz.at(u / 260, 2) * 26) / 17) ** 2)) - 8 * Math.exp(-(((s + 610 + nz.at(u / 420, 5) * 60) / 34) ** 2)) + (R - d) * -0.006);
-        f.h[k] = h; const st = s > 0 && y > -2380 ? 1 : 0; f.rock[k] = clamp(smooth(8, 60, s) * smooth(900, 60, s) * 0.95 + st * smooth(0.55, 0.85, nz.ridge(u / 170, s / 900, f.oct(170), 0.5)) * 0.7 + top * smooth(0.25, 0.6, nz.fbm(x / 60, z / 60, f.oct(60), 0.6)) * 0.55);
-        f.tone[k] = clamp(0.35 + 0.3 * nz.fbm(x / 1300, z / 1300, f.oct(1300), 0.55) + floor * 0.2); f.third[k] = 0;
+        let y = 0, first = 0, cliff = 0, slope = 0; const o = f.oct(1080);
+        for (let i = 0; i < 3; i++) {
+          const [px, pz, r, face, steep, drop] = pits[i], d = Math.hypot(x - px, z - pz); if (r - d < -2600) { if (!i) first = r - d; continue; }
+          const u = Math.atan2(z - pz, x - px) * r + i * 9100; let q = r - d + nz.fbm(u / 5200, 3 + i, f.oct(5200), 0.5) * 420 * (i ? 1 : smooth(0, 2500, Math.hypot(x, z))) + nz.at(u / 700, 9 + i) * 60; q += gullies(nz, u, q, o); if (!i) first = q;
+          y += scarp(q, { face, steep, talus: 0.58, drop }); const ragged = nz.fbm(u / 420, q / 700, f.oct(420), 0.55) * 420; cliff = Math.max(cliff, smooth(6, 60, q) * smooth(face / steep * 1.9 + 260, face / steep * 0.8, q + ragged)); slope = Math.max(slope, smooth(0, 200, q) * smooth(drop * 2.0, drop * 1.4, q));
+        }
+        // Inside: flat floors of old lava with wrinkle ridges. Outside: overlapping flows and curved cracks along the rim.
+        const s = first, floor = smooth(900, 3200, s) * (1 - slope), wr = nz.ridge(x / 5200, z / 5200, 4, 0.5); let h = y + floor * (Math.pow(wr, 4) * 80 + roll(f, nz, x, z, 16, 1500));
+        const top = smooth(40, -60, s), u0 = Math.atan2(z - cz, x - cx) * R; h += top * (roll(f, nz, x, z, 9, 900, 0.5) + 5 * smooth(0.02, 0.14, nz.fbm(x / 740 + 5.4, z / 1700 + 0.4, f.oct(740), 0.5)) - 5.5 * Math.exp(-(((s + 170 + nz.at(u0 / 260, 2) * 26) / 17) ** 2)) - 8 * Math.exp(-(((s + 610 + nz.at(u0 / 420, 5) * 60) / 34) ** 2)) + (R - Math.hypot(x - cx, z - cz)) * -0.006);
+        f.h[k] = h; f.rock[k] = clamp(cliff + top * smooth(0.25, 0.6, nz.fbm(x / 60, z / 60, f.oct(60), 0.6)) * 0.55 + floor * smooth(0.45, 0.85, wr) * 0.45);
+        f.tone[k] = clamp(0.35 + 0.3 * nz.fbm(x / 1300, z / 1300, f.oct(1300), 0.55) + floor * 0.12 - slope * 0.15); f.third[k] = 0;
       });
       f.craters({ seed, min: 3, max: 420, density: 0.035, fresh: 0.10, clear: 30, keep: (x, z) => { const s = R - Math.hypot(x - cx, z - cz); return s < -260 || s > 5200; } });
     }

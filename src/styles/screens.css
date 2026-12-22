@@ -141,3 +141,9 @@
   .levels label span span { display: none; }
   .title .go { min-height: 46px; } .title .wait { margin-top: .5rem; }
 }
+
+/* Aboard the ship, at a landing site */
+.board { padding: 0 1.4rem 1.4rem; display: grid; gap: 1.2rem; font-size: 1.05rem; line-height: 1.5; }
+.board .row { display: flex; flex-wrap: wrap; gap: 10px; }
+.solo { position: absolute; right: calc(var(--gut) + var(--safe-r)); bottom: calc(22px + var(--safe-b)); pointer-events: auto; }
+.solo .btn { background: rgba(9, 10, 12, .6); }

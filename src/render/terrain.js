@@ -21,7 +21,7 @@ float tapMicro(vec2 p) {
 /** Height at p for a mesh whose squares are c metres wide: detail too small for the mesh is left out. */
 float groundHeight(vec2 p, float c) {
   float r = max(abs(p.x), abs(p.y)), w0 = (1.0 - smoothstep(uT0.z, uT0.w, r)) * (1.0 - smoothstep(uT0.x * 4.0, uT0.x * 10.0, c)), w1 = (1.0 - smoothstep(uT1.z, uT1.w, r)) * (1.0 - smoothstep(uT1.x * 4.0, uT1.x * 10.0, c)), h = 0.0;
-  if (w0 < 1.0) { if (w1 < 1.0) { vec2 e = vec2(uT2.x * uT2.y), q = e * (0.5 - abs(mod(p / e + 0.5, 2.0) - 1.0)); h = tap(tH2, uT2, -q); } if (w1 > 0.0) h = mix(h, tap(tH1, uT1, p), w1); }
+  if (w0 < 1.0) { if (w1 < 1.0) { vec2 e = vec2(uT2.x * uT2.y), q = e * (0.5 - abs(mod(p / e + 0.5, 2.0) - 1.0)); h = tap(tH2, uT2, q); } if (w1 > 0.0) h = mix(h, tap(tH1, uT1, p), w1); }
   if (w0 > 0.0) h = mix(h, tap(tH0, uT0, p), w0);
   float wm = 1.0 - smoothstep(0.35, 1.3, c); if (wm > 0.0) h += tapMicro(p) * uMi.x * wm; return h;
 }`;
@@ -41,8 +41,8 @@ void main() {
 const FRAG = /* glsl */`
 precision highp float; precision highp int;
 ${SKY_GLSL}${SHADOW_GLSL}${SHADE_GLSL}
-uniform sampler2D tN0, tN1, tN2, tM0, tM1, tM2, tMi, tA, tB, tC; uniform vec4 uT0, uT1, uT2, uSc, uPad; uniform vec2 uMi;
-uniform vec3 uA1, uA2, uB1, uB2, uC1, uC2, uRough, uGloss, uEmit, uDn; varying vec3 vP, vW;
+uniform sampler2D tN0, tN1, tN2, tM0, tM1, tM2, tMi, tA, tB, tC; uniform vec4 uT0, uT1, uT2, uSc, uPad; uniform vec2 uMi, uFar;
+uniform vec3 uA1, uA2, uB1, uB2, uC1, uC2, uRough, uGloss, uEmit, uDn, uScanCol; uniform vec4 uScan; varying vec3 vP, vW;
 vec2 dec(vec2 e) { vec2 v = e * 2.0 - 1.0; return v * abs(v) * 3.0; }
 /** A close pattern plus a larger, turned copy that hides the repeat. xy: normal, z: height. */
 vec3 pair(sampler2D t, vec2 p, vec2 dx, vec2 dy, float s) {
@@ -58,6 +58,11 @@ void main() {
   }
   if (w0 > 0.0) { k = 1.0 / (uT0.x * uT0.y); vec4 a = textureGrad(tN0, p * k + 0.5, dx * k, dy * k); s = mix(s, dec(a.xy), w0); n = mix(n, a, w0); m = mix(m, textureGrad(tM0, p * k + 0.5, dx * k, dy * k), w0); }
   float ao = n.z, sun = n.w, steep = dot(s, s);
+  // The widest tile is coarse. Fine relief looks alike at any size, so an enlarged copy (and a turned one) fills in what it leaves out.
+  float ff = (1.0 - w0) * (1.0 - w1) * uFar.y; if (ff > 0.0) {
+    const mat2 R = mat2(0.788, -0.616, 0.616, 0.788); float q = 1.0 / uFar.x, q2 = q / 2.63; vec4 f1 = textureGrad(tMi, p * q, dx * q, dy * q), f2 = textureGrad(tMi, R * p * q2, R * dx * q2, R * dy * q2);
+    s += (dec(f1.xy) + dec(f2.xy) * R * 0.9) * ff; sun *= mix(1.0, f1.w, ff * (1.0 - smoothstep(0.5, 1.6, steep))); ao *= 1.0 - (1.0 - smoothstep(0.0, 0.55, f1.z)) * 0.3 * ff; m.g = clamp(m.g + (f2.z - 0.5) * 0.35 * ff, 0.0, 1.0);
+  }
   // Fine relief underfoot, fading before its repeat could show.
   float fm = uMi.y * (1.0 - smoothstep(130.0, 460.0, dist)); if (fm > 0.0) { vec4 mi = textureGrad(tMi, p / ${MICRO}.0, dx / ${MICRO}.0, dy / ${MICRO}.0); s += dec(mi.xy) * fm; ao *= 1.0 - (1.0 - smoothstep(0.0, 0.55, mi.z)) * 0.35 * fm; sun *= mix(1.0, mi.w, fm * (1.0 - smoothstep(0.5, 1.6, steep))); }
   vec3 N = normalize(vec3(-s.x, 1.0, -s.y));
@@ -84,7 +89,10 @@ void main() {
   if (uPad.z > 0.0) { vec2 v = p - uPad.xy; float l = length(v), an = atan(v.y, v.x), z = exp(-l / uPad.z) * (0.55 + 0.75 * skyNoise(vec2(an * 13.0, l * 0.07))) * uPad.w; alb = mix(alb, mix(uA1, uA2, 0.5) * 1.35, clamp(z, 0.0, 0.75) * (1.0 - wb)); bump *= 1.0 - 0.5 * clamp(z, 0.0, 1.0); }
 
   vec3 nn = normalize(N + bump); sun *= smoothstep(-0.03, 0.06, dot(N, uSunDir)); if (sun > 0.0) sun *= objectShadow(vP, N);
-  gl_FragColor = vec4(throughAir(shadeGround(alb, nn, vW, sun, ao, rough, gloss) + lit, vW), 1.0);
+  vec3 col = shadeGround(alb, nn, vW, sun, ao, rough, gloss) + lit;
+  // Survey pulse sweeping outwards.
+  if (uScan.w > 0.0) { float q = length(p - uScan.xy) - uScan.z, w = fwidth(q); col += uScanCol * uScan.w * (smoothstep(0.10 + w, 0.0, abs(q)) + 0.10 * exp(min(q, 0.0) * 0.22) * step(q, 0.0) * (0.35 + 0.65 * step(0.5, fract(length(p - uScan.xy))))); }
+  gl_FragColor = vec4(throughAir(col, vW), 1.0);
 }`;
 
 /** Runs the workers for one site and resolves with its tiles. step(n) reports finished parts out of 7. */
@@ -120,9 +128,9 @@ export class Terrain {
     this.u = {
       ...day.u, tH0: { value: height(t0) }, tH1: { value: height(t1) }, tH2: { value: height(t2) }, tHm: { value: height(mi) }, uT0: { value: tile(t0) }, uT1: { value: tile(t1) }, uT2: { value: tile(t2) }, uMi: { value: new THREE.Vector2(this.micro, look.microShade ?? this.micro) },
       tN0: { value: slopes(t0, C) }, tN1: { value: slopes(t1, C) }, tN2: { value: slopes(t2, X) }, tM0: { value: masks(t0, C) }, tM1: { value: masks(t1, C) }, tM2: { value: masks(t2, X) }, tMi: { value: slopes(mi, R) }, tA: { value: null }, tB: { value: null }, tC: { value: null },
-      uGrid: { value: new THREE.Vector3(base, N, L) }, uFirst: { value: 0 }, uSc: { value: new THREE.Vector4(A.scale || 2, B.scale || 3, K.scale || 2, 0) }, uPad: { value: new THREE.Vector4(0, 0, look.pad ?? 0, 0) },
+      uGrid: { value: new THREE.Vector3(base, N, L) }, uFar: { value: new THREE.Vector2(t2.cell * 15, look.farDetail ?? 0.75) }, uFirst: { value: 0 }, uSc: { value: new THREE.Vector4(A.scale || 2, B.scale || 3, K.scale || 2, 0) }, uPad: { value: new THREE.Vector4(0, 0, look.pad ?? 0, 0) },
       uA1: { value: c3(A.dark) }, uA2: { value: c3(A.light) }, uB1: { value: c3(B.dark) }, uB2: { value: c3(B.light) }, uC1: { value: c3(K.dark) }, uC2: { value: c3(K.light) },
-      uRough: { value: new THREE.Vector3(A.rough ?? 1, B.rough ?? 1, K.rough ?? 1) }, uGloss: { value: new THREE.Vector3(A.gloss || 0, B.gloss || 0, K.gloss || 0) }, uDn: { value: new THREE.Vector3(A.bump ?? 0.9, B.bump ?? 1, K.bump ?? 0.9) }, uEmit: { value: c3(look.emit || [0, 0, 0]) }
+      uRough: { value: new THREE.Vector3(A.rough ?? 1, B.rough ?? 1, K.rough ?? 1) }, uGloss: { value: new THREE.Vector3(A.gloss || 0, B.gloss || 0, K.gloss || 0) }, uDn: { value: new THREE.Vector3(A.bump ?? 0.9, B.bump ?? 1, K.bump ?? 0.9) }, uEmit: { value: c3(look.emit || [0, 0, 0]) }, uScan: { value: new THREE.Vector4(0, 0, 0, 0) }, uScanCol: { value: new THREE.Vector3(1, 1, 1) }
     };
     const geo = patch(N / 4), max = 16 + 12 * (L - 1); this.slots = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3); this.slots.setUsage(THREE.DynamicDrawUsage); geo.setAttribute('aPatch', this.slots); geo.instanceCount = 0;
     this.mesh = new THREE.Mesh(geo, new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: this.u })); this.mesh.frustumCulled = false; this.object = new THREE.Group(); this.object.add(this.mesh);
@@ -152,7 +160,7 @@ export class Terrain {
   /** Ground height in metres, the same surface the graphics card draws. */
   height(x, z) {
     const r = Math.max(Math.abs(x), Math.abs(z)), [a, b, c] = this.tiles, w = (t) => { const e = Math.min(1, Math.max(0, (r - t.a) / (t.b - t.a))); return 1 - e * e * (3 - 2 * e); }, w0 = w(a), w1 = w(b); let h = 0;
-    if (w0 < 1) { if (w1 < 1) { const e = c.n * c.cell, m = (v) => { let q = (v / e + 0.5) % 2; if (q < 0) q += 2; return (0.5 - Math.abs(q - 1)) * -e; }; h = look(c, m(x), m(z)); } if (w1 > 0) h += (look(b, x, z) - h) * w1; }
+    if (w0 < 1) { if (w1 < 1) { const e = c.n * c.cell, m = (v) => { let q = (v / e + 0.5) % 2; if (q < 0) q += 2; return (0.5 - Math.abs(q - 1)) * e; }; h = look(c, m(x), m(z)); } if (w1 > 0) h += (look(b, x, z) - h) * w1; }
     if (w0 > 0) h += (look(a, x, z) - h) * w0;
     const mi = this.data.micro, n = mi.n, u = x / mi.cell - 0.5, v = z / mi.cell - 0.5, i = Math.floor(u), j = Math.floor(v), f = u - i, g = v - j, i0 = i & (n - 1), j0 = (j & (n - 1)) * n, i1 = (i + 1) & (n - 1), j1 = ((j + 1) & (n - 1)) * n;
     return h + ((mi.h[j0 + i0] * (1 - f) + mi.h[j0 + i1] * f) * (1 - g) + (mi.h[j1 + i0] * (1 - f) + mi.h[j1 + i1] * f) * g) * this.micro;

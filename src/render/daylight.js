@@ -39,7 +39,7 @@ vec3 shadeGround(vec3 alb, vec3 n, vec3 wp, float sun, float ao, float rough, fl
 }`;
 
 const DOME_FRAG = /* glsl */`
-precision highp float; ${SKY_GLSL} uniform vec4 uDisc; uniform vec4 uWisp; uniform vec3 uWispCol; uniform float uTime; varying vec3 vD;
+precision highp float; ${SKY_GLSL} uniform vec4 uDisc; uniform vec4 uWisp; uniform vec3 uWispCol; uniform float uTime, uHigh; varying vec3 vD;
 float fbm(vec2 p) { float s = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { s += a * skyNoise(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p + 7.3; a *= 0.5; } return s; }
 void main() {
   vec3 d = normalize(vD); vec3 c = skyColor(d);
@@ -50,6 +50,7 @@ void main() {
   if (uBank.x > 0.0) {                                    // a bank of fog lying on the sea
     float az = max(dot(normalize(d.xz + 1e-5), uBank.yz), 0.0), top = 0.022 + 0.050 * uBank.x * az + 0.030 * (fbm(vec2(atan(d.z, d.x) * 9.0, 2.0)) - 0.5); c = mix(c, uBankCol, smoothstep(top, top * 0.35, d.y) * smoothstep(0.15, 0.7, az) * 0.92);
   }
+  c *= 1.0 - uHigh * (0.55 + 0.42 * smoothstep(-0.05, 0.45, d.y));                                  // the sky darkens towards space
   float a = dot(d, uSunDir); if (uDisc.x > 0.0 && a > 0.9) { float ang = acos(min(a, 1.0)) / uDisc.x, e = fwidth(ang) + 1e-4; float mu = sqrt(max(0.0, 1.0 - ang * ang)); c += uSunCol * uDisc.y * smoothstep(1.0 + e, 1.0 - e, ang) * (0.45 + 0.55 * mu); }
   gl_FragColor = vec4(c, 1.0);
 }`;
@@ -75,7 +76,7 @@ export class Daylight {
     };
     const r = site.sunRadius ?? 0.267 * D;
     this.discRadius = r;
-    this.domeU = { ...this.u, uDisc: { value: new THREE.Vector4(s.disc === false ? 0 : r, s.discGain ?? 60, 0, 0) }, uWisp: { value: new THREE.Vector4(...(s.wisps || [0, 1, 0.1, 0.5])) }, uWispCol: { value: v3(s.wispColor || [1, 1, 1]) }, uTime: { value: 0 } };
+    this.domeU = { ...this.u, uDisc: { value: new THREE.Vector4(s.disc === false ? 0 : r, s.discGain ?? 60, 0, 0) }, uWisp: { value: new THREE.Vector4(...(s.wisps || [0, 1, 0.1, 0.5])) }, uWispCol: { value: v3(s.wispColor || [1, 1, 1]) }, uTime: { value: 0 }, uHigh: { value: 0 } };
     this.dome = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), new THREE.ShaderMaterial({
       uniforms: this.domeU, side: THREE.BackSide, depthTest: false, depthWrite: false, fragmentShader: DOME_FRAG, blending: this.airless ? THREE.AdditiveBlending : THREE.NormalBlending,
       vertexShader: 'varying vec3 vD; void main() { vD = position; gl_Position = projectionMatrix * vec4(mat3(viewMatrix) * position * 10.0, 1.0); gl_Position.z = gl_Position.w * 0.99999; }'
@@ -112,12 +113,12 @@ wP4 = modelMatrix * wP4; vWP = wP4.xyz; vec2 bD = wP4.xz - uBend.xy; wP4.y -= do
   adopt(root) { root.traverse((o) => { for (const m of [].concat(o.material || [])) if (m.isMeshStandardMaterial) this.lit(m); }); return root; }
 
   /** What the surroundings look like in every direction from one point, for reflections and soft light on hardware. */
-  capture(renderer, scene, far, at, hide = []) {
+  capture(renderer, scene, at, hide = []) {
     const cube = new THREE.WebGLCubeRenderTarget(128, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), cc = new THREE.CubeCamera(0.3, 60000, cube), vis = hide.map((o) => o.visible); hide.forEach((o) => { o.visible = false; });
     const eye = this.u.uEye.value.clone(), bend = this.u.uBend.value.clone(); this.u.uEye.value.copy(at); this.u.uBend.value.x = at.x; this.u.uBend.value.y = at.z; const gain = this.domeU.uDisc.value.x; this.domeU.uDisc.value.x = 0;          // the Sun itself is a direct light
     cc.position.copy(at); const env = scene.environment; scene.environment = null; renderer.setRenderTarget(null);
     const auto = renderer.autoClear; renderer.autoClear = true; const near = cc.children.map((c) => c.layers.mask); cc.children.forEach((c) => c.layers.set(0)); cc.update(renderer, scene); cc.children.forEach((c, i) => { c.layers.mask = near[i]; }); renderer.autoClear = auto;
-    const p = new THREE.PMREMGenerator(renderer), rt = p.fromCubemap(cube.texture); p.dispose(); cube.dispose(); hide.forEach((o, i) => { o.visible = vis[i]; }); this.u.uEye.value.copy(eye); this.u.uBend.value.copy(bend); this.domeU.uDisc.value.x = gain; scene.environment = env; void far;
+    const p = new THREE.PMREMGenerator(renderer), rt = p.fromCubemap(cube.texture); p.dispose(); cube.dispose(); hide.forEach((o, i) => { o.visible = vis[i]; }); this.u.uEye.value.copy(eye); this.u.uBend.value.copy(bend); this.domeU.uDisc.value.x = gain; scene.environment = env;
     this.env?.dispose(); this.env = rt; return rt.texture;
   }
 

@@ -93,16 +93,6 @@ def frame(u, n):
     return u, np.cross(u, n), n
 
 
-def folds(p, c, ax, width, amp, wave, o):
-    """Cloth gathered at a joint: ridges across the limb that wander and fade."""
-    ax = ax / np.sqrt(ax @ ax)
-    s = (p - c) @ ax
-    env = np.exp(-(s / width) ** 2)
-    w = s / wave + noise(p, 7, o) * .85 + noise(p, 15, o + 3) * .25
-    f = 1 - np.abs(np.sin(w * np.pi)) ** .75
-    return -amp * env * f * (.45 + .75 * np.clip(noise(p, 5, o + 9) + .6, 0, 1.3))
-
-
 def groove(x, w, d):
     return d * np.exp(-(x / w) ** 2)
 
@@ -119,7 +109,7 @@ def suit(p, detail=True):
     # Pressure garment with its white cover.
     torso = box(p, V(0, 1.335, -.008), (.205, .205, .142), .115)
     torso = smin(torso, ell(p, V(0, 1.385, .022), (.212, .19, .158)), .07)
-    waist = ell(p, V(0, 1.095, -.002), (.186, .15, .152))
+    waist = ell(p, V(0, 1.095, -.002), (.194, .155, .158))
     hips = ell(p, V(0, .968, -.006), (.206, .135, .164))
     body = smin(smin(torso, waist, .07), hips, .06)
     leg = smin(cone(m, HIP, KNEE, .124, .104), cone(m, KNEE, V(.149, .20, -.008), .104, .088), .03)
@@ -135,7 +125,7 @@ def suit(p, detail=True):
         a_near = arm[near] < .03
         l_near = leg[near] < .03
         d = np.zeros(len(q), np.float32)
-        for sel, items in ((a_near, ((E, up + lo, .085, .0095, .034, 1), (S + up * .30, up, .06, .0050, .040, 2), (W - lo * .22, lo, .055, .0060, .026, 3), (E + lo * .42, lo, .05, .0045, .040, 7))),
+        for sel, items in ((a_near, ((E, up + lo, .085, .0095, .034, 1), (S + up * .30, up, .06, .0046, .038, 2), (W - lo * .22, lo, .055, .0060, .026, 3), (E + lo * .42, lo, .05, .0045, .040, 7))),
                            (l_near, ((KNEE, th + sh, .100, .0105, .040, 4), (HIP + th * .20, th, .085, .0070, .048, 5), (V(.147, .255, -.005), sh, .075, .0085, .030, 6), (HIP + th * .62, th, .07, .0045, .05, 8)))):
             if sel.any():
                 for c, ax_, w_, a_, l_, k_ in items:
@@ -147,20 +137,18 @@ def suit(p, detail=True):
                     d += s2
         b_near = ~a_near & ~l_near | (body[near] < .02)
         d += np.where(b_near, folds_at(q, q, V(0, 1.115, 0), V(0, 1, 0), .075, .0095, .036, 21), 0)
-        crease = 1 - np.abs(noise(q, 6.5, 31)) * 1.5
-        d -= .0042 * np.clip(crease, 0, 1) ** 3 + .0016 * noise(q, 17, 40)
+        crease = 1 - np.abs(noise(q, 6.5, 31)) * 1.6
+        d += .0034 * np.clip(crease, 0, 1) ** 4 - .0030 * noise(q, 4.2, 35) - .0011 * noise(q, 17, 40)
         # Sewn seams with a line of stitches.
-        t_a = np.clip(((mq - S) @ up) / (up @ up), 0, 1)
         for t0 in (.36, .505):
             x = ((mq - S) @ up) / np.sqrt(up @ up) - t0 * np.sqrt(up @ up)
             d += np.where(a_near, groove(x, .0022, .0022), 0)
-        for t0 in (.30, .40):
+        for t0 in (.545, .625):
             x = ((mq - HIP) @ th) / np.sqrt(th @ th) - t0 * np.sqrt(th @ th)
             d += np.where(l_near, groove(x, .0024, .0024), 0)
         d += np.where(l_near & (np.abs(mq[:, 0] - (HIP[0] + (HIP[1] - mq[:, 1]) * .07) - .095) < .03), groove(mq[:, 2] - .004, .0022, .0018), 0)
         d += np.where(b_near & (q[:, 1] < 1.62), groove(np.abs(q[:, 0]) - .118, .0024, .0020), 0) * (q[:, 2] > 0)
         soft[near] += d
-        del t_a
     parts.append((soft, FAB))
     # Reinforced knees, elbows and seat.
     k = ell(m, KNEE + V(0, .004, .075), (.078, .118, .062))
@@ -173,7 +161,7 @@ def suit(p, detail=True):
     parts.append((np.where(arm < .04, np.maximum(soft - .0018, np.abs(t - .432) * .307 - .021), 1), BAND))
     th = KNEE - HIP
     t = ((m - HIP) @ th) / (th @ th)
-    parts.append((np.where(leg < .04, np.maximum(soft - .0018, np.abs(t - .35) * .426 - .020), 1), BAND))
+    parts.append((np.where(leg < .04, np.maximum(soft - .0018, np.abs(t - .585) * .426 - .013), 1), BAND))
     # Webbing belt.
     parts.append((np.maximum(np.minimum(body, 1) - .0075, np.abs(p[:, 1] - 1.168) - .014), GREY))
 
@@ -187,7 +175,7 @@ def suit(p, detail=True):
     boot = smin(shaft, foot, .05)
     boot = np.maximum(boot, f[:, 1] - .262)
     if detail:
-        boot = boot + folds(f, V(0, .135, .02), V(0, 1, .35), .045, .006, .026, 51) * (np.abs(boot) < .05) + groove(f[:, 1] - .052, .003, .003) - .0010 * noise(p, 20, 55)
+        boot = boot + folds_at(f, f, V(0, .135, .02), V(0, 1, .35), .045, .006, .026, 51) * (np.abs(boot) < .05) + groove(f[:, 1] - .052, .003, .003) - .0010 * noise(p, 20, 55)
         strap = np.maximum(boot - .005, np.abs(f[:, 1] - .150 - f[:, 2] * .5) - .013)
         parts.append((strap, DARK))
         parts.append((np.maximum(boot - .004, np.abs(f[:, 1] - .252) - .009), GREY))
@@ -224,7 +212,7 @@ def suit(p, detail=True):
     g = smin(g, smin(cone(m, a, b, .0185, .0162), cone(m, b, c, .0162, .0135), .008), .012)
     tips = np.minimum(tips, cone(m, b + (c - b) * .3, c, .0168, .0141))
     if detail:
-        g = g + (folds(m, W + u * .112, u, .014, .0028, .011, 61) + folds(m, W + u * .036, u, .016, .0040, .013, 63)) * (np.abs(g) < .03)
+        g = g + (folds_at(m, m, W + u * .112, u, .014, .0030, .011, 61) + folds_at(m, m, W + u * .036, u, .016, .0042, .013, 63)) * (np.abs(g) < .03)
     parts.append((g, FAB))
     parts.append((tips, GRIP))
     inner = ((m - W) @ w) - .012
@@ -327,12 +315,18 @@ def suit(p, detail=True):
 
 
 def folds_at(pn, p, c, ax, width, amp, wave, o):
+    """Cloth gathered at a joint: soft rolls with sharp creases between them, half regular and half wandering."""
     ax = ax / np.sqrt(ax @ ax)
-    s = (p - c) @ ax
+    r = p - c
+    s = r @ ax
     env = np.exp(-(s / width) ** 2)
-    w = s / wave + noise(pn, 7, o) * .85 + noise(pn, 15, o + 3) * .25
-    f = 1 - np.abs(np.sin(w * np.pi)) ** .75
-    return -amp * env * f * (.45 + .75 * np.clip(noise(pn, 5, o + 9) + .6, 0, 1.3))
+    w = s / wave + noise(pn, 6, o) * 1.15 + noise(pn, 14, o + 3) * .30
+    regular = np.abs(np.sin(w * np.pi)) ** .8
+    across = pn - c - ((pn - c) @ ax)[:, None] * ax
+    q = across * 7.5 + s[:, None] * ax * (.62 / wave)
+    loose = np.clip(np.abs(noise(q, 1, o + 21)) * 1.5, 0, 1.15) ** .85
+    f = regular * (.30 + .45 * np.clip(noise(pn, 4, o + 9) + .7, 0, 1.2)) + loose * .75
+    return amp * env * (.55 - f)
 
 
 def catmull(pts, k):
@@ -421,7 +415,8 @@ def weights(v, mat):
     hips = ell(v, V(0, .968, -.006), (.206, .135, .164))
     arm = np.minimum(np.minimum(cone(m, S, E, .100, .083), cone(m, E, W, .083, .066)), seg(m, W, W + lo * .2)[0] - .05)
     rigid = np.isin(mat, [HARD, PANEL, SHELL, LAMP]) & (y > 1) | (y > 1.60) | (v[:, 2] < -.165) & (y > 1.0) & (np.abs(v[:, 0]) < .30)
-    a = ss(-.055, .075, (m - S) @ up) * ss(.035, -.030, arm - torso) * ~rigid
+    legs = np.minimum(cone(m, HIP, KNEE, .124, .104), cone(m, KNEE, ANKLE, .104, .09))
+    a = ss(-.055, .075, (m - S) @ up) * ss(.035, -.030, arm - np.minimum(np.minimum(torso, hips), legs)) * ~rigid
     f = ss(-.055, .055, (m - E) @ (up + lo) / np.sqrt((up + lo) @ (up + lo)))
     h = ss(-.018, .018, (m - W) @ lo)
     l = ss(-.070, .095, (m - HIP) @ th) * ss(1.03, .93, y) * ~rigid * (1 - a)
@@ -437,7 +432,6 @@ def weights(v, mat):
         w[:, i], w[:, i + 1], w[:, i + 2] = a * g * (1 - f), a * g * f * (1 - h), a * g * f * h
     for i, g in ((9, left), (12, 1 - left)):
         w[:, i], w[:, i + 1], w[:, i + 2] = l * g * (1 - k), l * g * k * (1 - fo), l * g * k * fo
-    del hips
     ix = np.argsort(-w, 1)[:, :4]
     ww = np.take_along_axis(w, ix, 1)
     ww /= ww.sum(1, keepdims=True)

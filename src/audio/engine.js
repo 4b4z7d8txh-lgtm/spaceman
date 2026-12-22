@@ -199,6 +199,8 @@ export class AudioEngine {
       case 'arrive': B({ dur: 2.4, gain: 0.26, kind: 'pink', freq: 1300, glide: 0.12, q: 0.7, attack: 0.03, wet: 0.4 }); T(110, { dur: 2.2, gain: 0.2, glide: 0.5 }); break;
       case 'thunder': { const d = o.delay || 0; B({ at: d, dur: 3.6, gain: 0.7, kind: 'brown', type: 'lowpass', freq: 420, glide: 0.18, attack: 0.05, wet: 0.5 }); B({ at: d + 0.3, dur: 2.6, gain: 0.4, kind: 'brown', type: 'lowpass', freq: 200, glide: 0.3, wet: 0.5 }); break; }
       case 'crack': B({ dur: 0.5, gain: 0.35, kind: 'crackle', freq: 700, q: 0.4 }); T(70, { dur: 0.8, gain: 0.2, glide: 0.6 }); break;
+      case 'hop': B({ dur: 0.16, gain: 0.10, kind: 'pink', freq: 420, glide: 1.8, q: 0.6 }); break;
+      case 'lamp': T(880, { dur: 0.05, gain: 0.03 }); B({ dur: 0.03, gain: 0.05, freq: 2400, q: 2 }); break;
       case 'splash': B({ dur: 0.5, gain: 0.12, freq: 900, glide: 0.4, q: 0.5 }); break;
     }
   }

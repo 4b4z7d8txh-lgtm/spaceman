@@ -55,7 +55,7 @@ function solarCanvas() {
 export class Ship {
   constructor() {
     const o = this.object = new THREE.Group();
-    const M = { white: MAT.whitePlain(), black: MAT.black(), dark: MAT.dark(), steel: MAT.steel(), gold: MAT.gold(), silver: MAT.silver(), glass: MAT.glass(), nozzle: MAT.nozzle(), grey: MAT.grey() };
+    const M = { white: MAT.whitePlain(), black: MAT.black(), dark: MAT.dark(), steel: MAT.steel(), gold: MAT.gold(), goldDull: MAT.goldDull(), silver: MAT.silver(), glass: MAT.glass(), nozzle: MAT.nozzle(), grey: MAT.grey() };
     const skin = canvasTexture(capsuleSkin());
     const skinN = canvasTexture(normalCanvas(capsuleSkin(), 0.8), { srgb: false });
     M.skin = new THREE.MeshStandardMaterial({ map: skin, normalMap: skinN, roughness: 0.55, metalness: 0.02 });
@@ -141,7 +141,7 @@ export class Ship {
       k.cyl(M.white, 0.085, 0.10, L * 0.62, 0, -L * 0.31, 0, { seg: 16 }); k.cyl(M.steel, 0.055, 0.055, L * 0.42, 0, -L * 0.80, 0, { seg: 14 });
       k.torus(M.dark, 0.105, 0.03, 0, -L * 0.62, 0, { seg: 16 });
       const leg = k.build(); hinge.add(leg);
-      const fk = new Kit(); fk.lathe(M.gold, [[0.03, 0.12], [0.16, 0.09], [0.42, 0.02], [0.46, 0.0], [0.44, -0.03], [0.02, -0.05]], 28); fk.sphere(M.steel, 0.09, 0, 0.1, 0, { seg: 14 });
+      const fk = new Kit(); fk.lathe(M.goldDull, [[0.03, 0.12], [0.16, 0.09], [0.42, 0.02], [0.46, 0.0], [0.44, -0.03], [0.02, -0.05]], 28); fk.sphere(M.steel, 0.09, 0, 0.1, 0, { seg: 14 });
       const foot = fk.build(); foot.position.y = -L; hinge.add(foot);
       const struts = [];
       for (const s of [-1, 1]) { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 1, 10), M.steel); m.castShadow = true; m.receiveShadow = true; root.add(m); struts.push({ m, from: new THREE.Vector3(s * 0.62, SM_Y + 0.12, SM_R - 0.14) }); }

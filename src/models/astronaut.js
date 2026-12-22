@@ -10,7 +10,7 @@ const _m = new THREE.Matrix4(), _x = v(), _y = v(), _z = v();
 
 /** Rotation that carries one direction and a reference across it onto another pair. */
 function carry(out, d0, f0, d1, f1) {
-  const q = (d, f) => { _y.copy(d).normalize(); _x.crossVectors(f, _y).normalize(); _z.crossVectors(_y, _x); return new THREE.Quaternion().setFromRotationMatrix(_m.makeBasis(_x, _y, _z)); };
+  const q = (d, f) => { _y.copy(d).normalize(); _x.crossVectors(_y, f).normalize(); _z.crossVectors(_x, _y); return new THREE.Quaternion().setFromRotationMatrix(_m.makeBasis(_x, _y, _z)); };
   const a = q(d0, f0), b = q(d1, f1); return out.copy(b).multiply(a.invert());
 }
 

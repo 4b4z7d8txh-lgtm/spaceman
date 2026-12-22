@@ -25,7 +25,7 @@ void main() {
   if (w.z > 0.02) { vec3 t = textureGrad(tB, p.xy, dx.xy, dy.xy).rgb; bump += w.z * vec3(t.x * 2.0 - 1.0, t.y * 2.0 - 1.0, 0.0); h += w.z * t.z; }
   vec3 n = normalize(N + bump * uRk.y); float up = (vP.y - vI.y) / max(vI.z, 0.01);                    // 0 at the ground, 1 at the top
   vec3 alb = mix(uB1, uB2, clamp(h * 0.75 + vI.w * 0.5 - 0.1, 0.0, 1.0)) * (0.55 + 0.9 * h) * (0.82 + 0.36 * vI.w);
-  float dust = clamp(smoothstep(0.45, 0.95, N.y + (h - 0.5) * 0.7) * uRk.z + smoothstep(0.22, 0.0, up) * 0.75, 0.0, 1.0); alb = mix(alb, uDust, dust);
+  float dust = clamp(smoothstep(0.45, 0.95, N.y + (h - 0.5) * 0.7) * uRk.z + smoothstep(0.20, 0.0, up) * 0.32, 0.0, 1.0); alb = mix(alb, uDust, dust);
   float ao = smoothstep(-0.25, 0.55, up) * 0.65 + 0.35, sun = objectShadow(vP, N) * smoothstep(-0.02, 0.08, dot(N, uSunDir)) * vI.x;
   gl_FragColor = vec4(throughAir(shadeGround(alb, n, vW, sun * smoothstep(0.02, 0.30, h + 0.12), ao, uRk.w, 0.0), vW), 1.0);
 }`;

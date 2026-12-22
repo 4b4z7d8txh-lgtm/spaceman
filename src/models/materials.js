@@ -62,6 +62,7 @@ export const MAT = {
   nozzle: () => std({ color: 0x54504b, roughness: 0.34, metalness: 0.92, side: THREE.DoubleSide }),
   nozzleHot: () => std({ color: 0x3c3531, roughness: 0.5, metalness: 0.8, side: THREE.DoubleSide }),
   gold: () => std({ color: 0xe2ab55, roughness: 0.34, metalness: 0.9, normalMap: foilNormal(), normalScale: new THREE.Vector2(1.3, 1.3) }),
+  goldDull: () => std({ color: 0xa87f45, roughness: 0.66, metalness: 0.75, normalMap: foilNormal(), normalScale: new THREE.Vector2(0.8, 0.8) }),
   silver: () => std({ color: 0xb9bcc0, roughness: 0.28, metalness: 0.95, normalMap: foilNormal(), normalScale: new THREE.Vector2(0.75, 0.75) }),
   glass: () => std({ color: 0x0a0d12, roughness: 0.08, metalness: 0.2 }),
   lampWarm: (k = 40) => { const m = new THREE.MeshBasicMaterial(); m.color.setRGB(1 * k, 0.86 * k, 0.66 * k); return m; },

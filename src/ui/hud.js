@@ -30,7 +30,7 @@ export class Hud {
     app.ui.layer.append(this.el);
     this.offs.push(bus.on('setting:telemetry', (v) => { this.tele.hidden = !v; }), bus.on('card', () => this._counts()), bus.on('logged', () => this._log()), bus.on('reset', () => this._counts()));
     this._counts(); this._log();
-    requestAnimationFrame(() => this.el.classList.add('on'));
+    requestAnimationFrame(() => { if (this._on !== false) this.el.classList.add('on'); });
   }
 
   place(world, sub = '', coord = '') { this.world.textContent = world; this.sub.textContent = sub; if (coord !== this._c) { this._c = coord; this.coord.textContent = coord; } }
@@ -78,7 +78,10 @@ export class Hud {
   }
   /** Call after updating all markers: removes those not refreshed this frame and hides labels that would collide. Earlier marks win. */
   sweep() {
-    const taken = this._taken ||= []; taken.length = 0;
+    const taken = this._taken ||= [], now = performance.now(); taken.length = 0;
+    // Labels also keep clear of the instruments. Their outlines are measured once a second.
+    if (now - (this._zt || 0) > 1000) { this._zt = now; this._zones = [this.el.querySelector('.place'), this.tools, this.compass, this.gaugeBox, this.tele, this.actions].filter((e) => e && !e.hidden).map((e) => e.getBoundingClientRect()).filter((r) => r.width && r.height).map((r) => [r.left - 4, r.right + 4, r.top - 4, r.bottom + 4]); }
+    taken.push(...this._zones || []);
     for (const [id, m] of this.markers) {
       if (!m.seen) { m.el.remove(); this.markers.delete(id); continue; } m.seen = false; if (!m.vis) continue;
       const w = 26 + Math.max(m.name.textContent.length * 9.2, m.note.textContent.length * 7.4), x0 = m.side ? m.x - w : m.x - 8, x1 = m.side ? m.x + 8 : m.x + w, y0 = m.y - 18, y1 = m.y + 18;
@@ -96,16 +99,21 @@ export class Hud {
     const fade = (x) => Math.max(0, 1 - Math.pow(Math.abs(x - mid) / (w * 0.5), 3)); const accent = getComputedStyle(this.el).getPropertyValue('--accent').trim() || '#9dbbd8';
     g.textAlign = 'center'; g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = 4;
     for (let d = 0; d < 360; d += 15) { let r = ((d - heading + 540) % 360) - 180; if (Math.abs(r) > span / 2) continue; const x = mid + r * px, big = d % 45 === 0; g.globalAlpha = fade(x) * (big ? 0.95 : 0.45); g.fillStyle = '#ece8e1'; if (big) { g.font = `${d % 90 ? 12 : 14}px B612, sans-serif`; g.fillText(BEARINGS[d / 45], x, 13); } g.fillRect(x - 0.5, 18, 1, big ? 7 : 4); }
+    const texts = this._texts ||= []; texts.length = 0;
     for (const p of pins) {
       let r = ((p.bearing - heading + 540) % 360) - 180; const out = Math.abs(r) > span / 2 - 4; if (out && !p.always) continue; r = Math.max(-span / 2 + 4, Math.min(span / 2 - 4, r)); const x = mid + r * px; g.globalAlpha = p.done ? 0.5 : 1; g.fillStyle = p.done ? '#b9b4ab' : accent;
       g.beginPath(); g.moveTo(x, 20); g.lineTo(x + 4.5, 25.5); g.lineTo(x, 31); g.lineTo(x - 4.5, 25.5); g.closePath(); if (p.done) { g.strokeStyle = '#b9b4ab'; g.lineWidth = 1.2; g.stroke(); } else g.fill();
-      if (Math.abs(r) < 16) { g.font = '11.5px B612, sans-serif'; g.fillStyle = '#ece8e1'; g.fillText(p.dist, x, 43); }
+      if (Math.abs(r) < 24) texts.push([Math.abs(r), x, p.dist, g.globalAlpha]);
     }
+    // Distances for the pins nearest the middle, as long as they do not run into each other.
+    texts.sort((a, b) => a[0] - b[0]); g.font = '11.5px B612, sans-serif'; g.fillStyle = '#ece8e1'; texts.forEach((t, i) => { t.w = g.measureText(t[2]).width / 2 + 5; if (texts.slice(0, i).some((o) => o.ok && Math.abs(o[1] - t[1]) < o.w + t.w)) return; t.ok = true; g.globalAlpha = t[3]; g.fillText(t[2], t[1], 43); });
     g.globalAlpha = 1; g.fillStyle = '#ece8e1'; g.fillRect(mid - 0.75, 17, 1.5, 9);
   }
 
   accent(color) { this.el.style.setProperty('--accent', color); this.app.ui.root.style.setProperty('--accent', color); }
-  show(on) { this.el.classList.toggle('on', on); }
+  show(on) { this._on = on; this.el.classList.toggle('on', on); }
+  /** Only the place name and the menu, for shots where the instruments would be in the way. */
+  quiet(on) { this.el.classList.toggle('quiet', on); }
   dispose() { this.offs.forEach((f) => f()); this.el.remove(); }
 }
 

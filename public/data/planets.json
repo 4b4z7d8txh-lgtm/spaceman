@@ -287,7 +287,192 @@
           }
         }
       ],
-      "cards": []
+      "cards": [
+        {
+          "id": "moon-eagle",
+          "title": "The first footsteps",
+          "category": "History and Missions",
+          "rarity": "rare",
+          "wow": ["2 h 31 min","outside on the first moonwalk"],
+          "explorer": "Neil Armstrong and Buzz Aldrin landed here on 20 July 1969. They were the first people to walk on another world. This is the bottom half of their lander, Eagle. The top half was the rocket that took them home.",
+          "scientist": "Apollo 11’s lunar module Eagle touched down at 20:17 UTC on 20 July 1969. Armstrong and Aldrin collected [[21.5 kg]] of rock and soil while Michael Collins stayed in lunar orbit. The descent stage served as the launch pad for the ascent stage and is still standing where they left it.",
+          "source": "NASA, Apollo 11 Mission Overview",
+          "hint": "Look for a golden shape near the landing spot at Tranquility Base.",
+          "find": {"in":"surface","site":"tranquility","at":[-70,90],"name":"Eagle","prop":"descentStage","turn":262,"up":4.2,"reach":0.6},
+          "alt": "The gold and black descent stage of Eagle on a grey plain under a black sky."
+        },
+        {
+          "id": "moon-reflector",
+          "title": "A mirror for lasers",
+          "category": "Size and Distance",
+          "rarity": "common",
+          "wow": ["[[3.8 cm]]","farther from Earth every year"],
+          "explorer": "Scientists on Earth still fire lasers at this mirror. The light comes back in about two and a half seconds. The timing shows that the Moon is slowly moving away from us, about as fast as your fingernails grow.",
+          "scientist": "This tray holds 100 silica corner cubes, which return light to where it came from. Timing laser pulses from observatories gives the distance to within a few millimetres today. Tides raised on Earth feed energy into the Moon’s orbit, so it recedes by about [[3.8 cm]] a year.",
+          "source": "NASA Goddard, Lunar Laser Ranging",
+          "hint": "It sits on the ground a short walk from Eagle.",
+          "find": {"in":"surface","site":"tranquility","at":[-84,72],"name":"Laser mirror","prop":"reflector","turn":268,"up":0.9},
+          "alt": "A tilted tray of round glass mirrors on lunar soil."
+        },
+        {
+          "id": "moon-quakes",
+          "title": "Listening for moonquakes",
+          "category": "Geology",
+          "rarity": "common",
+          "wow": ["Over 12,000","moonquakes and impacts recorded by Apollo"],
+          "explorer": "This box could feel the ground shake. It found that the Moon has quakes too! Some start deep inside. Others happen when space rocks hit the ground.",
+          "scientist": "Apollo 11’s seismometer worked for three weeks. Later stations listened until 1977. They found deep quakes about [[900 km]] down that follow the tides, rare shallow quakes up to about magnitude 5, and meteoroid strikes. The records also revealed a small, partly molten core.",
+          "source": "NASA, Apollo Passive Seismic Experiment",
+          "hint": "Look for two dark blue solar panels near Eagle.",
+          "find": {"in":"surface","site":"tranquility","at":[-98,84],"name":"Moonquake detector","prop":"psep","turn":20,"up":1.5,"hidden":true},
+          "alt": "A gold box with two solar panel wings on the lunar surface."
+        },
+        {
+          "id": "moon-mare",
+          "title": "Seas without water",
+          "category": "Geology",
+          "rarity": "common",
+          "wow": ["17%","of the Moon is covered by dark lava plains"],
+          "explorer": "The dark patches on the Moon are called seas, but they never held water. They are old lava. It flowed out of the ground, filled huge craters and set hard.",
+          "scientist": "Lunar maria are floods of basalt, mostly erupted between about 3.9 and 3.1 billion years ago into giant impact basins. Nearly all lie on the near side, where the crust is thinner. The titanium-rich basalts from Tranquility are 3.6 to 3.9 billion years old.",
+          "source": "NASA, Moon Facts; Lunar and Planetary Institute",
+          "hint": "Find a dark plain from orbit.",
+          "find": {"in":"orbit","at":[8.5,31],"name":"Sea of Tranquility"},
+          "alt": "The dark, smooth Sea of Tranquility seen from orbit."
+        },
+        {
+          "id": "moon-challenger",
+          "title": "The last visitors",
+          "category": "History and Missions",
+          "rarity": "common",
+          "wow": ["75 hours","on the surface, the longest Apollo stay"],
+          "explorer": "Gene Cernan and Harrison Schmitt lived here for three days in December 1972. They were the last Apollo crew. Harrison was the first scientist to work on the Moon. He studied rocks for a living.",
+          "scientist": "Apollo 17’s lunar module Challenger landed on 11 December 1972. In three moonwalks lasting 22 hours in total, Cernan and geologist Harrison Schmitt collected [[110.5 kg]] of samples, the most of any mission. Ronald Evans mapped the Moon from orbit.",
+          "source": "NASA, Apollo 17 Mission Overview",
+          "hint": "Walk north-west from the ship at Taurus-Littrow.",
+          "find": {"in":"surface","site":"taurus","at":[-210,140],"name":"Challenger","prop":"descentStage","turn":270,"options":{"seed":9},"up":4.2,"reach":0.6},
+          "alt": "Challenger’s descent stage and a flag in the Taurus-Littrow valley."
+        },
+        {
+          "id": "moon-rover",
+          "title": "A car on the Moon",
+          "category": "History and Missions",
+          "rarity": "common",
+          "wow": ["[[35.7 km]]","driven by Apollo 17 in three days"],
+          "explorer": "Astronauts drove this electric car across the valley. It folded up to fit on the side of the lander. Its wheels are woven from metal wire. It is still parked where they left it.",
+          "scientist": "The Lunar Roving Vehicle weighed [[210 kg]] on Earth and could carry more than twice that. Each wheel had its own small electric motor and a tyre of zinc-coated steel mesh. Cernan parked it here so that its camera could film the lift-off.",
+          "source": "NASA NSSDCA, The Apollo Lunar Roving Vehicle",
+          "hint": "Follow the wheel tracks near the ship.",
+          "find": {"in":"surface","site":"taurus","at":[-82,92],"name":"Lunar rover","prop":"lrv","turn":110,"up":2.2,"reach":0.2},
+          "alt": "The Apollo 17 lunar rover parked on grey soil."
+        },
+        {
+          "id": "moon-massif",
+          "title": "A mountain in minutes",
+          "category": "Geology",
+          "rarity": "rare",
+          "wow": ["[[2.3 km]]","from the valley floor to the top"],
+          "explorer": "This mountain is over 2 kilometres high. It was pushed up in minutes when a giant space rock hit the Moon. On Earth, mountains like this take millions of years to grow.",
+          "scientist": "South Massif is a block of the ring thrown up by the Serenitatis impact, probably about 3.9 billion years ago. The pale apron at its foot is an avalanche. Debris from Tycho, a crater [[2,200 km]] away, may have set it off about 108 million years ago.",
+          "theory": "The link between the avalanche and Tycho is a leading idea, not yet proven.",
+          "source": "NASA, Apollo 17 Preliminary Science Report; LROC",
+          "hint": "Find the marker with the best view of the big mountain.",
+          "find": {"in":"surface","site":"taurus","at":[36,-58],"name":"South Massif view","view":[231,7,38]},
+          "alt": "The rounded grey slope of South Massif against a black sky."
+        },
+        {
+          "id": "moon-earth",
+          "title": "Earth stands still",
+          "category": "Size and Distance",
+          "rarity": "rare",
+          "wow": ["[[384,400 km]]","average distance to Earth"],
+          "explorer": "Look up at Earth. It never rises or sets here. The Moon always keeps the same side towards us, so Earth stays in one place in the sky. Every person you know lives on that blue dot.",
+          "scientist": "The Moon turns once per orbit, every 27.3 days, so Earth hangs almost fixed above any near-side site and only wobbles by a few degrees. It appears nearly four times wider than the Moon does from Earth and goes through phases opposite to the Moon’s.",
+          "source": "NASA, Earth’s Moon: Tidal Locking",
+          "hint": "Find a marker at Taurus-Littrow and look up.",
+          "find": {"in":"surface","site":"taurus","at":[-24,18],"name":"Look up at Earth","view":[240,53.8,6.5]},
+          "alt": "A half-lit Earth hanging in a black sky."
+        },
+        {
+          "id": "moon-silence",
+          "title": "Footprints that last",
+          "category": "Atmosphere",
+          "rarity": "common",
+          "wow": ["10 trillion times","thinner than the air at sea level"],
+          "explorer": "The Moon has almost no air. There is no wind, no rain and no sound. A footprint here can last for millions of years. Turn around and look at yours.",
+          "scientist": "Fewer than a million atoms fill each cubic centimetre above the lunar surface, against about 10 million trillion in the air at sea level on Earth. Such a gas is called an exosphere: its atoms rarely collide. Only micrometeorites wear prints away, about a millimetre per million years.",
+          "source": "NASA, The Moon’s Atmosphere (LADEE)",
+          "hint": "Use the survey pulse near the ship at Taurus-Littrow.",
+          "find": {"in":"surface","site":"taurus","at":[22,34],"name":"Untouched dust","hidden":true},
+          "alt": "Boot prints in fine grey dust, sharply lit from the side."
+        },
+        {
+          "id": "moon-station",
+          "title": "A science station",
+          "category": "History and Missions",
+          "rarity": "common",
+          "wow": ["Until 1977","Apollo’s instruments kept sending data"],
+          "explorer": "The astronauts set up this small science station. It worked for years after they went home. One part measured heat from inside the Moon. Another counted tiny space rocks.",
+          "scientist": "Apollo 17’s ALSEP ran on heat from decaying plutonium, not sunlight, so it worked through the two-week lunar night. Heat-flow probes, a gravimeter, a dust detector and a gas analyser reported to Earth until all the stations were switched off on 30 September 1977.",
+          "source": "NASA, Apollo Lunar Surface Experiments Package",
+          "hint": "It lies beyond Challenger, joined together by flat cables.",
+          "find": {"in":"surface","site":"taurus","at":[-372,176],"name":"Science station","prop":"alsep","turn":90,"up":1.8,"reach":0.4,"hidden":true},
+          "alt": "Apollo science instruments joined by ribbon cables."
+        },
+        {
+          "id": "moon-orange",
+          "title": "Orange soil",
+          "category": "Geology",
+          "rarity": "legendary",
+          "wow": ["3.5 billion years","age of the orange glass beads"],
+          "explorer": "Harrison Schmitt looked down and saw orange soil. It is made of tiny glass beads, each smaller than a grain of sand. A fountain of lava once sprayed them high above the Moon.",
+          "scientist": "Soil from the rim of Shorty Crater holds beads of volcanic glass about [[0.04 mm]] wide. They froze in flight during a gas-driven fire fountain about 3.5 billion years ago. In 2008 researchers measured water trapped inside them, proof that the lunar interior was never completely dry.",
+          "source": "NASA, Apollo 17 sample 74220; Saal et al., Nature (2008)",
+          "hint": "Search the Taurus-Littrow region from orbit with a survey pulse.",
+          "find": {"in":"orbit","at":[20.3,30.4],"name":"Shorty Crater","hidden":true},
+          "alt": "Orange volcanic soil beside grey soil on a crater rim."
+        },
+        {
+          "id": "moon-ice",
+          "title": "Ice in the dark",
+          "category": "Life and Habitability",
+          "rarity": "rare",
+          "wow": ["[[-247 C]]","measured in Hermite Crater"],
+          "explorer": "Some deep craters near the poles never see sunlight. They are among the coldest places we know. Ice is hiding there. One day astronauts might drink it, or turn it into rocket fuel.",
+          "scientist": "Permanently shadowed craters trap water ice. In 2009 NASA crashed a rocket stage into Cabeus Crater and found about 5% water by mass in the plume. Water could give crews drinking water, oxygen and hydrogen fuel, so several nations plan to land near the south pole.",
+          "source": "NASA, LCROSS and LRO Diviner results",
+          "hint": "Fly over the south pole.",
+          "find": {"in":"orbit","at":[-84.9,-35],"name":"Cabeus Crater"},
+          "alt": "Deeply shadowed craters near the Moon’s south pole."
+        },
+        {
+          "id": "moon-birth",
+          "title": "Born from a crash",
+          "category": "Moons",
+          "rarity": "rare",
+          "wow": ["4.5 billion years ago","the Moon formed"],
+          "explorer": "Most scientists think a world as big as Mars once hit the young Earth. Hot rock flew into space. It came together and made the Moon.",
+          "scientist": "In the giant impact model, a body named Theia struck the proto-Earth about 4.5 billion years ago and the debris gathered into the Moon. It explains the Moon’s small core and why lunar rocks share Earth’s mix of oxygen isotopes, though the details are still debated.",
+          "theory": "The giant impact is the leading theory of how the Moon formed.",
+          "source": "NASA, Moon Formation",
+          "hint": "Scan the pale southern highlands.",
+          "find": {"in":"orbit","at":[-26,10],"name":"Ancient highlands","hidden":true},
+          "alt": "The bright, heavily cratered southern highlands of the Moon."
+        },
+        {
+          "id": "moon-artemis",
+          "title": "Back around the Moon",
+          "category": "History and Missions",
+          "rarity": "legendary",
+          "wow": ["[[406,771 km]]","the farthest people have been from Earth"],
+          "explorer": "In April 2026 four astronauts flew around the far side of the Moon. They were the first people to go there since 1972. No one had ever been so far from home.",
+          "scientist": "Artemis II carried Reid Wiseman, Victor Glover, Christina Koch and Jeremy Hansen around the far side on 6 April 2026 in a ten-day test of the Orion spacecraft. The flight passed Apollo 13’s distance record of 1970 and ended with a splashdown on 10 April.",
+          "source": "NASA and Boeing, Artemis II (April 2026)",
+          "hint": "It hides on the side of the Moon that never faces Earth.",
+          "find": {"in":"orbit","at":[-4,168],"name":"The far side","hidden":true},
+          "alt": "The cratered far side of the Moon with few dark plains."
+        }
+      ]
     },
     "mars": {
       "name": "Mars",
@@ -341,7 +526,179 @@
         "explorer": "A real spacecraft needs about seven months to reach Mars.",
         "scientist": "Launch windows to Mars open every 26 months. A typical transfer takes about seven months."
       },
-      "cards": []
+      "cards": [
+        {
+          "id": "mars-delta",
+          "title": "Where a river met a lake",
+          "category": "Life and Habitability",
+          "rarity": "common",
+          "wow": ["[[45 km]]","width of Jezero Crater, once a lake"],
+          "explorer": "Long ago a river ran into a lake here. It dropped sand and mud, and they turned into these cliffs. Living things need water. So this is a good place to look for signs of ancient life.",
+          "scientist": "These cliffs are the worn front of a delta built into Lake Jezero more than 3 billion years ago. Fine clay and carbonate layers settle in quiet water and can preserve chemical traces for a very long time, which is why Perseverance was sent here.",
+          "source": "NASA JPL, Perseverance: Jezero Crater",
+          "hint": "Find the marker facing the cliffs north of the ship.",
+          "find": {"in":"surface","site":"jezero","at":[-14,66],"name":"Delta cliffs","view":[348,3,30]},
+          "alt": "Layered cliffs of an ancient river delta on Mars."
+        },
+        {
+          "id": "mars-kodiak",
+          "title": "Layers of an old lake",
+          "category": "Geology",
+          "rarity": "common",
+          "wow": ["[[2.2 km]]","away when the rover first photographed it"],
+          "explorer": "This hill is called Kodiak. It is a left-over piece of the old delta. Look at its stripes. The layers show where a river dropped sand at the edge of a lake.",
+          "scientist": "Perseverance’s cameras showed that Kodiak’s beds lie flat, then slope steeply, then lie flat again. That pattern forms only where a river builds out into standing water. Boulders at the top record later floods strong enough to move rocks a metre wide.",
+          "source": "Mangold et al., Science (2021); NASA JPL",
+          "hint": "Look south for a flat-topped hill.",
+          "find": {"in":"surface","site":"jezero","at":[-40,-46],"name":"Kodiak view","view":[207,2.2,13]},
+          "alt": "A flat-topped butte with tilted layers on the plain of Jezero Crater."
+        },
+        {
+          "id": "mars-tubes",
+          "title": "Tubes of Mars",
+          "category": "History and Missions",
+          "rarity": "rare",
+          "wow": ["10","sample tubes left on the ground as a back-up"],
+          "explorer": "The Perseverance rover left ten metal tubes on the ground near here. Each one holds a piece of Mars about as big as a stick of chalk. Scientists hope to study them on Earth one day.",
+          "scientist": "Between December 2022 and January 2023 Perseverance laid out ten titanium tubes at Three Forks, by the foot of the delta. They hold rock cores, soil and one sample of air. The rover carries a second set. No mission to bring them back has been confirmed.",
+          "source": "NASA JPL, Three Forks Sample Depot (2023)",
+          "hint": "Search the open ground north-west of the ship.",
+          "find": {"in":"surface","site":"jezero","at":[-48,30],"name":"Sample tubes","prop":"tubes","turn":60,"up":0.6},
+          "alt": "Small titanium tubes lying on reddish gravel."
+        },
+        {
+          "id": "mars-rover",
+          "title": "A record on six wheels",
+          "category": "History and Missions",
+          "rarity": "common",
+          "wow": ["[[45.2 km]]","driven by October 2026"],
+          "explorer": "These tracks belong to a robot. Perseverance drove past here in 2022. It has now driven farther than any other rover on another world, and it is still exploring.",
+          "scientist": "Perseverance landed on 18 February 2021. On 11 October 2026 it passed Opportunity’s total of [[45.16 km]], the old record for driving on another world. By then it had climbed the delta, crossed the crater rim and was working on older rocks beyond.",
+          "source": "NASA JPL, October 2026",
+          "hint": "Follow the wheel tracks near the ship.",
+          "find": {"in":"surface","site":"jezero","at":[25,6],"name":"Wheel tracks"},
+          "alt": "Two lines of rover wheel tracks crossing Martian soil."
+        },
+        {
+          "id": "mars-air",
+          "title": "Thin, dusty air",
+          "category": "Atmosphere",
+          "rarity": "common",
+          "wow": ["0.6%","of the air pressure at sea level on Earth"],
+          "explorer": "The sky here is the colour of toffee, because fine red dust floats in the air. At sunset the sky near the Sun turns blue. The air is so thin that you could not breathe it.",
+          "scientist": "Carbon dioxide makes up 95% of the air, at about 6 to 7 millibars. Suspended dust absorbs blue light, giving a butterscotch sky. Grains about a micrometre wide scatter blue light forwards, so the sky around the setting Sun looks blue.",
+          "source": "NASA, Mars Facts; Mars Science Laboratory",
+          "hint": "Find the marker that faces the Sun.",
+          "find": {"in":"surface","site":"jezero","at":[58,-28],"name":"Dusty sky","view":[262,20,60]},
+          "alt": "A hazy butterscotch sky with a pale glow around the Sun."
+        },
+        {
+          "id": "mars-devil",
+          "title": "The sound of a dust devil",
+          "category": "Atmosphere",
+          "rarity": "rare",
+          "wow": ["[[118 m]]","height of the first one recorded in sound"],
+          "explorer": "Dust devils are spinning winds that pick up dust. In 2021 one passed right over the Perseverance rover. Its microphone heard the wind, and even the grains hitting the metal.",
+          "scientist": "On 27 September 2021 a whirlwind [[25 m]] wide crossed Perseverance while its microphone was on. The pressure fell, the wind rose and grains struck the rover 308 times. Dust devils lift much of the haze in the Martian sky and sometimes clean solar panels.",
+          "source": "Murdoch et al., Nature Communications (2022)",
+          "hint": "Send a survey pulse east of the ship.",
+          "find": {"in":"surface","site":"jezero","at":[96,44],"name":"Whirlwind track","hidden":true},
+          "alt": "A tall, thin column of dust crossing a Martian plain."
+        },
+        {
+          "id": "mars-ingenuity",
+          "title": "First flight on another planet",
+          "category": "History and Missions",
+          "rarity": "rare",
+          "wow": ["72 flights","by a helicopter built for five"],
+          "explorer": "A small helicopter called Ingenuity flew over this place. It was the first aircraft to fly on another planet. It weighed about as much as a big bag of rice.",
+          "scientist": "Ingenuity weighed [[1.8 kg]] and spun its [[1.2 m]] blades at about 2,500 turns a minute to grip air 1% as dense as ours. It first flew on 19 April 2021 and scouted ahead of the rover until a hard landing on 18 January 2024, after [[17 km]] in the air.",
+          "source": "NASA JPL, Ingenuity Mars Helicopter",
+          "hint": "Use the survey pulse near the foot of the delta.",
+          "find": {"in":"surface","site":"jezero","at":[-96,108],"name":"Flight path","hidden":true},
+          "alt": "A view over the Martian delta from the height of a small helicopter."
+        },
+        {
+          "id": "mars-spots",
+          "title": "Leopard spots",
+          "category": "Life and Habitability",
+          "rarity": "legendary",
+          "wow": ["A possible sign","of ancient life, still to be tested"],
+          "explorer": "The rover found a rock with spots like a leopard. On Earth, tiny living things can make spots like these. But other things can make them too. We do not know the answer yet.",
+          "scientist": "The rock Cheyava Falls, drilled in 2024 in Neretva Vallis, carries pale spots ringed by iron phosphate and iron sulphide minerals along with organic carbon. In 2025 researchers called it a potential biosignature. Reactions without life could explain it, so samples need laboratory study.",
+          "theory": "A possible sign of life. It has not been confirmed.",
+          "source": "Hurowitz et al., Nature (2025); NASA",
+          "hint": "Scan the edge of Jezero Crater from orbit.",
+          "find": {"in":"orbit","at":[18.6,77.1],"name":"Neretva Vallis","hidden":true},
+          "alt": "A reddish rock with small pale spots ringed in black."
+        },
+        {
+          "id": "mars-olympus",
+          "title": "The tallest volcano",
+          "category": "Geology",
+          "rarity": "common",
+          "wow": ["[[21.9 km]]","high, two and a half times Everest"],
+          "explorer": "You are standing on the tallest volcano we know. It is two and a half times as high as Mount Everest. It would cover a whole country the size of Poland.",
+          "scientist": "Olympus Mons is a shield volcano [[610 km]] across, built from thousands of thin lava flows. Mars has no moving plates to carry the crust away from its source of magma, so the volcano kept growing in one place for more than a billion years.",
+          "source": "NASA, Olympus Mons; MOLA altimetry",
+          "hint": "Land on Olympus Mons and look out over the edge.",
+          "find": {"in":"surface","site":"olympus","at":[44,-64],"name":"Edge of the caldera","view":[150,-3.5,52]},
+          "alt": "The vast caldera of Olympus Mons seen from its rim."
+        },
+        {
+          "id": "mars-caldera",
+          "title": "Six craters in one",
+          "category": "Geology",
+          "rarity": "rare",
+          "wow": ["[[80 km]]","across the pits at the summit"],
+          "explorer": "This giant hole was not made by a space rock. Lava drained away under the volcano and the top fell in. That happened at least six times.",
+          "scientist": "The summit holds six nested collapse craters, each formed when a magma chamber emptied. Counts of small impact craters suggest that the youngest floors are roughly 150 million years old, and that some flows on the flanks may be only a few million years old. The volcano may not be dead.",
+          "theory": "Ages from crater counts are estimates.",
+          "source": "Neukum et al., Nature (2004); ESA Mars Express",
+          "hint": "Use a survey pulse along the rim of the caldera.",
+          "find": {"in":"surface","site":"olympus","at":[-72,-88],"name":"Collapse cliffs","hidden":true,"view":[120,-2,34]},
+          "alt": "Steep collapsed cliffs inside the Olympus Mons caldera."
+        },
+        {
+          "id": "mars-slope",
+          "title": "Too big to see",
+          "category": "Size and Distance",
+          "rarity": "common",
+          "wow": ["5°","average slope of its sides"],
+          "explorer": "The sides of this volcano are not steep at all. Walking up would feel like a gentle hill, for hundreds of kilometres. It is so wide that you cannot see the edge.",
+          "scientist": "The flanks average about 5 degrees. Mars is small, so the horizon is only a few kilometres away for someone standing on level ground, and the volcano’s edge lies far beyond it. Near the base, cliffs up to [[8 km]] high mark where parts of the mountain slid away.",
+          "source": "NASA, Mars Global Surveyor MOLA",
+          "hint": "Look away from the caldera, down the long slope.",
+          "find": {"in":"surface","site":"olympus","at":[-38,74],"name":"The long slope","view":[338,-1,60]},
+          "alt": "A gently sloping plain of old lava fading into haze."
+        },
+        {
+          "id": "mars-canyon",
+          "title": "A canyon as wide as a country",
+          "category": "Geology",
+          "rarity": "common",
+          "wow": ["[[4,000 km]]","long, about the width of the USA"],
+          "explorer": "This crack in Mars is called Valles Marineris. It is one of the longest canyons known. In places it is 7 kilometres deep. The Grand Canyon would fit inside one of its side valleys.",
+          "scientist": "Valles Marineris runs [[4,000 km]] along the equator and reaches depths of [[7 km]]. It opened mainly by stretching of the crust as the Tharsis volcanoes rose nearby, not by a river. Landslides widened it, and water later altered minerals on its floor.",
+          "source": "NASA, Valles Marineris",
+          "hint": "Look for a long dark scar near the equator.",
+          "find": {"in":"orbit","at":[-10,-70],"name":"Valles Marineris"},
+          "alt": "The long canyon system of Valles Marineris from orbit."
+        },
+        {
+          "id": "mars-ice",
+          "title": "Ice at the poles",
+          "category": "Atmosphere",
+          "rarity": "common",
+          "wow": ["About a quarter","of the air freezes onto the winter pole"],
+          "explorer": "Mars has white caps at both ends, just like Earth. They are made of frozen water. Each winter, part of the air freezes too and falls on them as dry ice.",
+          "scientist": "The northern cap is a dome of water ice about [[1,000 km]] wide and up to [[3 km]] thick. In winter a seasonal layer of carbon dioxide frost forms on top, and the air pressure of the whole planet falls by about a quarter as gas freezes out.",
+          "source": "NASA, Mars Reconnaissance Orbiter; Mars Facts",
+          "hint": "Fly over the north pole.",
+          "find": {"in":"orbit","at":[84,20],"name":"North polar cap"},
+          "alt": "The spiral troughs of the north polar ice cap on Mars."
+        }
+      ]
     },
     "phobos": {
       "name": "Phobos",
@@ -382,7 +739,62 @@
           }
         }
       ],
-      "cards": []
+      "cards": [
+        {
+          "id": "phobos-stickney",
+          "title": "A crater nearly too big",
+          "category": "Geology",
+          "rarity": "common",
+          "wow": ["[[9 km]]","wide, on a moon about [[22 km]] across"],
+          "explorer": "You are inside Stickney, the biggest crater on Phobos. The crash that made it nearly broke the moon apart. Look for long grooves too. Rolling boulders may have carved them.",
+          "scientist": "Stickney spans two fifths of the moon’s mean width. A slightly larger impact would have shattered Phobos. Models suggest that boulders thrown out at low speed rolled around the moon and cut many of its parallel grooves, although tides from Mars may also have opened some.",
+          "theory": "The origin of the grooves is still debated.",
+          "source": "NASA, Phobos; Ramsley and Head (2018)",
+          "hint": "Look across the crater from its floor.",
+          "find": {"in":"surface","site":"stickney","at":[30,34],"name":"Crater wall","view":[276,14,60]},
+          "alt": "The grey wall of Stickney Crater rising above the player."
+        },
+        {
+          "id": "phobos-fall",
+          "title": "A moon that is falling",
+          "category": "Moons",
+          "rarity": "rare",
+          "wow": ["50 million years","until it breaks up or crashes"],
+          "explorer": "Phobos is very close to Mars, and it creeps closer all the time. One day it will crash, or break into pieces and give Mars a ring.",
+          "scientist": "Phobos orbits only [[6,000 km]] above the ground, faster than Mars turns. Tides therefore drain its orbit by about [[1.8 m]] every hundred years. In roughly 50 million years it will hit Mars or, more likely, be torn into a ring.",
+          "theory": "Whether it crashes or becomes a ring depends on how strong it is inside.",
+          "source": "NASA, Phobos",
+          "hint": "Look up at Mars.",
+          "find": {"in":"surface","site":"stickney","at":[-28,22],"name":"Mars overhead","view":[90,41,52]},
+          "alt": "Mars filling a large part of the black sky above Phobos."
+        },
+        {
+          "id": "phobos-jump",
+          "title": "You could throw a ball into space",
+          "category": "Size and Distance",
+          "rarity": "common",
+          "wow": ["[[41 km/h]]","is fast enough to leave for ever"],
+          "explorer": "Phobos is so small that it hardly pulls on you at all. A grown-up would weigh about as much as an egg does on Earth. Throw a ball hard and it would never come back.",
+          "scientist": "Surface gravity is about [[0.006 m/s2]], some 1,700 times weaker than Earth’s, and escape velocity is about [[11 m/s]]. Walking would be impossible, so your suit holds you just above the ground with small jets.",
+          "source": "NASA NSSDCA, Mars Fact Sheet",
+          "hint": "Use a survey pulse while you float.",
+          "find": {"in":"surface","site":"stickney","at":[12,-52],"name":"Loose boulder","hidden":true},
+          "alt": "An astronaut floating above the dusty ground of Phobos."
+        },
+        {
+          "id": "phobos-mmx",
+          "title": "A mission to bring some home",
+          "category": "History and Missions",
+          "rarity": "legendary",
+          "wow": ["2031","planned return of the first samples"],
+          "explorer": "A Japanese spacecraft left Earth in October 2026. It is on its way to Phobos. It will pick up dust and bring it home, so we can learn where this moon came from.",
+          "scientist": "JAXA’s Martian Moons eXploration probe launched on 20 October 2026. It should reach Mars in 2027, release the small Idefix rover on Phobos and return at least [[0.01 kg]] of samples to Earth in 2031. They should show whether Phobos is a captured asteroid or debris from a giant impact on Mars.",
+          "source": "JAXA and ESA, MMX (October 2026)",
+          "hint": "Scan Phobos from orbit.",
+          "find": {"in":"orbit","at":[20,-140],"name":"Sampling region","hidden":true},
+          "alt": "Phobos, a lumpy grey moon with a large crater."
+        }
+      ]
     },
     "deimos": {
       "name": "Deimos",
@@ -423,7 +835,47 @@
           }
         }
       ],
-      "cards": []
+      "cards": [
+        {
+          "id": "deimos-smooth",
+          "title": "A moon under a blanket",
+          "category": "Geology",
+          "rarity": "common",
+          "wow": ["Up to [[100 m]]","of loose dust and rubble"],
+          "explorer": "Deimos looks smooth because thick dust covers it. The dust has filled in its craters like snow. Your footprints would be very deep here, if you were heavy enough to make any.",
+          "scientist": "Many craters on Deimos are partly buried, and pale streaks show where fine material has slid downhill in spite of the feeble gravity. The regolith may be as much as [[100 m]] deep, probably because debris thrown out by impacts stays in orbit near Mars and falls back.",
+          "source": "NASA, Deimos; Viking Orbiter images",
+          "hint": "Look at the filled-in crater near the ship.",
+          "find": {"in":"surface","site":"swift","at":[26,30],"name":"Buried crater","view":[298,-3,50]},
+          "alt": "Soft, dust-filled craters on the smooth surface of Deimos."
+        },
+        {
+          "id": "deimos-hall",
+          "title": "Do not give up",
+          "category": "History and Missions",
+          "rarity": "rare",
+          "wow": ["1877","the year both moons were found"],
+          "explorer": "Asaph Hall searched for moons of Mars and nearly stopped looking. His wife Angeline told him to try again. The next nights he found Deimos, and then Phobos.",
+          "scientist": "Asaph Hall found Deimos on 12 August and Phobos on 18 August 1877 with the 26-inch refractor in Washington. The largest crater on Phobos carries the maiden name of Angeline Stickney, a mathematician who urged him to continue. The moons are named after Fear and Terror, sons of the god of war.",
+          "source": "US Naval Observatory; NASA, Deimos",
+          "hint": "Use a survey pulse near the ship.",
+          "find": {"in":"surface","site":"swift","at":[-34,16],"name":"Namesake","hidden":true},
+          "alt": "The small moon Deimos seen from close by."
+        },
+        {
+          "id": "deimos-star",
+          "title": "A star that hardly moves",
+          "category": "Size and Distance",
+          "rarity": "common",
+          "wow": ["2.7 days","from rising to setting, seen from Mars"],
+          "explorer": "From Mars, Deimos looks like a bright star. It moves so slowly that it takes more than two days to cross the sky. It is only about as wide as a small city.",
+          "scientist": "Deimos is about [[12.4 km]] across and orbits in 30.3 hours, only a little longer than a Martian day. From the equator it therefore stays above the horizon for some 2.7 days. Tides push it slowly outwards, so it will one day drift away.",
+          "source": "NASA NSSDCA, Mars Fact Sheet",
+          "hint": "Look up at Mars from Deimos.",
+          "find": {"in":"surface","site":"swift","at":[8,-40],"name":"Mars from afar","view":[90,77,30]},
+          "alt": "Mars, large and orange, in the black sky above Deimos."
+        }
+      ]
     },
     "jupiter": {
       "name": "Jupiter",

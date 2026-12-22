@@ -98,6 +98,8 @@ export const fmt = {
     if (imperial()) return Math.abs(ms) < 90 ? `${formatNumber(ms * 3.28084, 1)} ft/s` : `${formatNumber(ms * 2.23694, 0)} mph`;
     return Math.abs(ms) < 1000 ? `${formatNumber(ms, 1)} m/s` : `${formatNumber(ms / 1000, 2)} km/s`;
   },
+  /** Climbing and falling: always metres or feet per second. */
+  rate(ms) { return imperial() ? `${formatNumber(ms * 3.28084, ms < 3 ? 1 : 0)} ft/s` : `${formatNumber(ms, ms < 10 ? 1 : 0)} m/s`; },
   temp(c) { return imperial() ? `${formatNumber(c * 1.8 + 32, 0).replace('-', '−')} °F` : `${formatNumber(c, 0).replace('-', '−')} °C`; },
   accel(g) { return imperial() ? `${formatNumber(g * 3.28084, 2)} ft/s²` : `${formatNumber(g, g < 0.1 ? 4 : 2)} m/s²`; },
   pressure(pa) {

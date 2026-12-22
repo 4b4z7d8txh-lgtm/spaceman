@@ -1,6 +1,9 @@
 /* Visor and cockpit read-outs */
 .hud { position: absolute; inset: 0; opacity: 0; transition: opacity .6s; text-shadow: 0 0 8px rgba(0, 0, 0, .55), 0 1px 2px rgba(0, 0, 0, .5); --edge: calc(var(--gut) + 2px); }
 .hud.on { opacity: 1; }
+/* Shade behind the instruments, so that they stay readable over bright ground. */
+.hud::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to bottom, rgba(5, 6, 8, .44), rgba(5, 6, 8, .30) 3.5rem, rgba(5, 6, 8, .10) 7rem, rgba(5, 6, 8, 0) 10rem), radial-gradient(36rem 25rem at 0 100%, rgba(5, 6, 8, .66), rgba(5, 6, 8, .54) 26%, rgba(5, 6, 8, .32) 50%, rgba(5, 6, 8, .11) 74%, rgba(5, 6, 8, 0)); }
+.hud.quiet .found, .hud.quiet .suit, .hud.quiet .compass, .hud.quiet .actions, .hud.quiet .reticle { display: none; }
 .place { position: absolute; left: calc(var(--edge) + var(--safe-l)); top: calc(16px + var(--safe-t)); max-width: min(23rem, 46vw); }
 .place h1 { font: 600 1.6rem/1.1 var(--display); font-stretch: 112%; letter-spacing: -.01em; }
 .place p { font: 400 .95rem/1.4 var(--instrument); margin-top: .22rem; }
@@ -17,7 +20,7 @@
 .titled .suit { opacity: 0; }
 .gauges { display: grid; gap: .32rem; font: 400 .95rem/1.35 var(--instrument); }
 .gauges > div { display: grid; grid-template-columns: 1fr auto; gap: .1rem .8rem; }
-.gauges dt { color: var(--ink-2); }
+.gauges dt { color: #d3cec4; }
 .meter { display: block; grid-column: 1 / -1; height: 2px; background: var(--line-2); overflow: hidden; }
 .meter i { display: block; height: 100%; background: var(--ink); transform-origin: 0 0; }
 .gauges .warn dd { color: var(--warn); } .gauges .warn .meter i { background: var(--warn); }
@@ -38,9 +41,9 @@ button.mark { height: 44px; margin: -22px 0 0 -22px; padding: 0 .6rem 0 15px; bo
 button.mark:hover b, button.mark:focus-visible b { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 .mark > i { width: 13px; height: 13px; margin: 0 0 0 -6.5px; flex: none; border: 1.6px solid var(--accent); transform: rotate(45deg); background: rgba(8, 9, 11, .35); box-shadow: 0 0 6px rgba(0, 0, 0, .5); }
 button.mark > i { margin: 0; }
-.mark .txt { display: grid; white-space: nowrap; }
+.mark .txt { display: grid; white-space: nowrap; padding: .1rem .45rem .15rem; margin-left: -.3rem; border-radius: 4px; background: rgba(8, 9, 11, .40); text-shadow: 0 1px 2px rgba(0, 0, 0, .6); }
 .mark b { font: 500 1rem/1.25 var(--display); }
-.mark .txt span { font: 400 .82rem/1.3 var(--instrument); color: var(--ink-2); }
+.mark .txt span { font: 400 .82rem/1.3 var(--instrument); color: #d6d1c7; } .mark .txt span:empty { display: none; }
 .mark.left { flex-direction: row-reverse; text-align: right; } .mark.left:not(button) { transform-origin: 0 0; } .mark.left .txt { position: absolute; right: 18px; } button.mark.left { margin-left: -28px; flex-direction: row; } button.mark.left .txt { right: 34px; }
 .mark.done > i { border-color: var(--ink-2); background: var(--ink-2); } .mark.done b { color: var(--ink-2); font-weight: 400; }
 .mark.world > i { border-radius: 50%; }
@@ -59,9 +62,10 @@ button.mark > i { margin: 0; }
 .tutor.on { opacity: 1; transform: translate(-50%, 0); }
 .tutor .ic { color: var(--accent); display: grid; } .tutor p { flex: 1; } .tutor .btn { flex: none; min-height: 40px; }
 
-/* Landing read-out */
-.descent { position: absolute; left: 50%; top: calc(72px + var(--safe-t)); transform: translateX(-50%); display: flex; gap: 2.4rem; padding: .6rem 1.3rem; background: rgba(8, 9, 11, .42); border-radius: var(--r); font: 400 .9rem/1.3 var(--instrument); text-align: center; white-space: nowrap; }
-.descent dt { color: var(--ink-2); font-size: .82rem; } .descent dd { font-size: 1.12rem; min-width: 5.2em; }
+/* Landing read-out: same place and shape as the suit instruments that replace it. */
+.descent { z-index: 1; position: absolute; left: calc(var(--gut) + 2px + var(--safe-l)); bottom: calc(18px + var(--safe-b)); width: 14.5rem; display: grid; gap: .32rem; font: 400 .95rem/1.35 var(--instrument); text-shadow: 0 0 8px rgba(0, 0, 0, .55), 0 1px 2px rgba(0, 0, 0, .5); }
+.descent > div { display: grid; grid-template-columns: 1fr auto; gap: .8rem; }
+.descent dt { color: #d3cec4; }
 
 /* Touch */
 .touch { position: absolute; inset: 0; }
@@ -75,13 +79,13 @@ button.mark > i { margin: 0; }
 .tbtn.big { width: 78px; height: 78px; } .tbtn.down { background: rgba(236, 232, 225, .32); }
 :root[data-font='dyslexia'] .tbtn span { font-size: 10px; }
 
-@media (pointer: coarse) { .titled .suit { opacity: 1; } .suit { bottom: auto; top: calc(118px + var(--safe-t)); width: 11.5rem; font-size: .9em; } .minilog { display: none; } .prompt { bottom: calc(26px + var(--safe-b)); } }
+@media (pointer: coarse) { .descent { bottom: auto; top: calc(118px + var(--safe-t)); width: 11.5rem; } .titled .suit { opacity: 1; } .suit { bottom: auto; top: calc(118px + var(--safe-t)); width: 11.5rem; font-size: .9em; } .minilog { display: none; } .prompt { bottom: calc(26px + var(--safe-b)); } }
 @media (max-width: 760px) {
   .place h1 { font-size: 1.25rem; } .place p { font-size: .85rem; } .place .coord { display: none; }
   .compass { top: calc(62px + var(--safe-t)); width: min(320px, 62vw); left: auto; right: var(--gut); transform: none; }
   .suit { top: calc(112px + var(--safe-t)); width: 9.8rem; } .gauges { font-size: .85rem; gap: .2rem; } .hud:not(.surface) .suit { top: calc(104px + var(--safe-t)); }
   .tele { top: calc(118px + var(--safe-t)); width: 14rem; max-height: 38%; }
-  .iconbtn { width: 42px; } .descent { gap: 1.1rem; top: calc(120px + var(--safe-t)); }
+  .iconbtn { width: 42px; } .descent { width: 11rem; font-size: .85rem; }
   .actions { left: var(--gut); right: var(--gut); max-width: none; justify-items: stretch; } .actions .set { justify-content: stretch; } .actions .set .btn { flex: 1 1 44%; } .actions .hint { text-align: left; }
   .mark b { font-size: .92rem; }
 }

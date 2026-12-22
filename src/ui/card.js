@@ -18,7 +18,7 @@ export function cardElement(card, { audio, flipped = false } = {}) {
   const levels = h('fieldset.lv', null, h('legend.sr', 'Reading level'), [['explorer', 'Explorer'], ['scientist', 'Scientist']].map(([id, label]) => h('label', null, h('input', { type: 'radio', name, value: id, checked: level === id, onchange: () => { level = id; chooseCardLevel(card.id, id); draw(); audio?.play('click'); if (speech.id === card.id) speak(); } }), h('span', label))));
   const say = h('button.iconbtn', { type: 'button', 'aria-label': 'Read aloud', title: 'Read aloud', onclick: () => { if (speech.id === card.id) speech.stop(); else speak(); } }, icon('read'));
   const speak = () => speech.speak(`${card.title}. ${render(pick(card, level), 'speech')} ${render(card.wow[0], 'speech')} ${render(card.wow[1], 'speech')}.`, { id: card.id });
-  const draw = () => { text.textContent = render(pick(card, level)); clear(wow).append(h('b', render(card.wow[0])), h('span', render(card.wow[1]))); };
+  const draw = () => { text.textContent = render(pick(card, level), level === 'explorer' ? 'long' : 'short'); clear(wow).append(h('b', render(card.wow[0])), h('span', render(card.wow[1]))); };
   draw();
   const front = h('div.face.front', null,
     h('img', { src: imageOf(card), alt: card.alt || '', loading: 'lazy', decoding: 'async', draggable: false }),

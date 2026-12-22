@@ -62,8 +62,19 @@ export function convert(numText, unit) {
   return { num: formatNumber(v, Math.abs(v) < 1 ? 3 : 2).replace(/-/g, '−'), unit: rule.to, value: v };
 }
 
+/** [[149.6 million km]]: the scale word stays, unless the converted number drops below one. */
+function scaled(numText, scale, unit, mode) {
+  const rule = TABLE[unit], short = mode === 'speech' || mode === 'long' ? WORDS : null, name = (u) => (short && WORDS[u] ? WORDS[u][1] : SHORT[u] || u);
+  if (!imperial() || !rule) return `${numText.replace(/-/g, '−')}\u00a0${scale}\u00a0${name(unit)}`;
+  if (rule.temp) return `${formatNumber(roundSig(parseFloat(numText) * 1.8, sigFigs(numText)))}\u00a0${scale}\u00a0${name(rule.to)}`;
+  let v = roundSig(parseFloat(numText.replace(/,/g, '')) * rule.f, sigFigs(numText)); const size = { thousand: 1e3, million: 1e6, billion: 1e9 }[scale], down = { million: 'thousand', billion: 'million' }[scale];
+  if (v < 1 && down) { v *= 1000; return down === 'thousand' ? `${formatNumber((v * size) / 1000)}\u00a0${name(rule.to)}` : `${formatNumber(v)}\u00a0${down}\u00a0${name(rule.to)}`; }
+  return `${formatNumber(v)}\u00a0${scale}\u00a0${name(rule.to)}`;
+}
+
 /** mode: 'short' (km), 'long' (kilometres) or 'speech'. */
 export function quantity(numText, unit, mode = 'short') {
+  const big = /^(thousand|million|billion)\s+(\S+)$/.exec(unit); if (big) return scaled(numText, big[1], big[2], mode);
   const q = convert(numText, unit);
   const isTemp = q.unit === 'C' || q.unit === 'F';
   if (mode === 'speech') {

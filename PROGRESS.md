@@ -9,18 +9,18 @@ Status key: `[x]` done, `[ ]` pending.
 - [x] Asset pipeline for NASA/USGS maps (`tools/assets`)
 
 ## Milestone 1: launch sequence
-- [ ] HDR render pipeline (bloom, filmic tone curve, Sun flare, grain)
-- [ ] Launch complex at dusk, rocket, service tower
-- [ ] Countdown 10 to 0, ignition, smoke, flame, camera shake
-- [ ] Ascent: sky fades from blue to black, stage separation, orbit insertion
-- [ ] Earth from space
+- [x] HDR render pipeline (bloom, filmic tone curve, Sun flare, grain)
+- [x] Launch complex at dusk, rocket, service tower
+- [x] Countdown 10 to 0, ignition, smoke, flame, camera shake
+- [x] Ascent: sky fades from blue to black, stage separation, orbit insertion
+- [x] Earth from space
 
 ## Milestone 2: solar system navigation and map
-- [ ] Planet renderer (atmospheres, clouds, night side, rings with shadows)
-- [ ] Sun, Milky Way and real star catalogue
-- [ ] Navigation map, transit flight, autopilot and free flight
-- [ ] Orbit view with scan points
-- [ ] Scaling note
+- [x] Planet renderer (atmospheres, clouds, night side, rings with shadows)
+- [x] Sun, Milky Way and real star catalogue
+- [x] Navigation map, transit flight, autopilot and free flight
+- [x] Orbit view with scan points
+- [x] Scaling note
 
 ## Milestone 3: Moon and Mars
 - [ ] Terrain engine (worker, clipmap, baked shadows, detail materials)

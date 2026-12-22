@@ -1007,10 +1007,52 @@
           "note": {
             "explorer": "You will fly your ship over the clouds. There is no ground below, only gas that gets thicker and hotter.",
             "scientist": "Flight level near [[1 bar]]. Hydrogen thickens smoothly with depth, with no solid surface to land on."
+          },
+          "approach": {
+            "explorer": "Hold on tight. We are diving into the biggest planet of all.",
+            "scientist": "Entry interface. Only one probe has gone in before us: Galileo’s, in December 1995."
+          },
+          "contact": {"explorer":"Wings out! Now we are flying.","scientist":"Wings deployed. Levelling off above the ammonia clouds."},
+          "arrive": {
+            "explorer": "There is no ground below us. Jupiter is gas and liquid nearly all the way down. Dive to see the brown clouds under the white ones.",
+            "scientist": "No surface here. White ammonia ice lies on top, brown ammonium hydrosulphide below it, then water clouds near [[5 bar]]."
           }
         }
       ],
       "trip": {"explorer":"The Juno spacecraft took five years to reach Jupiter.","scientist":"Juno took five years, with one Earth flyby to gain [[7.3 km/s]]."},
+      "why": {
+        "explorer": "Jupiter has no ground. It is a giant ball of gas. As you go down, the gas is squeezed harder and harder, until it slowly turns into hot liquid. There is nowhere to stand.",
+        "scientist": "Jupiter is about 90% hydrogen and 10% helium by volume. With depth, hydrogen passes from gas to dense fluid with no surface in between. A ship would be crushed and melted long before it came near the core."
+      },
+      "inside": [
+        {
+          "name": {"explorer":"Gas, then liquid","scientist":"Molecular hydrogen"},
+          "to": 1,
+          "color": ["#d3ac84","#8a6547"],
+          "note": {
+            "explorer": "Hydrogen and helium. It is gas at the top and liquid further down.",
+            "scientist": "Hydrogen molecules with helium. Gas grades into fluid over thousands of kilometres."
+          }
+        },
+        {
+          "name": {"explorer":"Squeezed hydrogen","scientist":"Metallic hydrogen"},
+          "to": 0.84,
+          "color": ["#8f9099","#4c4d57"],
+          "note": {
+            "explorer": "Squeezed so hard that it carries electricity like a metal. It makes Jupiter’s magnetic field.",
+            "scientist": "Above roughly a million bar, hydrogen gives up its electrons and conducts. Currents here power the magnetic field."
+          }
+        },
+        {
+          "name": {"explorer":"Fuzzy core","scientist":"Dilute core"},
+          "to": 0.42,
+          "color": ["#7c5a44","#d29150"],
+          "note": {
+            "explorer": "Rock and ice mixed into the hydrogen. It has no sharp edge.",
+            "scientist": "Gravity data from Juno suggest heavy elements blended with hydrogen across the inner third to half of the radius."
+          }
+        }
+      ],
       "cards": []
     },
     "io": {
@@ -1239,11 +1281,23 @@
         {
           "id": "clouds",
           "name": "Under the rings",
-          "lat": 12,
+          "lat": -32,
           "lon": 40,
           "note": {
             "explorer": "Fly over pale gold clouds, with the rings arching across the sky.",
             "scientist": "Flight level near [[1 bar]] in ammonia haze, beneath the arc of the main rings."
+          },
+          "approach": {
+            "explorer": "Here comes Saturn’s air. Look for the rings when we slow down.",
+            "scientist": "Entry interface. Cassini ended its mission in this air on 15 September 2017."
+          },
+          "contact": {
+            "explorer": "Wings out! Look up. Those are the rings.",
+            "scientist": "Wings deployed. The arch ahead is the main ring system, about [[273,000 km]] across."
+          },
+          "arrive": {
+            "explorer": "The rings are made of ice. Down here there are only clouds, with no ground under them.",
+            "scientist": "We are in the southern hemisphere, so the rings stand in the north. The dark gap in them is the Cassini Division."
           }
         }
       ],
@@ -1251,6 +1305,39 @@
         "explorer": "Cassini took nearly seven years to reach Saturn.",
         "scientist": "Cassini flew past Venus twice, Earth and Jupiter during its 6.7-year cruise."
       },
+      "why": {
+        "explorer": "Saturn has no ground. It is made of light gases that get thicker and hotter all the way down. Our ship stays up here, where the squeeze is gentle enough.",
+        "scientist": "Saturn is mostly hydrogen and helium, and on average it is less dense than water. The fluid thickens without a boundary, so its “surface” simply means the level where the pressure is [[1 bar]]."
+      },
+      "inside": [
+        {
+          "name": {"explorer":"Gas, then liquid","scientist":"Molecular hydrogen"},
+          "to": 1,
+          "color": ["#e2cb98","#9a7f51"],
+          "note": {
+            "explorer": "Hydrogen and helium. It is gas at the top and liquid further down.",
+            "scientist": "Hydrogen molecules with helium, passing smoothly from gas to fluid."
+          }
+        },
+        {
+          "name": {"explorer":"A blended core","scientist":"Dilute core with metallic hydrogen"},
+          "to": 0.6,
+          "color": ["#8d8a86","#5b4a3c"],
+          "note": {
+            "explorer": "Rock, ice and squeezed hydrogen, all mixed together. Ripples in the rings gave it away.",
+            "scientist": "Waves in the rings, driven by Saturn’s own vibrations, suggest that rock and ice are blended with metallic hydrogen across about 60% of the radius."
+          }
+        },
+        {
+          "name": {"explorer":"The middle","scientist":"Centre"},
+          "to": 0.18,
+          "color": ["#a06a3f","#e0a765"],
+          "note": {
+            "explorer": "Mostly rock and ice, and hotter than the surface of the Sun.",
+            "scientist": "Heavy elements are most concentrated here, at more than [[10,000 C]]."
+          }
+        }
+      ],
       "cards": []
     },
     "titan": {
@@ -1381,6 +1468,18 @@
           "note": {
             "explorer": "Glide through pale blue haze. Methane gas gives it this colour.",
             "scientist": "Flight level near the methane cloud base, where red light is absorbed."
+          },
+          "approach": {
+            "explorer": "Into the pale blue planet. Nobody has ever been in here, not even a robot.",
+            "scientist": "Entry interface. No spacecraft has entered this air. Voyager 2 flew past in January 1986."
+          },
+          "contact": {
+            "explorer": "Wings out. It is very, very cold outside.",
+            "scientist": "Wings deployed. The coldest air on any planet lies just above us, at [[-224 C]]."
+          },
+          "arrive": {
+            "explorer": "Methane gas soaks up red light. That is why everything here looks blue-green.",
+            "scientist": "Methane absorbs red light, so the sky turns cyan. Below the methane ice lies a deck of hydrogen sulphide, the gas that smells of rotten eggs."
           }
         }
       ],
@@ -1388,6 +1487,36 @@
         "explorer": "Only one spacecraft has ever visited Uranus. Voyager 2 took more than eight years to get here.",
         "scientist": "Voyager 2 is still the only visitor. It arrived in January 1986, 8.4 years after launch."
       },
+      "why": {
+        "explorer": "Uranus is called an ice giant, but it is not a ball of ice that you could land on. Under the gas is a thick, hot liquid made of water, ammonia and methane.",
+        "scientist": "“Ice giant” describes the ingredients, not their state. Water, ammonia and methane form a hot, dense fluid here, and the gas above merges into it without a solid surface."
+      },
+      "inside": [
+        {
+          "name": {"explorer":"Gas","scientist":"Hydrogen envelope"},
+          "to": 1,
+          "color": ["#a9dcdf","#5c9ba3"],
+          "note": {"explorer":"Hydrogen, helium and methane.","scientist":"Hydrogen and helium with about 2% methane near the clouds."}
+        },
+        {
+          "name": {"explorer":"Hot, thick liquid","scientist":"Fluid “ices”"},
+          "to": 0.8,
+          "color": ["#5d8fa3","#2c4a60"],
+          "note": {
+            "explorer": "Water, ammonia and methane, squeezed until they are thousands of degrees hot.",
+            "scientist": "Water, ammonia and methane as a conducting fluid. It probably drives the lopsided magnetic field."
+          }
+        },
+        {
+          "name": {"explorer":"Rocky middle","scientist":"Core"},
+          "to": 0.2,
+          "color": ["#6f5d50","#b9844f"],
+          "note": {
+            "explorer": "Probably a small ball of rock. No one has ever measured it.",
+            "scientist": "Models place a small rocky core here, at around [[5,000 C]]. No probe has measured it."
+          }
+        }
+      ],
       "cards": []
     },
     "titania": {
@@ -1521,6 +1650,15 @@
           "note": {
             "explorer": "Fly beside bright, fast clouds in a deep blue sky.",
             "scientist": "White methane-ice clouds cast shadows on the deck about [[50 km]] below."
+          },
+          "approach": {
+            "explorer": "We are diving into Neptune, the windiest planet.",
+            "scientist": "Entry interface. Winds here reach about [[2,000 km/h]], the fastest on any planet."
+          },
+          "contact": {"explorer":"Wings out! Watch the white clouds.","scientist":"Wings deployed. The white streaks are methane ice, high above the blue deck."},
+          "arrive": {
+            "explorer": "The white clouds are frozen methane. They throw shadows on the blue clouds far below.",
+            "scientist": "In August 1989 Voyager 2 saw clouds like these cast shadows on the deck about [[50 km]] below."
           }
         }
       ],
@@ -1528,6 +1666,36 @@
         "explorer": "Voyager 2 took twelve years to get here. You will take about twelve seconds.",
         "scientist": "Voyager 2 arrived in August 1989 after twelve years and three gravity assists. Nothing has been back."
       },
+      "why": {
+        "explorer": "Neptune has no ground. Under the blue sky, the gas turns into a thick, hot liquid. A ship that went too deep would be crushed.",
+        "scientist": "Neptune’s hydrogen and helium deepen into a hot fluid of water, ammonia and methane. Only the small core may be solid, and the pressure would destroy any ship far above it."
+      },
+      "inside": [
+        {
+          "name": {"explorer":"Gas","scientist":"Hydrogen envelope"},
+          "to": 1,
+          "color": ["#6f9fe0","#3b62a6"],
+          "note": {
+            "explorer": "Hydrogen, helium and methane, with very fast winds.",
+            "scientist": "Hydrogen and helium with about 1.5% methane. The fast winds reach only about 1,000 km down."
+          }
+        },
+        {
+          "name": {"explorer":"Hot, thick liquid","scientist":"Fluid “ices”"},
+          "to": 0.85,
+          "color": ["#3f659c","#1d2f52"],
+          "note": {
+            "explorer": "Water, ammonia and methane, squeezed until they are thousands of degrees hot.",
+            "scientist": "A hot conducting fluid of water, ammonia and methane that holds most of the planet’s mass."
+          }
+        },
+        {
+          "name": {"explorer":"Rocky middle","scientist":"Core"},
+          "to": 0.27,
+          "color": ["#6a5a52","#b07c4c"],
+          "note": {"explorer":"Scientists think it weighs about as much as Earth.","scientist":"Thought to be rock and iron, with about 1.2 times the mass of Earth."}
+        }
+      ],
       "cards": []
     },
     "triton": {

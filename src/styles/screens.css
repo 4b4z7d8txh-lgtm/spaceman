@@ -147,3 +147,15 @@
 .board .row { display: flex; flex-wrap: wrap; gap: 10px; }
 .solo { position: absolute; right: calc(var(--gut) + var(--safe-r)); bottom: calc(22px + var(--safe-b)); pointer-events: auto; }
 .solo .btn { background: rgba(9, 10, 12, .6); }
+
+/* Inside a giant planet */
+.inside { display: grid; grid-template-columns: minmax(200px, 1fr) minmax(0, 1.35fr); gap: 1.6rem; padding: 1.2rem 1.4rem 1.6rem; overflow: auto; align-items: center; }
+.inside-art { display: grid; place-items: center; }
+.cutaway { width: 100%; max-width: 360px; height: auto; display: block; }
+.inside .lead { font-size: 1.08rem; line-height: 1.55; margin: 0 0 1.1rem; max-width: 60ch; }
+.layers { list-style: none; counter-reset: layer; margin: 0; padding: 0; display: grid; gap: .85rem; }
+.layers li { counter-increment: layer; display: grid; grid-template-columns: 1.9rem 1fr; column-gap: .55rem; }
+.layers li::before { content: counter(layer); grid-row: 1 / span 2; width: 1.55rem; height: 1.55rem; border: 1px solid var(--line); border-radius: 50%; display: grid; place-items: center; font: 400 .85rem/1 var(--instrument); }
+.layers b { font-weight: 700; }
+.layers span { color: var(--soft, #d3cec4); line-height: 1.5; }
+@media (max-width: 720px) { .inside { grid-template-columns: 1fr; gap: 1rem; } .cutaway { max-width: 210px; } }

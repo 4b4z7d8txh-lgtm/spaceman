@@ -121,14 +121,14 @@ export class Ship {
     const patch = new THREE.Mesh(new THREE.CircleGeometry(0.42, 40), new THREE.MeshStandardMaterial({ map: canvasTexture(patchCanvas()), roughness: 0.6, transparent: true, polygonOffset: true, polygonOffsetFactor: -2 }));
     const pa = 0.82; patch.position.set(Math.sin(pa) * 1.965, c0 + 0.62, Math.cos(pa) * 1.965); patch.rotation.set(-slope, pa, 0, 'YXZ'); o.add(patch);
 
-    this._legs(M); this._wings(M);
+    this._legs(M); this._wings(M); this._fins(M);
     this.engine = new THREE.Object3D(); this.engine.position.set(0, y0 - 1.5, 0); o.add(this.engine);
     this.hatch = new THREE.Vector3(0, 0, SM_R + 1.7);
     this.top = c0 + 3.45;
     this.lampMat = new THREE.MeshBasicMaterial({ color: 0x000000 });
     this.lamps = [];
     for (const a of [Math.PI / 4, -Math.PI / 4, Math.PI * 0.75, -Math.PI * 0.75]) { const l = new THREE.Mesh(new THREE.CircleGeometry(0.075, 14), this.lampMat); l.position.set(Math.sin(a) * (SM_R + 0.10), y0 + 0.16, Math.cos(a) * (SM_R + 0.10)); l.rotation.set(0.9, a, 0, 'YXZ'); o.add(l); this.lamps.push(l); }
-    this.setLegs(1); this.setWings(0);
+    this.setLegs(1); this.setWings(0); this.setFins(0);
     this.mats = M;
   }
 
@@ -196,6 +196,32 @@ export class Ship {
       w.root.visible = t > 0.001;
     }
   }
+
+  /** Swept wings for flying through the air of the giant planets. In flight +Y is forward and +Z is up. */
+  _fins(M) {
+    this.fins = []; this.tips = [];
+    const y0 = SM_Y - 0.35, slab = (pts, thick, bevel) => { const s = new THREE.Shape(pts.map((p) => new THREE.Vector2(...p))), g = new THREE.ExtrudeGeometry(s, { depth: thick, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 3, curveSegments: 1 }); g.translate(0, 0, -thick / 2); return g; };
+    for (const s of [-1, 1]) {
+      const hinge = new THREE.Group(); hinge.position.set(s * (SM_R - 0.12), 0, -0.10); this.object.add(hinge);
+      const k = new Kit(), at = (list) => (s < 0 ? list.map(([x, y]) => [-x, y]).reverse() : list), span = 4.1;
+      const plan = [[0, y0], [span, y0 - 1.05], [span, y0 + 0.35], [0, y0 + 3.5]];
+      k.add(M.white, slab(at(plan), 0.10, 0.055));
+      // Heat-worn leading edge, dark underside, the elevon joint and two actuator fairings.
+      k.add(M.shield, slab(at([[0, y0 + 3.36], [span, y0 + 0.21], [span, y0 + 0.40], [0, y0 + 3.62]]), 0.09, 0.075));
+      k.at(0, 0, -0.085).add(M.black, slab(at(plan.map(([x, y], i) => [x, y + (i > 1 ? -0.10 : 0.06)])), 0.02, 0.012)).up();
+      k.beam(M.dark, [s * 0.35, y0 + 0.42, 0.108], [s * (span - 0.12), y0 - 0.60, 0.108], 0.014); k.beam(M.dark, [s * 2.1, y0 - 0.52, 0.108], [s * 2.1, y0 - 0.05, 0.108], 0.014);
+      for (const x of [1.1, 2.9]) k.at(s * x, y0 + 0.30 - x * 0.26, -0.14).box(M.grey, 0.13, 0.95, 0.13, 0, 0, 0, 0, 0, 0, 0.05).up();
+      // Upright tip.
+      k.at(s * (span + 0.03), 0, 0.02, 0, 0, s * -0.10).at(0, 0, 0, 0, Math.PI / 2, 0);
+      k.add(M.white, slab([[-1.35, y0 - 1.55], [-1.35, y0 - 0.95], [0, y0 + 0.36], [0, y0 - 1.12]], 0.05, 0.03)); k.up().up();
+      const fin = k.build(); hinge.add(fin); this.fins.push({ hinge, s });
+      const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 8), new THREE.MeshBasicMaterial({ color: s > 0 ? 0x18ff62 : 0xff2a1c })); lamp.position.set(s * (span + 0.06), y0 + 0.30, 0.03); hinge.add(lamp);
+      const tip = new THREE.Object3D(); tip.position.set(s * (span + 0.05), y0 - 1.1, 0.1); hinge.add(tip); this.tips.push(tip);
+    }
+  }
+
+  /** 0 = folded flat against the hull, 1 = spread for flight. */
+  setFins(t) { this.finT = t; const e = t * t * (3 - 2 * t); for (const f of this.fins) { f.hinge.rotation.y = f.s * (1 - e) * -1.75; f.hinge.visible = t > 0.001; } }
 
   /** Tilt the solar wings to face the Sun. */
   aimWings(a) { for (const w of this.wings) w.root.rotation.x = a; }

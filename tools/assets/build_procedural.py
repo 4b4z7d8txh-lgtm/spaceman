@@ -256,9 +256,9 @@ def miranda():
     q = d + warp * 0.05
     nrm = np.cross(pa, pb)
     nrm /= np.linalg.norm(nrm)
-    off = (q @ nrm) * R                                  # signed metres from the fault line
+    off = -(q @ nrm) * R                                 # signed metres from the fault line, ground falls to the west
     t = np.clip(((q - pa) @ (pb - pa)) / ((pb - pa) @ (pb - pa)), 0, 1)
-    ends = np.sin(np.pi * t) ** 0.7 * ((d @ (pa + pb)) > 0)
+    ends = np.maximum(np.sin(np.pi * t), 0) ** 0.7 * ((d @ (pa + pb)) > 0)
     z += -9000 * ends * smoothstep(-1500, 2600, off) * np.exp(-np.maximum(off, 0) / 60000)
     alb += 0.15 * ends * np.exp(-((off - 700) / 2300) ** 2)
     add_craters(z, alb, d, R, 16000, 450, 2600, 79, 2.4, 0.008)

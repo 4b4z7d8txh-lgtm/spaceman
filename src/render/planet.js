@@ -7,9 +7,16 @@ import { loadTexture, releaseTexture } from '../app/assets.js';
 
 const VERT = /* glsl */`
 varying vec3 vP;
+#ifdef SHAPE
+varying vec3 vN;
+#endif
 #include <common>
 #include <logdepthbuf_pars_vertex>
-void main() { vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+void main() { vP = position;
+#ifdef SHAPE
+vN = normal;
+#endif
+gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
 #include <logdepthbuf_vertex>
 }`;
 
@@ -29,6 +36,9 @@ uniform vec3 uShineCol;
 uniform vec4 uEclipse;      // neighbour position (radii) and radius, for eclipse shadows
 uniform float uHazy;
 varying vec3 vP;
+#ifdef SHAPE
+varying vec3 vN;
+#endif
 ${NOISE}
 ${ATMOSPHERE}
 ${RING_COMMON}
@@ -46,7 +56,12 @@ void main() {
   #else
     vec3 n0 = normalize(vP);
   #endif
-  vec3 toCam = uCam - n0; float dist = length(toCam); vec3 v = toCam / dist;
+  #ifdef SHAPE
+    vec3 p0 = vP;
+  #else
+    vec3 p0 = n0;
+  #endif
+  vec3 toCam = uCam - p0; float dist = length(toCam); vec3 v = toCam / dist;
   float lon = atan(-n0.z, n0.x), lat = asin(clamp(n0.y, -1.0, 1.0));
   vec2 uv = vec2(lon / 6.2831853 + 0.5, 0.5 - lat / 3.14159265);
   vec2 dx = dFdx(uv), dy = dFdy(uv);
@@ -68,6 +83,9 @@ void main() {
     alb *= uMapGain;
   }
   alb *= uTint;
+  #ifdef SHAPE
+    n0 = normalize(vN); east = normalize(vec3(n0.z, 0.0, -n0.x) + vec3(1e-6)); north = cross(n0, east);
+  #endif
 
   vec3 n = n0;
   float foot = max(length(dFdx(n0)), length(dFdy(n0)));
@@ -239,7 +257,7 @@ export class Planet {
     this.textures = [];
     this.loaded = false;
     const oblate = look.oblate || 1;
-    const geo = look.shape ? look.shape : new THREE.SphereGeometry(1, segments, Math.round(segments / 2));
+    const geo = new THREE.SphereGeometry(1, segments, Math.round(segments / 2));
     const u = {
       uCam: { value: new THREE.Vector3(0, 0, 5) }, uSun: { value: new THREE.Vector3(1, 0, 0) }, uTime: { value: 0 }, uSunE: { value: look.sunE ?? 3.2 },
       uRelief: { value: look.relief ?? 1 }, uLunar: { value: look.lunar ?? 0 }, uGas: { value: look.gas ? 1 : 0 }, uHasNormal: { value: 0 }, uHasClouds: { value: 0 }, uHasNight: { value: 0 }, uHasMap: { value: 0 },
@@ -251,7 +269,7 @@ export class Planet {
       ...atmosphereUniforms(look.atmosphere)
     };
     this.u = u;
-    this.material = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: SURFACE_FRAG, uniforms: u });
+    this.material = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: SURFACE_FRAG, uniforms: u, defines: look.shape ? { SHAPE: 1 } : {} });
     this.mesh = new THREE.Mesh(geo, this.material);
     this.mesh.scale.set(1, oblate, 1);
     this.spin.add(this.mesh);
@@ -319,6 +337,7 @@ export class Planet {
     grab(t.night, 'tNight', 'uHasNight', { srgb: true });
     grab(t.water, 'tWater', null, {});
     grab(t.clouds, 'tClouds', 'uHasClouds', {});
+    if (this.look.shape) want.push(this.look.shape().then((g) => { if (this.disposed) { g.dispose(); return; } this.mesh.geometry.dispose(); this.mesh.geometry = g; }));
     this.loading = Promise.all(want).then(() => { this.u.uDetail.value = this.look.detail === false ? 0 : detail; this.loaded = true; });
     return this.loading;
   }

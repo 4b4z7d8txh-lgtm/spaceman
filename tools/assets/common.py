@@ -221,6 +221,24 @@ def extrapolate(a, m, s):
     return out + mean * (1 - wsum)
 
 
+def _wrapped(m, pad, fn):
+    """Run a mask operation on a global map: columns wrap round at 180 degrees, rows repeat at the poles."""
+    q = np.pad(np.pad(m, ((0, 0), (pad, pad)), mode='wrap'), ((pad, pad), (0, 0)), mode='edge')
+    return fn(q)[pad:-pad, pad:-pad]
+
+
+def erode(m, n):
+    return _wrapped(m, n + 2, lambda q: ndi.binary_erosion(q, iterations=n))
+
+
+def close(m, n):
+    return _wrapped(m, 2 * n + 2, lambda q: ndi.binary_closing(q, iterations=n))
+
+
+def edge_distance(m, reach):
+    return _wrapped(m, reach, ndi.distance_transform_edt)
+
+
 def fill_missing(a, m, feather=40, seed=1, shift=0.38, mirror=True, detail=1.0):
     """Fill unmapped regions with plausible texture borrowed from the mapped hemisphere.
 
@@ -235,7 +253,7 @@ def fill_missing(a, m, feather=40, seed=1, shift=0.38, mirror=True, detail=1.0):
         donor, dm = donor[::-1], dm[::-1]
     donor = np.roll(donor, int(w * shift), axis=1)
     dm = np.roll(dm, int(w * shift), axis=1)
-    inner = ndi.binary_erosion(dm, iterations=6, border_value=1)
+    inner = erode(dm, 6)
     hi = donor - masked_blur(donor, dm, w / 170)
     dm = inner
     if a.ndim == 3:
@@ -243,8 +261,7 @@ def fill_missing(a, m, feather=40, seed=1, shift=0.38, mirror=True, detail=1.0):
     else:
         hi = hi * dm
     synth = low + hi * detail
-    dist = ndi.distance_transform_edt(np.pad(m, ((0, 0), (feather * 2, feather * 2)), mode='wrap'))
-    dist = dist[:, feather * 2:-feather * 2]
+    dist = edge_distance(m, feather * 2)
     wgt = smoothstep(2, feather, dist)
     if a.ndim == 3:
         wgt = wgt[..., None]

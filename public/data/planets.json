@@ -1,0 +1,1034 @@
+{
+  "version": 1,
+  "about": "All world, card and quiz content. Text comes in two reading levels. Units are metric tokens such as [[21.9 km]], converted for imperial readers.",
+  "order": [
+    "sun",
+    "mercury",
+    "venus",
+    "earth",
+    "moon",
+    "mars",
+    "phobos",
+    "deimos",
+    "jupiter",
+    "io",
+    "europa",
+    "ganymede",
+    "callisto",
+    "saturn",
+    "titan",
+    "enceladus",
+    "uranus",
+    "titania",
+    "miranda",
+    "neptune",
+    "triton",
+    "pluto",
+    "charon"
+  ],
+  "categories": ["Geology","Atmosphere","Moons","History and Missions","Size and Distance","Life and Habitability"],
+  "notes": {
+    "scale": {
+      "explorer": "Space is mostly empty. If the Sun were a football, Earth would be a seed 2 millimetres wide, 24 metres away. So this game squeezes the gaps between worlds, and shrinks the big ones more than the small ones. The order of sizes stays true.",
+      "scientist": "Drawn radii follow the square root of true radii, and drawn distances from the Sun follow the square root of true distances. Order and rank are kept while a range of 112,000 to 1 (Sun to Deimos) becomes about 335 to 1. Planet positions around the Sun are computed for today.",
+      "rows": [
+        [
+          "Planet sizes",
+          {
+            "explorer": "Squeezed by the same rule for every world. Bigger is always bigger.",
+            "scientist": "Square-root scaling relative to Earth: Jupiter is drawn 3.3 times wider, not 11 times."
+          }
+        ],
+        [
+          "Distances",
+          {
+            "explorer": "Squeezed a lot. Real trips take months or years.",
+            "scientist": "Square-root scaling in astronomical units. Moon orbits use the 0.7 power of distance in planet radii."
+          }
+        ],
+        [
+          "Travel time",
+          {
+            "explorer": "Your ship crosses in seconds. A real trip to Neptune took Voyager 2 twelve years.",
+            "scientist": "Cruise speed is far beyond any real craft, and beyond light speed on the longest legs."
+          }
+        ],
+        [
+          "Positions",
+          {
+            "explorer": "Planets are where they really are today.",
+            "scientist": "Heliocentric positions use JPL approximate elements for the current date. Moon phases are illustrative."
+          }
+        ],
+        [
+          "Skies",
+          {
+            "explorer": "When you stand on a world, the Sun and planets are their real size in the sky.",
+            "scientist": "On the ground, angular sizes, Sun height effects and gravity use true values."
+          }
+        ],
+        [
+          "Light",
+          {
+            "explorer": "Far worlds are really much darker. Our cameras turn up the brightness for you.",
+            "scientist": "Sunlight falls with distance squared, to 1/1,560 at Pluto. Exposure is adjusted for each world."
+          }
+        ],
+        [
+          "Launch",
+          {
+            "explorer": "The real climb to orbit takes about nine minutes. Here it takes less than two.",
+            "scientist": "The ascent clock is compressed after lift-off; altitude and speed follow a typical profile."
+          }
+        ]
+      ]
+    }
+  },
+  "worlds": {
+    "sun": {
+      "name": "Sun",
+      "kind": "star",
+      "mode": "view",
+      "accent": "#e8b872",
+      "mood": "sun",
+      "tagline": {
+        "explorer": "Our star. It is far too hot to visit, so we watch from a safe distance.",
+        "scientist": "A G-type star holding 99.8% of the mass in the solar system."
+      },
+      "facts": {
+        "radius": 695700,
+        "gravity": 274,
+        "escape": 617.6,
+        "day": 609.12,
+        "tilt": 7.25,
+        "mass": 1.989e+30,
+        "density": 1.408,
+        "temp": {"mean":5500},
+        "air": {"explorer":"Hot, glowing gas","scientist":"Photosphere, chromosphere and corona: 73% hydrogen, 25% helium by mass"},
+        "moons": 0,
+        "au": 0
+      },
+      "trip": {
+        "explorer": "NASA’s Parker Solar Probe took three months to make its first pass of the Sun. You will take a few seconds.",
+        "scientist": "Falling towards the Sun is hard: a craft must first cancel most of Earth’s [[30 km/s]] orbital speed. Parker used seven Venus flybys to do it."
+      },
+      "cards": []
+    },
+    "mercury": {
+      "name": "Mercury",
+      "kind": "planet",
+      "mode": "land",
+      "accent": "#d3c0a9",
+      "mood": "mercury",
+      "tagline": {
+        "explorer": "The smallest planet, and the one closest to the Sun.",
+        "scientist": "An iron-rich planet with the widest day-to-night temperature swing of any planet."
+      },
+      "facts": {
+        "radius": 2439.7,
+        "gravity": 3.7,
+        "escape": 4.25,
+        "day": 1407.6,
+        "solarDay": 4222.6,
+        "year": 87.97,
+        "tilt": 0.03,
+        "mass": 3.301e+23,
+        "density": 5.427,
+        "temp": {"min":-180,"max":430},
+        "pressure": 5e-10,
+        "air": {"explorer":"Almost none","scientist":"Exosphere of oxygen, sodium, hydrogen, helium and potassium"},
+        "moons": 0,
+        "au": 0.387
+      },
+      "sites": [
+        {
+          "id": "caloris",
+          "name": "Caloris Basin",
+          "lat": 24,
+          "lon": 141,
+          "note": {
+            "explorer": "A giant crater made by a space rock. The whole trip from London to Rome would fit inside it.",
+            "scientist": "Smooth lava plains inside an impact basin about [[1,550 km]] across, cut by later faults."
+          }
+        }
+      ],
+      "trip": {
+        "explorer": "A spacecraft called BepiColombo took eight years to get here. It arrived in November 2026.",
+        "scientist": "BepiColombo needed nine planetary flybys over eight years to shed enough speed, and entered orbit in November 2026."
+      },
+      "cards": []
+    },
+    "venus": {
+      "name": "Venus",
+      "kind": "planet",
+      "mode": "land",
+      "accent": "#e6c88f",
+      "mood": "venus",
+      "tagline": {"explorer":"The hottest planet. Thick clouds trap the heat like a blanket.","scientist":"A runaway greenhouse under [[92 bar]] of carbon dioxide."},
+      "facts": {
+        "radius": 6051.8,
+        "gravity": 8.87,
+        "escape": 10.36,
+        "day": -5832.5,
+        "solarDay": 2802,
+        "year": 224.7,
+        "tilt": 177.4,
+        "mass": 4.867e+24,
+        "density": 5.243,
+        "temp": {"mean":464},
+        "pressure": 9200000,
+        "air": {"explorer":"Thick carbon dioxide, with acid clouds","scientist":"96.5% carbon dioxide, 3.5% nitrogen, clouds of sulphuric acid"},
+        "moons": 0,
+        "au": 0.723
+      },
+      "sites": [
+        {
+          "id": "phoebe",
+          "name": "Phoebe Regio",
+          "lat": -7.5,
+          "lon": -57,
+          "note": {
+            "explorer": "Flat stone slabs under an orange sky. A robot called Venera 13 landed near here.",
+            "scientist": "The basaltic plain where Venera 13 touched down on 1 March 1982, 7.5 degrees south."
+          }
+        }
+      ],
+      "trip": {
+        "explorer": "Mariner 2 took less than four months to reach Venus in 1962. It was the first spacecraft to visit another planet.",
+        "scientist": "Mariner 2 covered this leg in 109 days in 1962: the first successful visit to another planet."
+      },
+      "cards": []
+    },
+    "earth": {
+      "name": "Earth",
+      "kind": "planet",
+      "mode": "land",
+      "accent": "#93bbdf",
+      "mood": "earth",
+      "tagline": {"explorer":"Home. The only place we know that has life.","scientist":"The only world known to have surface oceans and life."},
+      "facts": {
+        "radius": 6371,
+        "gravity": 9.81,
+        "escape": 11.19,
+        "day": 23.934,
+        "solarDay": 24,
+        "year": 365.26,
+        "tilt": 23.44,
+        "mass": 5.972e+24,
+        "density": 5.513,
+        "temp": {"min":-89,"max":57,"mean":15},
+        "pressure": 101325,
+        "air": {"explorer":"Mostly nitrogen, with oxygen to breathe","scientist":"78% nitrogen, 21% oxygen, 0.9% argon, 0.04% carbon dioxide"},
+        "moons": 1,
+        "au": 1
+      },
+      "sites": [
+        {
+          "id": "namib",
+          "name": "Namib Sand Sea",
+          "lat": -24.9,
+          "lon": 14.86,
+          "note": {
+            "explorer": "Huge sand hills that run right down to the sea in Namibia, Africa.",
+            "scientist": "A coastal desert at least 55 million years old, where dunes meet the cold Benguela Current."
+          }
+        }
+      ],
+      "trip": {
+        "explorer": "Heading home. Earth is the only world we know with oceans on top.",
+        "scientist": "Returning to Earth. From lunar distance, Apollo crews re-entered at about [[11 km/s]]."
+      },
+      "cards": []
+    },
+    "moon": {
+      "name": "Moon",
+      "kind": "moon",
+      "parent": "earth",
+      "mode": "land",
+      "accent": "#d2d4d8",
+      "mood": "moon",
+      "tagline": {"explorer":"Our nearest neighbour. Twelve people have walked here.","scientist":"The only world beyond Earth that people have visited."},
+      "facts": {
+        "radius": 1737.4,
+        "gravity": 1.62,
+        "escape": 2.38,
+        "day": 655.72,
+        "solarDay": 708.7,
+        "period": 27.322,
+        "parentKm": 384400,
+        "tilt": 1.54,
+        "mass": 7.346e+22,
+        "density": 3.344,
+        "temp": {"min":-173,"max":127},
+        "pressure": 3e-10,
+        "air": {"explorer":"Almost none","scientist":"Exosphere of helium, argon and neon"},
+        "moons": 0,
+        "au": 1
+      },
+      "sites": [
+        {
+          "id": "taurus",
+          "name": "Taurus-Littrow",
+          "lat": 20.19,
+          "lon": 30.77,
+          "note": {
+            "explorer": "A deep valley between tall grey mountains. The last Apollo astronauts explored it in 1972.",
+            "scientist": "The Apollo 17 valley, rebuilt from Lunar Reconnaissance Orbiter stereo images at [[1.5 m]] spacing."
+          }
+        },
+        {
+          "id": "tranquility",
+          "name": "Tranquility Base",
+          "lat": 0.674,
+          "lon": 23.473,
+          "note": {
+            "explorer": "The place where people first stepped onto another world, on 20 July 1969.",
+            "scientist": "The Apollo 11 site: flat mare basalt under a few metres of regolith."
+          }
+        }
+      ],
+      "cards": []
+    },
+    "mars": {
+      "name": "Mars",
+      "kind": "planet",
+      "mode": "land",
+      "accent": "#e59c70",
+      "mood": "mars",
+      "tagline": {
+        "explorer": "The red planet. Long ago, rivers and lakes covered parts of it.",
+        "scientist": "A cold desert that kept rivers and lakes more than 3 billion years ago."
+      },
+      "facts": {
+        "radius": 3389.5,
+        "gravity": 3.71,
+        "escape": 5.03,
+        "day": 24.623,
+        "solarDay": 24.66,
+        "year": 686.98,
+        "tilt": 25.19,
+        "mass": 6.417e+23,
+        "density": 3.934,
+        "temp": {"min":-153,"max":20,"mean":-65},
+        "pressure": 636,
+        "air": {"explorer":"Thin carbon dioxide and dust","scientist":"95% carbon dioxide, 2.8% nitrogen, 2% argon"},
+        "moons": 2,
+        "au": 1.524
+      },
+      "sites": [
+        {
+          "id": "jezero",
+          "name": "Jezero crater",
+          "lat": 18.44,
+          "lon": 77.45,
+          "note": {
+            "explorer": "A river once flowed into a lake here. A robot called Perseverance came to look for signs of old life.",
+            "scientist": "A [[45 km]] crater that held a lake about 3.7 billion years ago, rebuilt from rover landing-site terrain models."
+          }
+        },
+        {
+          "id": "olympus",
+          "name": "Olympus Mons",
+          "lat": 18.4,
+          "lon": -133.2,
+          "note": {
+            "explorer": "The tallest volcano we know. You will stand near the rim of the crater at its top.",
+            "scientist": "The summit caldera of the largest known volcano, [[21.9 km]] above the Martian datum."
+          }
+        }
+      ],
+      "trip": {
+        "explorer": "A real spacecraft needs about seven months to reach Mars.",
+        "scientist": "Launch windows to Mars open every 26 months. A typical transfer takes about seven months."
+      },
+      "cards": []
+    },
+    "phobos": {
+      "name": "Phobos",
+      "kind": "moon",
+      "parent": "mars",
+      "mode": "hover",
+      "accent": "#c2b1a0",
+      "mood": "phobos",
+      "tagline": {
+        "explorer": "A small, lumpy moon that is slowly falling towards Mars.",
+        "scientist": "A dark, porous moon orbiting closer to its planet than any other known moon."
+      },
+      "facts": {
+        "radius": 11.1,
+        "gravity": 0.0057,
+        "escape": 0.0114,
+        "day": 7.654,
+        "period": 0.31891,
+        "parentKm": 9376,
+        "tilt": 0,
+        "mass": 10660000000000000,
+        "density": 1.876,
+        "temp": {"min":-112,"max":-4},
+        "pressure": 0,
+        "air": {"explorer":"None","scientist":"None"},
+        "moons": 0,
+        "au": 1.524
+      },
+      "sites": [
+        {
+          "id": "stickney",
+          "name": "Stickney crater rim",
+          "lat": 1,
+          "lon": -44,
+          "note": {
+            "explorer": "A crater nearly as big as this side of the moon. Gravity is so weak that you will float.",
+            "scientist": "The rim of a [[9 km]] crater. Surface gravity is about 1/1,700 of Earth’s."
+          }
+        }
+      ],
+      "cards": []
+    },
+    "deimos": {
+      "name": "Deimos",
+      "kind": "moon",
+      "parent": "mars",
+      "mode": "hover",
+      "accent": "#cdbca4",
+      "mood": "phobos",
+      "tagline": {
+        "explorer": "The smaller moon of Mars. A strong jump would carry you off it.",
+        "scientist": "Escape speed here is only [[5.6 m/s]], about running pace."
+      },
+      "facts": {
+        "radius": 6.2,
+        "gravity": 0.003,
+        "escape": 0.0056,
+        "day": 30.312,
+        "period": 1.263,
+        "parentKm": 23463,
+        "tilt": 0,
+        "mass": 1510000000000000,
+        "density": 1.47,
+        "temp": {"min":-112,"max":-4},
+        "pressure": 0,
+        "air": {"explorer":"None","scientist":"None"},
+        "moons": 0,
+        "au": 1.524
+      },
+      "sites": [
+        {
+          "id": "swift",
+          "name": "Swift crater",
+          "lat": 12.5,
+          "lon": -1.8,
+          "note": {
+            "explorer": "Soft, thick dust has filled most of the craters here.",
+            "scientist": "One of only two named features on Deimos, half buried by a thick regolith blanket."
+          }
+        }
+      ],
+      "cards": []
+    },
+    "jupiter": {
+      "name": "Jupiter",
+      "kind": "planet",
+      "mode": "fly",
+      "accent": "#e2ba92",
+      "mood": "jupiter",
+      "tagline": {
+        "explorer": "The biggest planet. It is a giant ball of gas with no ground to stand on.",
+        "scientist": "More than twice the mass of all the other planets put together."
+      },
+      "facts": {
+        "radius": 69911,
+        "gravity": 24.79,
+        "escape": 59.5,
+        "day": 9.925,
+        "year": 4332.6,
+        "tilt": 3.13,
+        "mass": 1.898e+27,
+        "density": 1.326,
+        "temp": {"mean":-108},
+        "pressure": 100000,
+        "air": {"explorer":"Hydrogen and helium","scientist":"90% hydrogen, 10% helium, traces of methane, ammonia and water"},
+        "moons": 115,
+        "au": 5.203
+      },
+      "sites": [
+        {
+          "id": "clouds",
+          "name": "Above the Great Red Spot",
+          "lat": -22,
+          "lon": -20,
+          "note": {
+            "explorer": "You will fly your ship over the clouds. There is no ground below, only gas that gets thicker and hotter.",
+            "scientist": "Flight level near [[1 bar]]. Hydrogen thickens smoothly with depth, with no solid surface to land on."
+          }
+        }
+      ],
+      "trip": {"explorer":"The Juno spacecraft took five years to reach Jupiter.","scientist":"Juno took five years, with one Earth flyby to gain [[7.3 km/s]]."},
+      "cards": []
+    },
+    "io": {
+      "name": "Io",
+      "kind": "moon",
+      "parent": "jupiter",
+      "mode": "land",
+      "accent": "#ead883",
+      "mood": "io",
+      "tagline": {"explorer":"The most volcanic world we know. It is always erupting.","scientist":"More than 400 active volcanoes, powered by tidal flexing."},
+      "facts": {
+        "radius": 1821.6,
+        "gravity": 1.796,
+        "escape": 2.56,
+        "day": 42.46,
+        "period": 1.769,
+        "parentKm": 421700,
+        "tilt": 0,
+        "mass": 8.932e+22,
+        "density": 3.528,
+        "temp": {"mean":-143,"max":1600},
+        "pressure": 0.0001,
+        "air": {"explorer":"A wisp of volcano gas","scientist":"Thin, patchy sulphur dioxide"},
+        "moons": 0,
+        "au": 5.203
+      },
+      "sites": [
+        {
+          "id": "loki",
+          "name": "Loki Patera",
+          "lat": 13,
+          "lon": 51.2,
+          "note": {
+            "explorer": "The shore of a giant lake of lava. Yellow sulphur covers the ground.",
+            "scientist": "The edge of a lava lake about [[200 km]] wide, the most powerful volcano in the solar system."
+          }
+        }
+      ],
+      "cards": []
+    },
+    "europa": {
+      "name": "Europa",
+      "kind": "moon",
+      "parent": "jupiter",
+      "mode": "land",
+      "accent": "#ddccb3",
+      "mood": "europa",
+      "tagline": {
+        "explorer": "A smooth ball of ice. An ocean probably hides underneath.",
+        "scientist": "An ice shell over a probable salt-water ocean with twice the water of Earth’s seas."
+      },
+      "facts": {
+        "radius": 1560.8,
+        "gravity": 1.314,
+        "escape": 2.03,
+        "day": 85.23,
+        "period": 3.551,
+        "parentKm": 671034,
+        "tilt": 0.1,
+        "mass": 4.8e+22,
+        "density": 3.013,
+        "temp": {"min":-220,"max":-160},
+        "pressure": 1e-7,
+        "air": {"explorer":"Almost none","scientist":"Trace oxygen split from ice by radiation"},
+        "moons": 0,
+        "au": 5.203
+      },
+      "sites": [
+        {
+          "id": "conamara",
+          "name": "Conamara Chaos",
+          "lat": 9.7,
+          "lon": 87.3,
+          "note": {
+            "explorer": "Broken blocks of ice that drifted, then froze again. Long cracks run past them.",
+            "scientist": "Rafts of crust that broke, tilted and refroze, crossed by double ridges."
+          }
+        }
+      ],
+      "cards": []
+    },
+    "ganymede": {
+      "name": "Ganymede",
+      "kind": "moon",
+      "parent": "jupiter",
+      "mode": "land",
+      "accent": "#c8bcab",
+      "mood": "ice",
+      "tagline": {
+        "explorer": "The biggest moon of all. It is bigger than Mercury.",
+        "scientist": "The largest moon, and the only one known to make its own magnetic field."
+      },
+      "facts": {
+        "radius": 2634.1,
+        "gravity": 1.428,
+        "escape": 2.74,
+        "day": 171.7,
+        "period": 7.155,
+        "parentKm": 1070412,
+        "tilt": 0.2,
+        "mass": 1.482e+23,
+        "density": 1.936,
+        "temp": {"min":-193,"max":-121},
+        "pressure": 1e-7,
+        "air": {"explorer":"Almost none","scientist":"Trace oxygen"},
+        "moons": 0,
+        "au": 5.203
+      },
+      "sites": [
+        {
+          "id": "uruk",
+          "name": "Uruk Sulcus",
+          "lat": 0,
+          "lon": -160,
+          "note": {
+            "explorer": "Long rows of icy ridges, like a ploughed field made of ice.",
+            "scientist": "Bright grooved terrain, where the icy crust stretched and split into parallel ridges."
+          }
+        }
+      ],
+      "cards": []
+    },
+    "callisto": {
+      "name": "Callisto",
+      "kind": "moon",
+      "parent": "jupiter",
+      "mode": "land",
+      "accent": "#bfab94",
+      "mood": "ice",
+      "tagline": {"explorer":"A dark, quiet moon covered in very old craters.","scientist":"One of the oldest and most heavily cratered surfaces known."},
+      "facts": {
+        "radius": 2410.3,
+        "gravity": 1.235,
+        "escape": 2.44,
+        "day": 400.5,
+        "period": 16.689,
+        "parentKm": 1882709,
+        "tilt": 0,
+        "mass": 1.076e+23,
+        "density": 1.834,
+        "temp": {"min":-193,"max":-108},
+        "pressure": 7.5e-7,
+        "air": {"explorer":"Almost none","scientist":"Trace carbon dioxide and oxygen"},
+        "moons": 0,
+        "au": 5.203
+      },
+      "sites": [
+        {
+          "id": "valhalla",
+          "name": "Valhalla",
+          "lat": 14.7,
+          "lon": -56,
+          "note": {
+            "explorer": "Rings of ridges left by a huge crash, long ago. Icy knobs stand in dark dust.",
+            "scientist": "Inside a multi-ring impact structure up to [[3,800 km]] wide."
+          }
+        }
+      ],
+      "cards": []
+    },
+    "saturn": {
+      "name": "Saturn",
+      "kind": "planet",
+      "mode": "fly",
+      "accent": "#e6d2a4",
+      "mood": "saturn",
+      "tagline": {
+        "explorer": "The planet with the bright rings. They are made of ice.",
+        "scientist": "A gas giant less dense than water, circled by rings of nearly pure ice."
+      },
+      "facts": {
+        "radius": 58232,
+        "gravity": 10.44,
+        "escape": 35.5,
+        "day": 10.56,
+        "year": 10759,
+        "tilt": 26.73,
+        "mass": 5.683e+26,
+        "density": 0.687,
+        "temp": {"mean":-139},
+        "pressure": 100000,
+        "air": {"explorer":"Hydrogen and helium","scientist":"96% hydrogen, 3% helium, traces of methane and ammonia"},
+        "moons": 293,
+        "au": 9.58
+      },
+      "sites": [
+        {
+          "id": "clouds",
+          "name": "Under the rings",
+          "lat": 12,
+          "lon": 40,
+          "note": {
+            "explorer": "Fly over pale gold clouds, with the rings arching across the sky.",
+            "scientist": "Flight level near [[1 bar]] in ammonia haze, beneath the arc of the main rings."
+          }
+        }
+      ],
+      "trip": {
+        "explorer": "Cassini took nearly seven years to reach Saturn.",
+        "scientist": "Cassini flew past Venus twice, Earth and Jupiter during its 6.7-year cruise."
+      },
+      "cards": []
+    },
+    "titan": {
+      "name": "Titan",
+      "kind": "moon",
+      "parent": "saturn",
+      "mode": "land",
+      "accent": "#e6b160",
+      "mood": "titan",
+      "tagline": {
+        "explorer": "A foggy orange moon with rain, rivers and lakes. They are not made of water.",
+        "scientist": "The only moon with a thick atmosphere, and the only other world with rain and seas."
+      },
+      "facts": {
+        "radius": 2574.7,
+        "gravity": 1.352,
+        "escape": 2.64,
+        "day": 382.7,
+        "period": 15.945,
+        "parentKm": 1221870,
+        "tilt": 0.3,
+        "mass": 1.345e+23,
+        "density": 1.88,
+        "temp": {"mean":-179},
+        "pressure": 146700,
+        "air": {"explorer":"Thick nitrogen and orange haze","scientist":"95% nitrogen, 5% methane near the ground, organic haze above"},
+        "moons": 0,
+        "au": 9.58
+      },
+      "sites": [
+        {
+          "id": "ligeia",
+          "name": "Ligeia Mare",
+          "lat": 78,
+          "lon": 111,
+          "note": {
+            "explorer": "The shore of a huge lake of liquid methane. Methane is the gas used in cookers.",
+            "scientist": "A hydrocarbon sea larger than Lake Superior, fed by methane rain and rivers."
+          }
+        }
+      ],
+      "cards": []
+    },
+    "enceladus": {
+      "name": "Enceladus",
+      "kind": "moon",
+      "parent": "saturn",
+      "mode": "land",
+      "accent": "#c4e4ee",
+      "mood": "enceladus",
+      "tagline": {"explorer":"A tiny white moon that sprays ice into space.","scientist":"A small ice moon venting a global salt-water ocean through its south pole."},
+      "facts": {
+        "radius": 252.1,
+        "gravity": 0.113,
+        "escape": 0.239,
+        "day": 32.885,
+        "period": 1.37,
+        "parentKm": 238042,
+        "tilt": 0,
+        "mass": 108000000000000000000,
+        "density": 1.609,
+        "temp": {"mean":-201},
+        "pressure": 0,
+        "air": {"explorer":"Almost none","scientist":"Local water vapour from its jets"},
+        "moons": 0,
+        "au": 9.58
+      },
+      "sites": [
+        {
+          "id": "baghdad",
+          "name": "Baghdad Sulcus",
+          "lat": -82,
+          "lon": -35,
+          "note": {
+            "explorer": "A long crack at the south pole. Jets of ice and steam shoot out of it.",
+            "scientist": "One of four warm fractures, the tiger stripes, that feed the plume."
+          }
+        }
+      ],
+      "cards": []
+    },
+    "uranus": {
+      "name": "Uranus",
+      "kind": "planet",
+      "mode": "fly",
+      "accent": "#abdee2",
+      "mood": "uranus",
+      "tagline": {"explorer":"A cold blue-green planet that spins on its side.","scientist":"An ice giant tipped 98 degrees, probably by an ancient collision."},
+      "facts": {
+        "radius": 25362,
+        "gravity": 8.87,
+        "escape": 21.3,
+        "day": -17.248,
+        "year": 30687,
+        "tilt": 97.77,
+        "mass": 8.681e+25,
+        "density": 1.27,
+        "temp": {"min":-224,"mean":-197},
+        "pressure": 100000,
+        "air": {"explorer":"Hydrogen, helium and methane","scientist":"83% hydrogen, 15% helium, 2% methane"},
+        "moons": 29,
+        "au": 19.2
+      },
+      "sites": [
+        {
+          "id": "clouds",
+          "name": "Methane haze deck",
+          "lat": 35,
+          "lon": 60,
+          "note": {
+            "explorer": "Glide through pale blue haze. Methane gas gives it this colour.",
+            "scientist": "Flight level near the methane cloud base, where red light is absorbed."
+          }
+        }
+      ],
+      "trip": {
+        "explorer": "Only one spacecraft has ever visited Uranus. Voyager 2 took more than eight years to get here.",
+        "scientist": "Voyager 2 is still the only visitor. It arrived in January 1986, 8.4 years after launch."
+      },
+      "cards": []
+    },
+    "titania": {
+      "name": "Titania",
+      "kind": "moon",
+      "parent": "uranus",
+      "mode": "land",
+      "accent": "#d0c5ba",
+      "mood": "ice",
+      "tagline": {
+        "explorer": "The biggest moon of Uranus, with canyons longer than the Grand Canyon.",
+        "scientist": "The largest Uranian moon, split by giant rift valleys."
+      },
+      "facts": {
+        "radius": 788.9,
+        "gravity": 0.365,
+        "escape": 0.77,
+        "day": 208.95,
+        "period": 8.706,
+        "parentKm": 436300,
+        "tilt": 0,
+        "mass": 3.4e+21,
+        "density": 1.66,
+        "temp": {"mean":-203},
+        "pressure": 0,
+        "air": {"explorer":"None found","scientist":"None detected"},
+        "moons": 0,
+        "au": 19.2
+      },
+      "sites": [
+        {
+          "id": "messina",
+          "name": "Messina Chasma",
+          "lat": -33,
+          "lon": -25,
+          "note": {
+            "explorer": "The edge of a canyon about 1,500 km long, cut into ice and rock.",
+            "scientist": "A rift nearly [[1,500 km]] long, opened as the interior froze and expanded."
+          }
+        }
+      ],
+      "cards": []
+    },
+    "miranda": {
+      "name": "Miranda",
+      "kind": "moon",
+      "parent": "uranus",
+      "mode": "land",
+      "accent": "#ccd0d6",
+      "mood": "ice",
+      "tagline": {"explorer":"A small moon that looks like it was made from broken pieces.","scientist":"A patchwork of old craters and young grooved coronae."},
+      "facts": {
+        "radius": 235.8,
+        "gravity": 0.077,
+        "escape": 0.19,
+        "day": 33.92,
+        "period": 1.413,
+        "parentKm": 129900,
+        "tilt": 4.2,
+        "mass": 64000000000000000000,
+        "density": 1.148,
+        "temp": {"mean":-213},
+        "pressure": 0,
+        "air": {"explorer":"None","scientist":"None"},
+        "moons": 0,
+        "au": 19.2
+      },
+      "sites": [
+        {
+          "id": "verona",
+          "name": "Verona Rupes",
+          "lat": -18.3,
+          "lon": -12.2,
+          "note": {
+            "explorer": "One of the tallest cliffs we know. You will stand near the top.",
+            "scientist": "A fault scarp estimated at up to [[20 km]] high, seen once, by Voyager 2 in 1986."
+          }
+        }
+      ],
+      "cards": []
+    },
+    "neptune": {
+      "name": "Neptune",
+      "kind": "planet",
+      "mode": "fly",
+      "accent": "#8cb0ea",
+      "mood": "neptune",
+      "tagline": {
+        "explorer": "The farthest planet from the Sun, with the fastest winds.",
+        "scientist": "An ice giant with supersonic winds, 30 times farther from the Sun than Earth."
+      },
+      "facts": {
+        "radius": 24622,
+        "gravity": 11.15,
+        "escape": 23.5,
+        "day": 16.11,
+        "year": 60190,
+        "tilt": 28.32,
+        "mass": 1.024e+26,
+        "density": 1.638,
+        "temp": {"mean":-201},
+        "pressure": 100000,
+        "air": {"explorer":"Hydrogen, helium and methane","scientist":"80% hydrogen, 19% helium, 1.5% methane"},
+        "moons": 16,
+        "au": 30.07
+      },
+      "sites": [
+        {
+          "id": "clouds",
+          "name": "Among the scooters",
+          "lat": -42,
+          "lon": 10,
+          "note": {
+            "explorer": "Fly beside bright, fast clouds in a deep blue sky.",
+            "scientist": "White methane-ice clouds cast shadows on the deck about [[50 km]] below."
+          }
+        }
+      ],
+      "trip": {
+        "explorer": "Voyager 2 took twelve years to get here. You will take about twelve seconds.",
+        "scientist": "Voyager 2 arrived in August 1989 after twelve years and three gravity assists. Nothing has been back."
+      },
+      "cards": []
+    },
+    "triton": {
+      "name": "Triton",
+      "kind": "moon",
+      "parent": "neptune",
+      "mode": "land",
+      "accent": "#e6cdc5",
+      "mood": "ice",
+      "tagline": {
+        "explorer": "A frozen pink moon that goes round Neptune backwards.",
+        "scientist": "A captured Kuiper Belt world, the only large moon in a retrograde orbit."
+      },
+      "facts": {
+        "radius": 1353.4,
+        "gravity": 0.779,
+        "escape": 1.455,
+        "day": -141.05,
+        "period": 5.877,
+        "retro": true,
+        "parentKm": 354759,
+        "tilt": 0,
+        "mass": 2.14e+22,
+        "density": 2.061,
+        "temp": {"mean":-235},
+        "pressure": 1.4,
+        "air": {"explorer":"Very thin nitrogen","scientist":"Thin nitrogen with traces of methane and carbon monoxide"},
+        "moons": 0,
+        "au": 30.07
+      },
+      "sites": [
+        {
+          "id": "cap",
+          "name": "South polar cap",
+          "lat": -50,
+          "lon": 0,
+          "note": {
+            "explorer": "Pink nitrogen ice. Dark plumes of gas and dust shoot up from below.",
+            "scientist": "The seasonal nitrogen cap where Voyager 2 saw plumes [[8 km]] tall."
+          }
+        }
+      ],
+      "cards": []
+    },
+    "pluto": {
+      "name": "Pluto",
+      "kind": "dwarf",
+      "mode": "land",
+      "accent": "#e2cab0",
+      "mood": "pluto",
+      "tagline": {"explorer":"A small, icy world with a giant frozen heart.","scientist":"A dwarf planet with nitrogen glaciers, water-ice mountains and blue haze."},
+      "facts": {
+        "radius": 1188.3,
+        "gravity": 0.62,
+        "escape": 1.21,
+        "day": -153.29,
+        "year": 90560,
+        "tilt": 119.6,
+        "mass": 1.303e+22,
+        "density": 1.854,
+        "temp": {"min":-240,"max":-226},
+        "pressure": 1.1,
+        "air": {"explorer":"Very thin nitrogen with blue haze","scientist":"Thin nitrogen, methane and carbon monoxide"},
+        "moons": 5,
+        "au": 39.48
+      },
+      "sites": [
+        {
+          "id": "sputnik",
+          "name": "Sputnik Planitia",
+          "lat": 14,
+          "lon": 172,
+          "note": {
+            "explorer": "A shore where mountains of water ice meet a sea of frozen nitrogen.",
+            "scientist": "The edge of a convecting nitrogen-ice glacier below the [[3.5 km]] high al-Idrisi Montes."
+          }
+        }
+      ],
+      "trip": {
+        "explorer": "New Horizons was one of the fastest spacecraft ever launched. It still took nine and a half years to reach Pluto.",
+        "scientist": "New Horizons left Earth at [[16.26 km/s]] and still needed 9.5 years to reach Pluto in July 2015."
+      },
+      "cards": []
+    },
+    "charon": {
+      "name": "Charon",
+      "kind": "moon",
+      "parent": "pluto",
+      "mode": "land",
+      "accent": "#c9bfba",
+      "mood": "pluto",
+      "tagline": {
+        "explorer": "Pluto’s big partner. The two worlds always face each other.",
+        "scientist": "Half the diameter of Pluto: the pair orbit a point in the space between them."
+      },
+      "facts": {
+        "radius": 606,
+        "gravity": 0.288,
+        "escape": 0.59,
+        "day": 153.29,
+        "period": 6.387,
+        "parentKm": 19596,
+        "tilt": 0,
+        "mass": 1.586e+21,
+        "density": 1.702,
+        "temp": {"mean":-220},
+        "pressure": 0,
+        "air": {"explorer":"None","scientist":"None detected"},
+        "moons": 0,
+        "au": 39.48
+      },
+      "sites": [
+        {
+          "id": "serenity",
+          "name": "Serenity Chasma",
+          "lat": 27,
+          "lon": 0,
+          "note": {
+            "explorer": "The edge of a canyon deeper than the Grand Canyon. Pluto hangs in the sky.",
+            "scientist": "Part of a rift system over [[1,600 km]] long, torn open as an inner ocean froze."
+          }
+        }
+      ],
+      "cards": []
+    }
+  }
+}

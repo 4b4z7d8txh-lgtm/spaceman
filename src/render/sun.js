@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { NOISE } from './glsl.js';
 
 const SURF_FRAG = /* glsl */`
-precision highp float; varying vec3 vP; uniform vec3 uCam; uniform float uTime, uMode, uGain;
+precision highp float; varying vec3 vP; uniform vec3 uCam; uniform float uTime, uMode, uGain, uWarm;
 ${NOISE}
 vec3 warp(vec3 p, float t) { return vec3(fbm3(p + t), fbm3(p + 17.3 - t), fbm3(p + 41.7 + t * 0.7)) - 0.48; }
 float cells(vec3 p) { // granulation: bright cells, dark lanes
@@ -40,11 +40,13 @@ void main() {
   float g = mix(cells(q * 95.0), 0.42, smoothstep(0.003, 0.010, foot));
   float g2 = fbm3(q * 34.0 + uTime * 0.02);
   float limb = 0.30 + 0.93 * mu - 0.23 * mu * mu;
-  float I = limb * (0.93 + 0.17 * (g - 0.42) + 0.10 * (g2 - 0.48));
+  float I = limb * (0.93 + (0.17 + 0.16 * uWarm) * (g - 0.42) + (0.10 + 0.22 * uWarm) * (g2 - 0.48));
   I += sp.z * (1.0 - mu) * 0.22 * smoothstep(0.35, 0.7, fbm3(q * 70.0));
   float stria = 0.75 + 0.5 * vnoise3(q * 260.0);
   I *= mix(1.0, 0.70 * stria, sp.y); I *= mix(1.0, 0.24, sp.x);
-  vec3 vis = I * mix(vec3(1.0, 0.72, 0.42), vec3(1.0, 0.955, 0.90), smoothstep(0.0, 0.75, mu)) * 3.4;
+  // Seen close, through a dark golden solar filter; from afar it is simply white.
+  vec3 pale = mix(vec3(1.0, 0.72, 0.42), vec3(1.0, 0.955, 0.90), smoothstep(0.0, 0.75, mu)), gold = mix(vec3(1.0, 0.36, 0.08), vec3(1.0, 0.70, 0.30), smoothstep(0.0, 0.85, mu));
+  vec3 vis = mix(I, I * I * 1.06, uWarm) * mix(pale, gold, uWarm) * 3.4;
   // Extreme ultraviolet, false colour: hot plasma traced along magnetic loops.
   vec3 w = warp(q * 2.6, uTime * 0.006);
   float a = fbm3(q * 7.0 + w * 3.2 + vec3(0, uTime * 0.012, 0));
@@ -91,7 +93,7 @@ void main() {
 export class Sun {
   constructor() {
     this.object = new THREE.Group();
-    this.u = { uTime: { value: 0 }, uMode: { value: 0 }, uGain: { value: 1 }, uCam: { value: new THREE.Vector3(0, 0, 5) }, uScale: { value: 6 } };
+    this.u = { uTime: { value: 0 }, uMode: { value: 0 }, uGain: { value: 1 }, uWarm: { value: 0 }, uCam: { value: new THREE.Vector3(0, 0, 5) }, uScale: { value: 6 } };
     this.mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 128, 64), new THREE.ShaderMaterial({
       vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
       fragmentShader: SURF_FRAG, uniforms: this.u

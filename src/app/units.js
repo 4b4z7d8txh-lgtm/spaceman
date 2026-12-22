@@ -90,7 +90,8 @@ export const fmt = {
     return Math.abs(m) < 1000 ? `${formatNumber(m, Math.abs(m) < 10 ? 1 : 0)} m` : `${formatNumber(m / 1000, Math.abs(m) < 1e5 ? 1 : 0)} km`;
   },
   km(km) {
-    const v = imperial() ? km * 0.621371 : km;
+    const v = imperial() ? km * 0.621371 : km, big = v >= 1e9 ? [1e9, 'billion'] : v >= 1e6 ? [1e6, 'million'] : null;
+    if (big) { const n = v / big[0]; return `${formatNumber(n, n < 10 ? 2 : n < 100 ? 1 : 0)} ${big[1]} ${imperial() ? 'miles' : 'km'}`; }
     return `${formatNumber(v, v < 100 ? 1 : 0)} ${imperial() ? 'mi' : 'km'}`;
   },
   speed(ms) {

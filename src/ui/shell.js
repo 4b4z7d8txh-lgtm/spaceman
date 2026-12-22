@@ -78,12 +78,12 @@ export class Shell {
   // --- arrival title ---
   title(main, sub, hold = 6.5) {
     this.thirdTitle.textContent = main; this.thirdSub.textContent = sub || '';
-    this.thirdEl.classList.remove('on');
-    requestAnimationFrame(() => requestAnimationFrame(() => this.thirdEl.classList.add('on')));
+    this.thirdEl.classList.remove('on'); const turn = this._turn = (this._turn || 0) + 1;
+    requestAnimationFrame(() => requestAnimationFrame(() => { if (turn === this._turn) { this.thirdEl.classList.add('on'); this.root.classList.add('titled'); } }));
     clearTimeout(this._thirdTimer);
-    this._thirdTimer = setTimeout(() => this.thirdEl.classList.remove('on'), hold * 1000);
+    this._thirdTimer = setTimeout(() => this.hideTitle(), hold * 1000);
   }
-  hideTitle() { clearTimeout(this._thirdTimer); this.thirdEl.classList.remove('on'); }
+  hideTitle() { this._turn = (this._turn || 0) + 1; clearTimeout(this._thirdTimer); this.thirdEl.classList.remove('on'); this.root.classList.remove('titled'); }
 
   toast(text, hold = 4) {
     const t = h('div.toast', text);

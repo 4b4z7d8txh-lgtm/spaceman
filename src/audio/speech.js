@@ -1,4 +1,4 @@
-// Read-aloud through the browser's own speech engine. Nothing leaves the device.
+// Read-aloud through the browser's own speech engine. Voices stored on the device are always preferred.
 import { settings } from '../app/settings.js';
 import { Emitter } from '../app/events.js';
 
@@ -19,7 +19,7 @@ class Speech extends Emitter {
 
   _best() {
     const all = this.synth.getVoices().filter((v) => /^en/i.test(v.lang));
-    const score = (v) => (/natural|neural|premium|enhanced|siri/i.test(v.name) ? 4 : 0) + (/google|samantha|daniel|serena|karen|moira|sonia|libby|ryan|aria/i.test(v.name) ? 2 : 0) + (/^en-GB/i.test(v.lang) ? 1.5 : /^en-(US|AU|IE)/i.test(v.lang) ? 1 : 0) + (v.localService ? 0.5 : 0);
+    const score = (v) => (/natural|neural|premium|enhanced|siri/i.test(v.name) ? 4 : 0) + (/google|samantha|daniel|serena|karen|moira|sonia|libby|ryan|aria/i.test(v.name) ? 2 : 0) + (/^en-GB/i.test(v.lang) ? 1.5 : /^en-(US|AU|IE)/i.test(v.lang) ? 1 : 0) + (v.localService ? 5 : 0);
     return all.sort((a, b) => score(b) - score(a))[0] || null;
   }
 

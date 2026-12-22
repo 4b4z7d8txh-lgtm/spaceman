@@ -363,11 +363,11 @@ export default class LaunchScene {
     const look = app.input.look, o = this.off;
     // The player may look around; the view eases back when they let go.
     o.x += (-look.x * 0.6 - o.x * dt * 0.9); o.y += (-look.y * 0.6 - o.y * dt * 0.9); o.x = Math.max(-0.5, Math.min(0.5, o.x)); o.y = Math.max(-0.35, Math.min(0.35, o.y));
-    const P = new THREE.Vector3(), L = new THREE.Vector3(); let fov = 30, shake = 0, shift = 0, up = UP;
+    const P = new THREE.Vector3(), L = new THREE.Vector3(); let fov = 30, shake = 0, shift = 0, lift = 0, up = UP;
     const top = rocket.object.position, loc = (x, y, z) => rocket.object.localToWorld(new THREE.Vector3(x, y, z));
     const tall = a < 1 ? 1.55 : a < 1.4 ? 1.2 : 1;
     if (T < -11) {
-      const w = this.t * 0.02; P.set(860 + Math.sin(w) * 26, 5.2, 300 - Math.cos(w * 0.8) * 40); L.set(0, 47, -6); fov = 14 * tall; shift = a > 1.2 ? 0.40 : 0;
+      const w = this.t * 0.02; P.set(860 + Math.sin(w) * 26, 5.2, 300 - Math.cos(w * 0.8) * 40); L.set(0, 47, -6); fov = 14 * tall; shift = a > 1.2 ? 0.40 : 0; lift = a < 1 && app.game?.titleUp ? 0.27 : 0;
     } else if (T < -7.2) { const u = (T + 11.4) / 4.2; P.set(lerp(58, 50, u), lerp(34, 44, u), lerp(56, 50, u)); L.set(0, DECK + 52, -5); fov = 42 * (tall > 1 ? 1.15 : 1); shift = a > 1.2 ? 0.1 : 0; } else if (T < -3.7) { const u = (T + 7.2) / 3.5; P.set(lerp(19, 15.5, u), 11.4, lerp(15, 13, u)); L.set(0, DECK + 2.6, 0); fov = 36; } else if (T < 0.0) { P.set(168, 5.5, 58); L.set(6, 26, 0); fov = 25 * tall; shake = 0.35 * this.throttle; } else if (T < 3.2) { P.set(640, 4.2, 230); L.set(0, 48 + this.h * 0.6, 0); fov = 17 * tall; shake = 0.10; } else if (T < 7.6) { P.set(-24, 66, 40); L.set(0, DECK + this.h + lerp(30, 6, (T - 3.2) / 4.4), 0); fov = 50; shake = 0.9; } else if (T < 14) { P.set(560, 3.6, 260); L.set(top.x, DECK + this.h + 16, 0); fov = lerp(26, 20, ss(7.6, 14, T)) * tall; shake = 0.12; } else if (T < 20.5) { P.set(1500, 60, 900); L.copy(top).y += 10; fov = lerp(8.5, 7, ss(14, 20, T)) * tall; shake = 0.10; } else if (T < 29) { P.copy(loc(4.4, 33, 2.2)); L.copy(loc(3.2, 0, 1.2)); fov = 66; shake = 0.55; up = X.clone().applyQuaternion(rocket.object.quaternion); } else if (T < 36) {
       const u = (T - 29) / 7; P.copy(top).add(new THREE.Vector3(lerp(-70, -44, u), lerp(-26, 34, u), lerp(120, 96, u))); L.copy(loc(0, 30, 0)); fov = 40 * tall; shake = 0.25;
     } else if (T < 46) { const u = (T - 36) / 10; P.set(lerp(150, 118, u), lerp(6, 42, u), lerp(128, 96, u)); L.copy(loc(0, lerp(6, 18, u), 0)); fov = 46 * (tall > 1 ? 1.2 : 1); shake = 0.18; } else if (T < 53.4) { const u = (T - 46) / 7.4; P.copy(loc(-7, 74, 13)); L.copy(loc(1.5, 20 - u * 8, 0)); fov = 58; shake = 0.28; } else if (T < 66) { const u = ss(53.4, 66, T); P.copy(loc(lerp(-19, -25, u), lerp(32, 40, u), lerp(17, 23, u))); L.copy(loc(0, lerp(43, 47, u), 0)); fov = 46 * (tall > 1 ? 1.2 : 1); shake = this.sepT == null ? 0.02 : 0.10 * (this.th2 || 0); } else if (T < 74) { const u = ss(66, 74, T); P.copy(loc(lerp(-15, -21, u), lerp(52, 50, u), lerp(14, 22, u))); L.copy(loc(lerp(0, 5, u), lerp(70, 77, u), 0)); fov = 52; shake = 0.06; } else if (this.phase !== 'orbit') { const u = ss(74, 98, T); P.copy(loc(lerp(-30, -17, u), lerp(30, 26, u), lerp(30, 40, u))); L.copy(loc(lerp(0, 3, u), lerp(55, 52, u), 0)); fov = lerp(48, 40, u) * (tall > 1 ? 1.2 : 1); shake = 0.05 * (this.th2 || 0); } else {
@@ -377,6 +377,7 @@ export default class LaunchScene {
     }
     cam.up.copy(up); cam.position.copy(P); cam.lookAt(L);
     if (shift) cam.rotateY(shift * Math.atan(Math.tan(fov * Math.PI / 360) * a));
+    this.lift = (this.lift ?? lift) + (lift - (this.lift ?? lift)) * Math.min(1, dt * 1.8); if (this.lift > 0.001) cam.rotateX(-this.lift * fov * Math.PI / 180);
     cam.rotateY(o.x); cam.rotateX(o.y);
     if (shake && !still) { const s = shake * (0.35 + (this.throttle || this.th2 || 0)) * fov * 0.00032, t = this.t; cam.rotateX(s * (Math.sin(t * 61) + Math.sin(t * 87.3 + 1) * 0.7 + Math.sin(t * 23.1) * 0.8)); cam.rotateY(s * (Math.sin(t * 53.7 + 2) + Math.sin(t * 97.1) * 0.7 + Math.sin(t * 19.7) * 0.8)); cam.rotateZ(s * 0.6 * Math.sin(t * 41)); }
     cam.fov = fov; cam.near = this.frame === 'pad' ? (P.distanceTo(top) > 300 ? 4 : 0.4) : 0.2; cam.updateProjectionMatrix(); cam.updateMatrixWorld();

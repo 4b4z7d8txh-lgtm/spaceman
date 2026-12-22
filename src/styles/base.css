@@ -69,7 +69,7 @@ button, a, input, select, label, [role='tab'] { pointer-events: auto; }
 /* Dialogs */
 .scrim { position: absolute; inset: 0; background: rgba(4, 5, 6, .56); opacity: 0; transition: opacity .25s; pointer-events: auto !important; }
 .scrim.on { opacity: 1; }
-.dialog { position: absolute; inset: 0; display: grid; place-items: center; padding: calc(var(--safe-t) + 14px) calc(var(--safe-r) + 14px) calc(var(--safe-b) + 14px) calc(var(--safe-l) + 14px); pointer-events: none; opacity: 0; transition: opacity .22s; }
+.dialog { position: absolute; inset: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; padding: calc(var(--safe-t) + 14px) calc(var(--safe-r) + 14px) calc(var(--safe-b) + 14px) calc(var(--safe-l) + 14px); pointer-events: none; opacity: 0; transition: opacity .22s; }
 .dialog.on { opacity: 1; }
 .dialog > * { pointer-events: auto; }
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; max-width: 100%; max-height: 100%; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 30px 90px rgba(0, 0, 0, .55); }

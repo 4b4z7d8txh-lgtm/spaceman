@@ -2,6 +2,7 @@
 // scattering coefficients are per radius, so they come straight from published values
 // (for example Earth's Rayleigh coefficient 5.8e-6 per metre x 6.371e6 m = 37).
 import { saturnRings, uranusRings } from './rings.js';
+import { phobosShape, deimosShape } from './shapes.js';
 
 export const LOOKS = {
   sun: { avg: [1, 0.95, 0.85] },
@@ -22,8 +23,8 @@ export const LOOKS = {
     maps: { map: 'mars.webp', normal: 'mars_n.jpg' }, avg: [0.45, 0.24, 0.13], lunar: 0.25, relief: 0.62, gain: 1.05, sunE: 3.2,
     atmosphere: { betaR: [0.5, 1.1, 2.4], hR: 0.0034, betaM: [13, 11.6, 9.4], betaMx: [14, 13.6, 13], hM: 0.0031, g: 0.68, top: 1.024, sun: 3.4 }
   },
-  phobos: { maps: { map: 'phobos.webp' }, avg: [0.13, 0.115, 0.105], lunar: 0.8, gain: 0.72, relief: 1, shapeMap: 'phobos', sunE: 3.6 },
-  deimos: { maps: { map: 'deimos.webp' }, avg: [0.16, 0.14, 0.12], lunar: 0.8, gain: 0.74, shapeMap: 'deimos', sunE: 3.6 },
+  phobos: { maps: { map: 'phobos.webp' }, avg: [0.13, 0.115, 0.105], lunar: 0.8, gain: 0.72, relief: 1, shape: phobosShape, sunE: 3.6 },
+  deimos: { maps: { map: 'deimos.webp' }, avg: [0.16, 0.14, 0.12], lunar: 0.8, gain: 0.74, shape: deimosShape, sunE: 3.6 },
   jupiter: {
     maps: { map: 'jupiter.webp' }, avg: [0.58, 0.50, 0.42], gas: true, oblate: 0.9351, detail: false, edge: 0.72, gain: 1.06, sunE: 2.75,
     atmosphere: { betaR: [1.2, 2.2, 3.8], hR: 0.0012, betaM: [9, 8, 6], betaMx: [9, 9, 8.4], hM: 0.0010, g: 0.6, top: 1.010, sun: 3.2 }
@@ -41,7 +42,7 @@ export const LOOKS = {
     maps: { map: 'titan.webp' }, avg: [0.66, 0.42, 0.16], detail: false, sunE: 2.7, gain: 0.95, lunar: 0,
     atmosphere: { betaR: [0.10, 0.20, 0.55], hR: 0.022, betaM: [13, 7.6, 2.5], betaMx: [13.6, 10.4, 7.6], hM: 0.0135, g: 0.55, top: 1.125, sun: 3.4, layers: 0.10, steps: 22 }
   },
-  enceladus: { maps: { map: 'enceladus.webp', normal: 'enceladus_n.jpg' }, avg: [0.88, 0.90, 0.92], lunar: 0.15, relief: 0.8, gain: 0.9, sunE: 2.9 },
+  enceladus: { maps: { map: 'enceladus.webp', normal: 'enceladus_n.jpg' }, avg: [0.88, 0.90, 0.92], lunar: 0.15, relief: 0.42, gain: 0.9, sunE: 2.9 },
   uranus: {
     maps: { map: 'uranus.webp' }, avg: [0.50, 0.71, 0.75], gas: true, oblate: 0.977, detail: false, edge: 0.70, sunE: 2.6,
     ring: { range: [1.62, 2.02], texture: uranusRings, gain: 0.5, shadow: false },

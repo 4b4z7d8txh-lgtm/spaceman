@@ -13,7 +13,7 @@ def mercury():
     a, m = read_map('Mercury_MESSENGER_MDIS_Basemap_MD3Color_Mosaic_Global_665m.tif', W)
     rgb = a.transpose(1, 2, 0) / 255
     m = m.all(0) & (rgb.max(-1) > 0.02)
-    m = ndi.binary_erosion(m, iterations=2)
+    m = erode(m, 2)
     rgb = fill_missing(rgb, m, feather=24)
     l = lum(rgb)
     # The source is an enhanced-colour product. Keep a trace of its hue, as MESSENGER's
@@ -192,7 +192,7 @@ def europa():
     a, m = read_map('Europa_Voyager_GalileoSSI_global_mosaic_500m.tif', 4096)
     l = a[0] / 255
     m = m[0] & (l > 0.03)
-    m = ndi.binary_erosion(m, iterations=3)
+    m = erode(m, 3)
     l = fill_missing(l, m, feather=40)
     d = l - blur(l, 60)
     base = 0.60 + (blur(l, 60) - blur(l, 60).mean()) * 1.15 + d * 1.35
@@ -206,7 +206,7 @@ def ganymede():
     a, m = read_map('Ganymede_Voyager_GalileoSSI_Global_ClrMosaic_1435m.tif', 4096)
     rgb = a.transpose(1, 2, 0) / 255
     ok = m.all(0) & (rgb.max(-1) > 0.05)
-    ok = ndi.binary_erosion(ok, iterations=4)
+    ok = erode(ok, 4)
     rgb = fill_missing(rgb, ok, feather=40)
     l = lum(rgb)[..., None]
     hue = blur(rgb / (l + 0.04), 24)
@@ -221,7 +221,7 @@ def callisto():
     a, m = read_map('Callisto_Voyager_GalileoSSI_global_mosaic_1km.tif', 4096)
     l = a[0] / 255
     ok = m[0] & (l > 0.03)
-    ok = ndi.binary_erosion(ok, iterations=4)
+    ok = erode(ok, 4)
     low = masked_blur(l, ok, 150)
     dev = np.sqrt(masked_blur((l - low) ** 2, ok, 170)) + 0.02
     l = np.where(ok, (l - low) / dev, 0)
@@ -235,7 +235,7 @@ def callisto():
 def enceladus():
     a, m = read_map('Enceladus_Cassini_ISS_Global_Mosaic_100m_HPF.tif', 4096)
     l = a[0] / 255
-    ok = ndi.binary_erosion(m[0] & (l > 0.01), iterations=2)
+    ok = erode(m[0] & (l > 0.01), 2)
     l = fill_missing(l, ok, feather=20)
     d = l - blur(l, 30)
     h, w = l.shape
@@ -259,7 +259,7 @@ def triton():
     a, m = read_map('Triton_Voyager2_ClrMosaic_GlobalFill_600m.tif', 4096)
     rgb = a.transpose(1, 2, 0) / 255
     ok = m.all(0) & (rgb.max(-1) > 0.05)
-    ok = ndi.binary_erosion(ok, iterations=6)
+    ok = erode(ok, 6)
     l = lum(rgb)
     lf = fill_missing(l, ok, feather=60, shift=0.45)
     h, w = l.shape
@@ -284,13 +284,13 @@ def pluto():
     a, m = read_map('Pluto_NewHorizons_Global_Mosaic_300m_Jul2017_8bit.tif', W)
     l = a[0] / 255
     ok = m[0] & (l > 0.012)
-    ok = ndi.binary_erosion(ndi.binary_closing(ok, iterations=8), iterations=10)
+    ok = erode(close(ok, 8), 10)
     lf = fill_missing(l, ok, feather=70, shift=0.42)
     h, w = l.shape
     lat, lon = lat_lon(h, w)
     n = fbm3(sphere_dirs(h // 4, w // 4) * 2.6, 6, 77)
     n = np.asarray(Image.fromarray(n.astype(np.float32)).resize((w, h), Image.BICUBIC))
-    unknown = 1 - smoothstep(0, 60, ndi.distance_transform_edt(ok))
+    unknown = 1 - smoothstep(0, 60, edge_distance(ok, 120))
     lf = lf * (1 - 0.0 * unknown) + unknown * n * 0.16
     v = np.clip(lf, 0, 1)
     # Natural colour after New Horizons MVIC: dark red tholin belt, cream nitrogen ice, ochre north.
@@ -300,7 +300,7 @@ def pluto():
     rgb = rgb * (1 - north) + north * rgb * np.array([1.01, 0.965, 0.86])
     save_webp(np.clip(rgb, 0, 1), 'pluto.webp', 82)
     z, zm = read_map('Pluto_NewHorizons_Global_DEM_300m_Jul2017_16bit.tif', 2048)
-    zm = ndi.binary_erosion(zm[0], iterations=4)
+    zm = erode(zm[0], 4)
     zf = fill_missing(z[0], zm, feather=40, shift=0.42)
     lb = np.asarray(Image.fromarray((lf - blur(lf, 12)).astype(np.float32)).resize((2048, 1024), Image.LANCZOS))
     save_jpg(normal_from_height(zf + lb * 1500, 1188300, 2.2), 'pluto_n.jpg', 85)
@@ -310,7 +310,7 @@ def charon():
     a, m = read_map('Charon_NewHorizons_Global_Mosaic_300m_Jul2017_8bit.tif', 4096)
     l = a[0] / 255
     ok = m[0] & (l > 0.03)
-    ok = ndi.binary_erosion(ndi.binary_closing(ok, iterations=8), iterations=10)
+    ok = erode(close(ok, 8), 10)
     lf = fill_missing(l, ok, feather=70, shift=0.45)
     h, w = l.shape
     lat, lon = lat_lon(h, w)
@@ -323,7 +323,7 @@ def charon():
     rgb = rgb * (1 - red) + red * rgb * np.array([0.80, 0.575, 0.47])
     save_webp(np.clip(rgb, 0, 1), 'charon.webp', 81)
     z, zm = read_map('Charon_NewHorizons_Global_DEM_300m_Jul2017_16bit.tif', 2048)
-    zm = ndi.binary_erosion(zm[0], iterations=4)
+    zm = erode(zm[0], 4)
     zf = fill_missing(z[0], zm, feather=40, shift=0.45)
     lb = np.asarray(Image.fromarray((lf - blur(lf, 12)).astype(np.float32)).resize((2048, 1024), Image.LANCZOS))
     save_jpg(normal_from_height(zf + lb * 1300, 606000, 1.8), 'charon_n.jpg', 85)

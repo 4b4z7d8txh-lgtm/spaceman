@@ -98,6 +98,10 @@ Scientist texts or passed Scientist quizzes. It never asks for an age.
 - **Light.** One analytic sky per site lights the ground, the rocks, the haze and every model, so they always agree.
 - **Giant planets.** Three cloud decks are ray-marched in kilometres at reduced resolution and accumulated over
   several frames. Rings, moons and the Sun are drawn sharp behind them.
+  An iPhone switched its graphics off there, for a reason not yet known. Phones get eleven samples per pixel instead, drawn
+  into one picture and with nothing read back from the chip
+  (`LIGHT` in `src/render/cloudsea.js`). `src/app/sky.js` remembers a failure and moves to the next simpler kind; the last one
+  is haze alone.
 - **Strict mathematics.** GLSL leaves some results open, such as the power of a negative number. Some drivers give a
   sensible value, but Apple's Metal and Direct3D on Windows answer "not a number", and bloom would spread one such pixel
   over the whole picture. So the base of every `pow` is written so that it cannot fall below zero, which `npm test`

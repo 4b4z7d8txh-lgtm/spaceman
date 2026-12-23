@@ -126,7 +126,7 @@ the bottom, read why there is no landing, climb back to orbit.
 - [x] The first load stops when files cannot be fetched, keeps what arrived and goes on with Try again
 - [x] Playing offline: after one visit the page starts again without a connection
 - [x] Graphics reset while Jupiter is being built: it is built again. If that keeps happening, a message offers a way out.
-- [ ] Landing on Jupiter on a real iPhone
+- [ ] Landing on Jupiter on a real iPhone (it switched its graphics off among the full clouds; phones now draw light ones)
 - [ ] Installing the app, and playing it in flight mode, on a real phone, tablet and computer
 - [x] Gamepad with a stand-in device: walk, turn, jump, pause
 - [ ] Real gamepad

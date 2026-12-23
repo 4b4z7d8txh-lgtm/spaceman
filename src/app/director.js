@@ -6,6 +6,7 @@ import { configureTextures, Progress, nextFrame } from './assets.js';
 import { bus } from './events.js';
 import { reducedMotion } from './settings.js';
 import { save } from './store.js';
+import { checkSky, skyFailed, skyBusy } from './sky.js';
 import LaunchScene from '../scenes/launch.js';
 import SpaceScene from '../scenes/space.js';
 import SurfaceScene from '../scenes/surface.js';
@@ -41,6 +42,7 @@ export class Director {
     this.last = 0;
     this.scene = null;
     this.name = null;
+    checkSky(app.input.isTouch);
     this.losses = 0; // how often the graphics were reset
     this.fade = 1;
     this.fadeGoal = 1;
@@ -56,6 +58,9 @@ export class Director {
       e.preventDefault();
       this.lost = true;
       this.losses++;
+      // Phones also take the graphics away from a page in the background. That says nothing about the clouds.
+      const sky = (this.loadingScene || this.scene)?.sea;
+      if (sky && !document.hidden) skyFailed(app.input.isTouch);
       this._lostFor = setTimeout(() => this.app.onGraphicsLost?.(), 5000);
     });
     canvas.addEventListener('webglcontextrestored', () => {
@@ -67,6 +72,7 @@ export class Director {
       if (this.name && !this.switching) this.go(this.name, this.params);
     });
     document.addEventListener('visibilitychange', () => {
+      if (document.hidden) skyBusy(false);
       this.last = 0;
     });
     this.frame = this.frame.bind(this);

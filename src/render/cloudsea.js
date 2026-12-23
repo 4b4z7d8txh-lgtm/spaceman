@@ -99,14 +99,66 @@ void main() {
   oCol = broken(L) || broken(vec3(T)) ? vec4(0.0, 0.0, 0.0, 1.0) : vec4(L, T); oDist = vec4(zw > 1e-3 ? zs / zw : uFar);
 }`;
 
-const BLEND = /* glsl */ `
-precision highp float; layout(location = 0) out vec4 oCol; uniform sampler2D tCur, tDist, tOld; uniform vec3 uR, uU, uF, uMove; uniform mat4 uLast; uniform vec2 uRes; uniform float uKeep; in vec2 vUv;
+// The same clouds for phones: two samples close by and three in each deck, at heights that change from frame to frame.
+// The frames are averaged like those of the full march, which fills the gaps. It draws into one picture only, and nothing
+// is read back from the chip.
+const SHEETS = 3;
+const LIGHT = /* glsl */ `${BROKEN}
+layout(location = 0) out vec4 oCol;
+uniform vec3 uR, uU, uF, uTintA[${DECKS}], uTintB[${DECKS}], uAmbHi, uAmbLo, uDeep, uBoltC; uniform vec4 uBolt[${BOLTS}];
+uniform vec2 uRes, uPix; uniform float uFar, uFrame;
+float ign(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
 void main() {
-  ivec2 I = ivec2(gl_FragCoord.xy), M = ivec2(uRes) - 1; vec4 c = texelFetch(tCur, I, 0), lo = c, hi = c, m1 = c; float z = texelFetch(tDist, I, 0).r;
+  vec2 uv = (gl_FragCoord.xy + uPix) / uRes * 2.0 - 1.0; vec3 d = normalize(uR * uv.x + uU * uv.y + uF); if (abs(d.y) < 2e-3) d.y = d.y < 0.0 ? -2e-3 : 2e-3;
+  float mu = dot(d, uSun), j = fract(ign(gl_FragCoord.xy) + uFrame * 0.61803399), t = 0.0, T = 1.0; vec3 L = vec3(0.0);
+  float p1 = mix(hg(mu, 0.74), hg(mu, -0.20), 0.30), p2 = mix(hg(mu, 0.40), hg(mu, -0.12), 0.35), p3 = 0.0796;
+  for (int n = 0; n < ${2 + DECKS * SHEETS}; n++) {
+    int k = 0; float at, len;
+    if (n < 2) {
+      at = n == 0 ? j * 4.0 : 4.0 + j * 14.0; len = n == 0 ? 4.0 : 14.0; float y = uEye.y + d.y * at; k = -1;
+      for (int i = 0; i < ${DECKS}; i++) if (i < uN && y > uBox[i].x && y < uBox[i].y) k = i;
+      if (k < 0) continue;
+    } else {
+      int m = n - 2, i = m / ${SHEETS}, s = m - i * ${SHEETS}; k = d.y < 0.0 ? i : uN - 1 - i; if (k < 0 || k >= uN) continue;
+      float thick = (uBox[k].y - uBox[k].x) / ${SHEETS}.0, h = (float(s) + fract(j + float(m) * 0.382)) * thick;
+      at = ((d.y < 0.0 ? uBox[k].y - h : uBox[k].x + h) - uEye.y) / d.y; len = min(thick / abs(d.y), thick * 5.0);
+      if (at < 18.0 || at > uFar) continue;
+    }
+    // Haze on the way there has an exact answer.
+    float y0 = uEye.y + d.y * t, y1 = uEye.y + d.y * at, od = max(0.0, uFog.x * uFog.y * (exp(-y0 / uFog.y) - exp(-y1 / uFog.y)) / d.y), f = exp(-od), a = T * (1.0 - f);
+    L += a * haze(d, y0 + d.y * min((at - t) * 0.4, reach(y0))); T *= f; t = max(t, at);
+    vec3 p = uEye + d * at; float w = weather(k, p.xz), q = shape(k, p, w, 1.0 - smoothstep(60.0, 170.0, at)); if (q < 0.002) continue;
+    float size = uTile[k].x, kh = clamp((p.y - uBox[k].x) / (uBox[k].y - uBox[k].x), 0.0, 1.0), sh = 1.0;
+    float tau = (q * 0.03 + shape(k, p + uSun * size * 0.05, w, 0.0) * 0.12) * size;
+    if (k > 0) { int o = k - 1; float up = max(0.0, mix(uBox[o].x, uBox[o].y, 0.35) - p.y) / max(uSun.y, 0.10); sh = 1.0 - uTile[o].w * smoothstep(0.12, 0.62, weather(o, p.xz + uSun.xz * up)); }
+    float v = textureLod(tN, vec3(p.xz / vec2(uWind[k].x, 1.0) / (size * 5.3), 0.37 + kh * 0.05), 0.0).a; vec3 c = mix(uTintA[k], uTintB[k], smoothstep(0.34, 0.66, v + (1.0 - kh) * 0.12));
+    vec3 sun = c * (p1 * exp(-tau) * mix(1.0, 1.0 - exp(-(tau + q) * 1.6), 0.55) + c * p2 * 0.95 * exp(-tau * 0.30) + c * c * p3 * 1.15 * exp(-tau * 0.075));
+    float open = mix(0.30, 1.0, sh); vec3 amb = c * (uAmbHi * (0.22 + 0.78 * kh * kh) * open + uAmbLo * (1.0 - kh * 0.6) * open), bolt = vec3(0.0);
+    for (int i = 0; i < ${BOLTS}; i++) if (uBolt[i].w > 0.0) { vec3 e = p - uBolt[i].xyz; float r2 = dot(e, e); bolt += uBolt[i].w * exp(-sqrt(r2) * 0.055) / (1.0 + r2 * 0.012); }
+    f = exp(-q * len); a = T * (1.0 - f); L += (sun * uSunC * sh + amb + bolt * uBoltC * c) * a; T *= f; if (T < 0.01) break;
+  }
+  float yE = uEye.y + d.y * t;
+  if (d.y < 0.0) { L += T * mix(haze(d, yE + d.y * reach(yE)), uDeep, smoothstep(0.15, 0.95, -d.y) * 0.85); T = 0.0; }
+  else { float top = uBox[0].y, od = uFog.x * uFog.y * max(0.0, exp(-yE / uFog.y) - exp(-top / uFog.y)) / max(d.y, 0.0045), f = exp(-od); if (yE < top) { L += T * (1.0 - f) * haze(d, yE + d.y * reach(yE)); T *= f; } }
+  oCol = broken(L) || broken(vec3(T)) ? vec4(0.0, 0.0, 0.0, 1.0) : vec4(L, T);
+}`;
+
+const BLEND = /* glsl */ `
+precision highp float; layout(location = 0) out vec4 oCol; uniform sampler2D tCur, tDist, tOld; uniform vec3 uEye; uniform vec4 uBox[${DECKS}]; uniform int uN; uniform vec3 uR, uU, uF, uMove; uniform mat4 uLast; uniform vec2 uRes; uniform float uKeep; in vec2 vUv;
+/** Without a measured distance, take that of the nearest deck along the line of sight. */
+float guess(vec3 d) { float z = 300.0; for (int i = 0; i < ${DECKS}; i++) if (i < uN) { float t = (mix(uBox[i].x, uBox[i].y, 0.6) - uEye.y) / (abs(d.y) < 1e-3 ? 1e-3 : d.y); if (t > 0.0) z = min(z, t); } return max(z, 8.0); }
+void main() {
+  vec2 uv = vUv * 2.0 - 1.0; vec3 d = normalize(uR * uv.x + uU * uv.y + uF);
+  ivec2 I = ivec2(gl_FragCoord.xy), M = ivec2(uRes) - 1; vec4 c = texelFetch(tCur, I, 0), lo = c, hi = c, m1 = c; 
+#ifdef GUESS
+  float z = guess(d);
+#else
+  float z = texelFetch(tDist, I, 0).r;
+#endif
   for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { if (x == 0 && y == 0) continue; vec4 s = texelFetch(tCur, clamp(I + ivec2(x, y), ivec2(0), M), 0); lo = min(lo, s); hi = max(hi, s); m1 += s; } m1 /= 9.0;
   // The march's jitter covers its whole range in every 3 x 3 block, so far clouds, sampled coarsely, are averaged over one.
   c = mix(c, m1, 0.12 + 0.80 * smoothstep(45.0, 190.0, z));
-  vec2 uv = vUv * 2.0 - 1.0; vec3 d = normalize(uR * uv.x + uU * uv.y + uF); vec4 h = uLast * vec4(d * z + uMove, 1.0); vec2 q = h.xy / h.w * 0.5 + 0.5; float ok = h.w > 0.0 && q.x > 0.0 && q.x < 1.0 && q.y > 0.0 && q.y < 1.0 ? uKeep : 0.0;
+  vec4 h = uLast * vec4(d * z + uMove, 1.0); vec2 q = h.xy / h.w * 0.5 + 0.5; float ok = h.w > 0.0 && q.x > 0.0 && q.x < 1.0 && q.y > 0.0 && q.y < 1.0 ? uKeep : 0.0;
   vec4 o = texture(tOld, q), e = (hi - lo) * 0.25; o = clamp(o, lo - e, hi + e); oCol = mix(c, o, ok);
 }`;
 
@@ -147,8 +199,9 @@ const VERT3 = 'out vec2 vUv; void main() { vUv = position.xy * 0.5 + 0.5; gl_Pos
 const V3 = (a) => new THREE.Vector3(...a);
 
 export class CloudSea {
-  /** look: see src/worlds/skies.js. ring: { texture, range } for Saturn. */
-  constructor(renderer, look, tier, { ring = null, lat = 0 } = {}) {
+  /** look: see src/worlds/skies.js. ring: { texture, range } for Saturn. level: see src/app/sky.js. */
+  constructor(renderer, look, tier, { ring = null, lat = 0, level = 0 } = {}) {
+    this.level = level;
     this.renderer = renderer;
     this.look = look;
     this.tier = tier;
@@ -187,7 +240,7 @@ export class CloudSea {
     this.march = new THREE.ShaderMaterial({
       glslVersion: THREE.GLSL3,
       vertexShader: VERT3,
-      fragmentShader: COMMON + MARCH,
+      fragmentShader: COMMON + (level ? LIGHT : MARCH),
       depthTest: false,
       depthWrite: false,
       uniforms: {
@@ -212,12 +265,16 @@ export class CloudSea {
       glslVersion: THREE.GLSL3,
       vertexShader: VERT3,
       fragmentShader: BLEND,
+      defines: level ? { GUESS: 1 } : {},
       depthTest: false,
       depthWrite: false,
       uniforms: {
         tCur: { value: null },
         tDist: { value: null },
         tOld: { value: null },
+        uEye: this.u.uEye,
+        uBox: this.u.uBox,
+        uN: this.u.uN,
         uR: this.u.uR,
         uU: this.u.uU,
         uF: this.u.uF,
@@ -239,6 +296,8 @@ export class CloudSea {
       blank = new THREE.DataTexture(new Uint8Array(4), 1, 1);
     blank.needsUpdate = true;
     this.blank = blank;
+    this.clear = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); // no cloud anywhere
+    this.clear.needsUpdate = true;
     this.ring = ring?.texture || null;
     const moons = look.moons || [];
     // Local east, up and south expressed along: outward at the equator, east, and the pole.
@@ -250,9 +309,9 @@ export class CloudSea {
       depthWrite: false,
       uniforms: {
         ...this.u,
-        tCloud: { value: null },
+        tCloud: { value: this.clear },
         tRing: { value: this.ring || blank },
-        uTexel: { value: new THREE.Vector2() },
+        uTexel: { value: new THREE.Vector2(1, 1) },
         uTopY: { value: k[0].top },
         uDisc: { value: look.disc * D },
         uGlow: { value: look.glow ?? 1 },
@@ -304,15 +363,16 @@ export class CloudSea {
     if (this.w === W && this.h === H) return;
     this.w = W;
     this.h = H;
+    if (this.level > 1) return;
     this._drop();
     const base = { type: THREE.HalfFloatType, format: THREE.RGBAFormat, depthBuffer: false, generateMipmaps: false };
     this.now = new THREE.WebGLRenderTarget(W, H, {
       ...base,
-      count: 2,
+      count: this.level ? 1 : 2,
       minFilter: THREE.NearestFilter,
       magFilter: THREE.NearestFilter
     });
-    this.now.textures[1].format = THREE.RedFormat;
+    if (!this.level) this.now.textures[1].format = THREE.RedFormat;
     this.keep = [0, 1].map(
       () => new THREE.WebGLRenderTarget(W, H, { ...base, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter })
     );
@@ -332,6 +392,25 @@ export class CloudSea {
     this.renderer.render(this.stage, this.cam);
   }
 
+  /** The picture so far, for laying it thinly over the hull. */
+  get picture() {
+    return this.level > 1 ? this.clear : this.keep[0].texture;
+  }
+
+  /** What the ship feels, worked out without asking the graphics chip: thicker and thinner patches inside each deck. */
+  _feel(eye, time) {
+    const k = this.look.decks,
+      patch = 0.5 + 0.5 * Math.sin(eye.x * 0.31 + time * 0.2) * Math.sin(eye.z * 0.27 + 1.3);
+    let fog = 0,
+      open = 1;
+    k.forEach((d) => {
+      const h = (eye.y - d.base) / (d.top - d.base);
+      if (h <= 0) open *= 1 - d.shade * d.cover;
+      else if (h < 1) fog = d.cover * d.dense * patch * Math.min(1, 5 * h, 3 * (1 - h));
+    });
+    this.at = { sun: open * Math.exp(-fog * 0.9), fog, open, near: fog / 3 };
+  }
+
   /** camera: a camera whose rotation and lens are used; eye: its place in kilometres. */
   render(camera, eye, time, ahead) {
     const r = this.renderer,
@@ -349,6 +428,11 @@ export class CloudSea {
     u.uU.value.set(e[4], e[5], e[6]).multiplyScalar(t);
     u.uF.value.set(-e[8], -e[9], -e[10]);
     this.frame++;
+    if (this.level) this._feel(eye, time);
+    if (this.level > 1) {
+      r.autoClear = auto;
+      return;
+    }
     const f = this.frame % 16,
       hal = (i, n) => {
         let x = 0,
@@ -374,7 +458,7 @@ export class CloudSea {
       view
     );
     b.tCur.value = this.now.textures[0];
-    b.tDist.value = this.now.textures[1];
+    b.tDist.value = this.now.textures[1] || null;
     b.tOld.value = this.keep[0].texture;
     b.uMove.value.copy(eye).sub(this.last.eye);
     b.uLast.value.copy(this.last.vp);
@@ -385,7 +469,7 @@ export class CloudSea {
     this.last.vp.copy(vp);
     this.last.eye.copy(eye);
     this.fresh = false;
-    if (this.frame % 5 === 1 && !this.asking) {
+    if (!this.level && this.frame % 5 === 1 && !this.asking) {
       this.probe.uniforms.uAhead.value.copy(ahead || u.uF.value);
       this._run(this.probe, this.dot);
       this.asking = true;
@@ -407,7 +491,7 @@ export class CloudSea {
   /** Materials that no scene layer shows, for compiling ahead. */
   tools() {
     const scene = new THREE.Scene();
-    for (const m of [this.march, this.blend, this.probe]) scene.add(new THREE.Mesh(this.quad, m));
+    for (const m of this.level > 1 ? [] : this.level ? [this.march, this.blend] : [this.march, this.blend, this.probe]) scene.add(new THREE.Mesh(this.quad, m));
     return { scene, camera: this.cam };
   }
 
@@ -416,6 +500,7 @@ export class CloudSea {
     this.dot.dispose();
     this.quad.dispose();
     this.blank.dispose();
+    this.clear.dispose();
     this.ring?.dispose();
     for (const m of [this.march, this.blend, this.dome, this.probe]) m.dispose();
   }

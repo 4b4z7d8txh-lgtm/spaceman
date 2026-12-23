@@ -84,6 +84,9 @@ void main() {
   vec3 o = cameraPosition / uRadius + vec3(0.0, 1.0, 0.0), T; vec3 L = scatter(o, -v, 0.0, dist / uRadius, uSunDir, 7, 0.5, T);
   // Straight below, a camera set for the ground sees through most of the blue haze.
   L = mix(L, dot(L, vec3(0.3, 0.59, 0.11)) * vec3(0.72, 0.96, 1.5), 0.7 * steep) * (1.0 - 0.45 * steep);
+  // Near the ground, the haze over distant land takes on some of the glow in the sky behind it.
+  float low = smoothstep(2600.0, 300.0, cameraPosition.y) * (1.0 - steep), lum = dot(L, vec3(0.3, 0.59, 0.11));
+  L = mix(L, lum * mix(vec3(0.95, 0.95, 1.1), vec3(1.7, 0.95, 0.75), smoothstep(-0.2, 0.9, dot(-v, uSunDir))), 0.8 * low);
   col = col * T + L * uSunE;
   gl_FragColor = vec4(col, uFade * smoothstep(82000.0, 46000.0, r));
 }`;

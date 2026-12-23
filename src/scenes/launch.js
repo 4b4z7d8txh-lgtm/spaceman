@@ -284,6 +284,7 @@ export default class LaunchScene {
     for (const [x, z, size, n, turn] of [
       [-4300, -1500, 520, 130, 0.12],
       [-6900, 2900, 900, 260, 0.5],
+      [-8200, -1000, 1000, 220, 0.3],
       [-9800, -5200, 1300, 330, -0.35],
       [-12500, 900, 1500, 300, 0.2],
       [-15500, 8200, 1900, 260, 0.75],
@@ -494,9 +495,11 @@ export default class LaunchScene {
     const e = this.earth.u;
     e.uSunE.value = 3.1 * g;
     // Exposed for the rocket, the shadowed air low over the horizon turns slate blue, not neon.
-    const calm = this.phase === 'orbit' ? 0 : ss(900, 9000, h);
-    this.ms ??= [...e.uMs.value];
-    e.uMs.value = this.ms.map((v, i) => v * lerp(1, [3.4, 1.0, 0.72][i], calm));
+    if (this.phase !== 'orbit') {
+      this.ms ??= [...e.uMs.value];
+      const calm = ss(900, 9000, h);
+      e.uMs.value = this.ms.map((v, i) => v * lerp(1, [3.4, 1.0, 0.72][i], calm));
+    }
     this.stars.set(
       lerp(0.1, 0.55, ss(9000, 45000, h)) * (this.phase === 'orbit' ? 0.6 : 1),
       lerp(0.02, 0.28, ss(15000, 60000, h)) * (this.phase === 'orbit' ? 0.5 : 1),

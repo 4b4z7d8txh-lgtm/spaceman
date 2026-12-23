@@ -16,8 +16,8 @@ export class FlightStrip {
     this.speed = h('dd.num');
     this.steps = STEPS.map(([, name]) => h('li', name));
     this.el = h(
-      'div.strip',
-      null,
+      'section.strip',
+      { 'aria-label': 'Launch' },
       this.clock,
       h('dl', h('div', h('dt', 'Altitude'), this.alt), h('div', h('dt', 'Speed'), this.speed)),
       h('ol', { 'aria-label': 'Flight phase' }, this.steps),

@@ -477,26 +477,33 @@ export class Hud {
       left = this.left.map(box).filter(Boolean),
       tele = this.tele.hidden ? null : box(this.tele);
     /** Free width between y0 and y1. */
-    const gap = (y0, y1) => {
+    const gap = (y0, y1, panel) => {
       let from = edge,
         to = W - edge;
       for (const b of left) if (b.bottom > y0 && b.top < y1) from = Math.max(from, b.right + 14);
       for (const b of keys) if (b.bottom > y0 && b.top < y1) to = Math.min(to, b.left - 14);
-      if (tele && tele.left > W * 0.45 && tele.bottom > y0 && tele.top < y1) to = Math.min(to, tele.left - 14);
+      if (panel && panel.left > W * 0.45 && panel.bottom > y0 && panel.top < y1) to = Math.min(to, panel.left - 14);
       return [from, to];
     };
-    let [from, to] = gap(H - 10 * rem, H),
+    const top = Math.min(...keys.map((b) => b.top)),
+      // On a phone held sideways a narrow column will do.
+      least = (document.documentElement.classList.contains('short') ? 10 : 15) * rem;
+    let from, to, foot;
+    // If too little is left beside the telemetry panel, a line covers part of it for a moment.
+    for (const panel of [tele, null]) {
+      [from, to] = gap(H - 10 * rem, H, panel);
       foot = null;
-    const top = Math.min(...keys.map((b) => b.top));
-    if (to - from < 21 * rem && top > H * 0.35 && top < H) {
-      const up = gap(top - 12 - 6 * rem, top - 12);
-      if (up[1] - up[0] > to - from) {
-        [from, to] = up;
-        foot = H - top + 12;
+      if (to - from < 21 * rem && top > H * 0.35 && top < H) {
+        const up = gap(top - 12 - 6 * rem, top - 12, panel);
+        if (up[1] - up[0] > to - from) {
+          [from, to] = up;
+          foot = H - top + 12;
+        }
       }
+      if (to - from >= least) break;
     }
-    // On a phone held sideways a narrow column will do. Without any column: the whole width, above the buttons.
-    if (to - from < (document.documentElement.classList.contains('short') ? 10 : 15) * rem) {
+    // Without any column: the whole width, above the buttons.
+    if (to - from < least) {
       [from, to] = [edge, W - edge];
       if (top > H * 0.35 && top < H) foot = H - top + 12;
     }

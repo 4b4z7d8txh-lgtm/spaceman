@@ -33,21 +33,21 @@ automatic picture quality and files.
 
 ## Controls
 
-| | Keyboard and mouse | Touch |
-| --- | --- | --- |
-| Walk | W A S D, Shift to run | Left pad |
-| Look | Mouse, or the ← → keys | Drag on the right side |
-| Jump, then hover | Space, C to come down | Jump |
-| Examine | E | Examine |
-| Find hidden places | F | Survey |
-| Visor or outside view | V | View |
-| Back to the ship | H | Button, top right |
-| Orbit view | Drag, scroll, E | Drag, pinch, tap |
-| Free flight | G, then W A S D | Button, then left pad |
-| Clouds | W A S D, Shift, H to leave | Left pad, Boost |
-| Map, cards, log | M, B, L | Top right |
-| Telemetry, sound, pause | T, N, Esc | Pause menu |
-| Full screen | Title screen or pause menu | Same, but not on an iPhone |
+|                         | Keyboard and mouse         | Touch                      |
+| ----------------------- | -------------------------- | -------------------------- |
+| Walk                    | W A S D, Shift to run      | Left pad                   |
+| Look                    | Mouse, or the ← → keys     | Drag on the right side     |
+| Jump, then hover        | Space, C to come down      | Jump                       |
+| Examine                 | E                          | Examine                    |
+| Find hidden places      | F                          | Survey                     |
+| Visor or outside view   | V                          | View                       |
+| Back to the ship        | H                          | Button, top right          |
+| Orbit view              | Drag, scroll, E            | Drag, pinch, tap           |
+| Free flight             | G, then W A S D            | Button, then left pad      |
+| Clouds                  | W A S D, Shift, H to leave | Left pad, Boost            |
+| Map, cards, log         | M, B, L                    | Top right                  |
+| Telemetry, sound, pause | T, N, Esc                  | Pause menu                 |
+| Full screen             | Title screen or pause menu | Same, but not on an iPhone |
 
 A gamepad works for walking and flying. Menus need a keyboard, a mouse or touch. The full list is in the game under
 Pause, Controls and help.
@@ -107,32 +107,32 @@ class, look through `public/data/planets.json` first.
 
 These are the facts most likely to change. They were looked up in December 2026:
 
-| Fact in the game | Source |
-| --- | --- |
-| Moons: Jupiter 115, Saturn 293, Uranus 29 | [NASA APOD, August 2026](https://science.nasa.gov/image-article/apod/apod-2026-august-11-six-moons-of-saturn/), [EarthSky](https://earthsky.org/space/more-moons-for-jupiter-and-saturn-total-satellite-discoveries/), [NASA Webb](https://science.nasa.gov/blogs/webb/2025/08/19/new-moon-discovered-orbiting-uranus-using-nasas-webb-telescope) |
-| Artemis II, April 2026, 406,771 km from Earth | [Boeing](https://www.boeing.com/features/2026/04/artemis-ii-crew-back-on-earth-after-historic-lunar-flyby) |
-| Air pressure on the summit of Olympus Mons, 72 Pa | [Wikipedia](https://en.wikipedia.org/wiki/Olympus_Mons) |
-| BepiColombo in orbit around Mercury since November 2026 | [ESA](https://www.esa.int/Science_Exploration/Space_Science/BepiColombo/Latest_updates_BepiColombo_s_arrival_at_Mercury) |
-| Perseverance holds the driving record | [NASA JPL](https://www.jpl.nasa.gov/news/nasas-perseverance-sets-off-world-record-for-total-distance-driven/) |
-| Parker Solar Probe, 6.2 million km from the Sun | [NASA](https://science.nasa.gov/blogs/parker-solar-probe/2026/12/09/nasas-parker-solar-probe-marks-30th-solar-encounter/) |
-| Voyager 1 is one light-day away | [NASA JPL](https://www.jpl.nasa.gov/news/nasas-voyager-1-makes-history-reaching-one-light-day-from-earth/) |
-| MMX is on its way to Phobos | [ESA](https://www.esa.int/ESA_Multimedia/Images/2026/10/MMX_lifts_off_to_Mars_s_moon_Phobos) |
-| Europa Clipper passed Earth in December 2026 | [NASA](https://science.nasa.gov/mission/europa-clipper/earth-flyby/) |
-| Europa's ice is about 29 km thick | [NASA JPL](https://www.jpl.nasa.gov/news/nasas-juno-measures-thickness-of-europas-ice-shell) |
-| Io's strongest eruption so far | [NASA JPL](https://www.jpl.nasa.gov/news/nasa-juno-mission-spots-most-powerful-volcanic-activity-on-io-to-date/) |
-| Building blocks of life in the water of Enceladus | [NASA JPL](https://www.jpl.nasa.gov/news/nasa-cassini-data-reveals-building-block-for-life-in-enceladus-ocean/), [ESA](https://www.esa.int/Science_Exploration/Space_Science/Cassini_proves_complex_chemistry_in_Enceladus_ocean) |
-| Titan may have no global ocean | [NASA JPL](https://www.jpl.nasa.gov/news/nasa-study-suggests-saturns-moon-titan-may-not-have-global-ocean/) |
-| How long a day on Uranus is | [ESA](https://www.esa.int/ESA_Multimedia/Images/2025/04/Hubble_helps_determine_Uranus_rotation_rate_with_unprecedented_precision) |
-| Uranus and Neptune may hold more rock than ice | [University of Zurich](https://news.uzh.ch/en/articles/media/2025/Uranus-Neptune.html) |
-| First pictures of the Sun's south pole | [ESA](https://www.esa.int/ESA_Multimedia/Images/2025/06/Solar_Orbiter_s_world-first_views_of_the_Sun_s_south_pole) |
-| The Great Red Spot shrinks and wobbles | [NASA Hubble](https://science.nasa.gov/missions/hubble/nasas-hubble-shows-jupiters-great-red-spot-is-smaller-than-ever-measured), [2](https://science.nasa.gov/missions/hubble/nasas-hubble-watches-jupiters-great-red-spot-behave-like-a-stress-ball/) |
-| Neptune's auroras | [NASA Webb](https://science.nasa.gov/missions/webb/nasas-webb-captures-neptunes-auroras-for-first-time/) |
-| How old Saturn's rings are (debated) | [Scientific American](https://scientificamerican.com/article/how-old-are-saturns-rings-the-debate-rages-on), [PBS](https://www.pbs.org/newshour/world/study-suggests-saturns-rings-could-be-4-5-billion-years-old-just-like-the-planet) |
-| Phosphine on Venus (debated) | [Scientific American](https://www.scientificamerican.com/article/prospects-for-life-on-venus-fade-but-arent-dead-yet/) |
-| How Charon was made (theory) | [University of Arizona](https://news.arizona.edu/news/newly-discovered-kiss-and-capture-mechanism-explains-formation-pluto-and-its-largest-moon) |
-| Miranda may have had an ocean (theory) | [Johns Hopkins APL](https://www.jhuapl.edu/news/news-releases/241028-uranus-moon-miranda-with-ocean-beneath-surface-new-study) |
-| Pluto's haze cools its air | [UC Santa Cruz](https://news.ucsc.edu/2025/06/pluto-cooling-haze/) |
-| The Eduard Bohlen shipwreck | [Wikipedia](https://en.wikipedia.org/wiki/Eduard_Bohlen) |
+| Fact in the game                                        | Source                                                                                                                                                                                                                                                                                                                                            |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Moons: Jupiter 115, Saturn 293, Uranus 29               | [NASA APOD, August 2026](https://science.nasa.gov/image-article/apod/apod-2026-august-11-six-moons-of-saturn/), [EarthSky](https://earthsky.org/space/more-moons-for-jupiter-and-saturn-total-satellite-discoveries/), [NASA Webb](https://science.nasa.gov/blogs/webb/2025/08/19/new-moon-discovered-orbiting-uranus-using-nasas-webb-telescope) |
+| Artemis II, April 2026, 406,771 km from Earth           | [Boeing](https://www.boeing.com/features/2026/04/artemis-ii-crew-back-on-earth-after-historic-lunar-flyby)                                                                                                                                                                                                                                        |
+| Air pressure on the summit of Olympus Mons, 72 Pa       | [Wikipedia](https://en.wikipedia.org/wiki/Olympus_Mons)                                                                                                                                                                                                                                                                                           |
+| BepiColombo in orbit around Mercury since November 2026 | [ESA](https://www.esa.int/Science_Exploration/Space_Science/BepiColombo/Latest_updates_BepiColombo_s_arrival_at_Mercury)                                                                                                                                                                                                                          |
+| Perseverance holds the driving record                   | [NASA JPL](https://www.jpl.nasa.gov/news/nasas-perseverance-sets-off-world-record-for-total-distance-driven/)                                                                                                                                                                                                                                     |
+| Parker Solar Probe, 6.2 million km from the Sun         | [NASA](https://science.nasa.gov/blogs/parker-solar-probe/2026/12/09/nasas-parker-solar-probe-marks-30th-solar-encounter/)                                                                                                                                                                                                                         |
+| Voyager 1 is one light-day away                         | [NASA JPL](https://www.jpl.nasa.gov/news/nasas-voyager-1-makes-history-reaching-one-light-day-from-earth/)                                                                                                                                                                                                                                        |
+| MMX is on its way to Phobos                             | [ESA](https://www.esa.int/ESA_Multimedia/Images/2026/10/MMX_lifts_off_to_Mars_s_moon_Phobos)                                                                                                                                                                                                                                                      |
+| Europa Clipper passed Earth in December 2026            | [NASA](https://science.nasa.gov/mission/europa-clipper/earth-flyby/)                                                                                                                                                                                                                                                                              |
+| Europa's ice is about 29 km thick                       | [NASA JPL](https://www.jpl.nasa.gov/news/nasas-juno-measures-thickness-of-europas-ice-shell)                                                                                                                                                                                                                                                      |
+| Io's strongest eruption so far                          | [NASA JPL](https://www.jpl.nasa.gov/news/nasa-juno-mission-spots-most-powerful-volcanic-activity-on-io-to-date/)                                                                                                                                                                                                                                  |
+| Building blocks of life in the water of Enceladus       | [NASA JPL](https://www.jpl.nasa.gov/news/nasa-cassini-data-reveals-building-block-for-life-in-enceladus-ocean/), [ESA](https://www.esa.int/Science_Exploration/Space_Science/Cassini_proves_complex_chemistry_in_Enceladus_ocean)                                                                                                                 |
+| Titan may have no global ocean                          | [NASA JPL](https://www.jpl.nasa.gov/news/nasa-study-suggests-saturns-moon-titan-may-not-have-global-ocean/)                                                                                                                                                                                                                                       |
+| How long a day on Uranus is                             | [ESA](https://www.esa.int/ESA_Multimedia/Images/2025/04/Hubble_helps_determine_Uranus_rotation_rate_with_unprecedented_precision)                                                                                                                                                                                                                 |
+| Uranus and Neptune may hold more rock than ice          | [University of Zurich](https://news.uzh.ch/en/articles/media/2025/Uranus-Neptune.html)                                                                                                                                                                                                                                                            |
+| First pictures of the Sun's south pole                  | [ESA](https://www.esa.int/ESA_Multimedia/Images/2025/06/Solar_Orbiter_s_world-first_views_of_the_Sun_s_south_pole)                                                                                                                                                                                                                                |
+| The Great Red Spot shrinks and wobbles                  | [NASA Hubble](https://science.nasa.gov/missions/hubble/nasas-hubble-shows-jupiters-great-red-spot-is-smaller-than-ever-measured), [2](https://science.nasa.gov/missions/hubble/nasas-hubble-watches-jupiters-great-red-spot-behave-like-a-stress-ball/)                                                                                           |
+| Neptune's auroras                                       | [NASA Webb](https://science.nasa.gov/missions/webb/nasas-webb-captures-neptunes-auroras-for-first-time/)                                                                                                                                                                                                                                          |
+| How old Saturn's rings are (debated)                    | [Scientific American](https://scientificamerican.com/article/how-old-are-saturns-rings-the-debate-rages-on), [PBS](https://www.pbs.org/newshour/world/study-suggests-saturns-rings-could-be-4-5-billion-years-old-just-like-the-planet)                                                                                                           |
+| Phosphine on Venus (debated)                            | [Scientific American](https://www.scientificamerican.com/article/prospects-for-life-on-venus-fade-but-arent-dead-yet/)                                                                                                                                                                                                                            |
+| How Charon was made (theory)                            | [University of Arizona](https://news.arizona.edu/news/newly-discovered-kiss-and-capture-mechanism-explains-formation-pluto-and-its-largest-moon)                                                                                                                                                                                                  |
+| Miranda may have had an ocean (theory)                  | [Johns Hopkins APL](https://www.jhuapl.edu/news/news-releases/241028-uranus-moon-miranda-with-ocean-beneath-surface-new-study)                                                                                                                                                                                                                    |
+| Pluto's haze cools its air                              | [UC Santa Cruz](https://news.ucsc.edu/2025/06/pluto-cooling-haze/)                                                                                                                                                                                                                                                                                |
+| The Eduard Bohlen shipwreck                             | [Wikipedia](https://en.wikipedia.org/wiki/Eduard_Bohlen)                                                                                                                                                                                                                                                                                          |
 
 ## Change the content
 
@@ -176,21 +176,21 @@ Spaceman is not made or endorsed by NASA, ESA or any other space agency. The com
 **Planet and moon maps.** Most come from the public archive of the USGS Astrogeology Science Center. NASA and USGS
 material is generally free of copyright. All maps were cropped, recoloured, filled in or resized.
 
-| World | Data | Credit |
-| --- | --- | --- |
-| Moon | Clementine, Lunar Reconnaissance Orbiter, Kaguya | NASA, Arizona State University, USGS, JAXA |
-| Mars | Viking, MOLA | NASA, USGS, NASA Ames |
-| Mercury | MESSENGER | NASA, Johns Hopkins APL, USGS |
-| Venus | Magellan radar | NASA, JPL, USGS |
-| Jupiter | Cassini | NASA, JPL, Space Science Institute |
-| Io, Europa, Ganymede, Callisto | Galileo, Voyager | NASA, JPL, USGS |
-| Enceladus, Titan | Cassini | NASA, JPL, Space Science Institute, USGS |
-| Triton | Voyager 2 | NASA, JPL, USGS |
-| Pluto, Charon | New Horizons | NASA, Johns Hopkins APL, Southwest Research Institute, USGS |
-| Phobos | Viking, Mars Express | NASA, ESA, DLR, FU Berlin, USGS |
-| Deimos | Viking | NASA, Philip Stooke |
-| Earth | Blue Marble, Black Marble | NASA Earth Observatory, files from [three-globe](https://github.com/vasturiano/three-globe) (MIT) |
-| Earth's clouds | | Tom Patterson, [shadedrelief.com](https://www.shadedrelief.com), public domain |
+| World                          | Data                                             | Credit                                                                                            |
+| ------------------------------ | ------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| Moon                           | Clementine, Lunar Reconnaissance Orbiter, Kaguya | NASA, Arizona State University, USGS, JAXA                                                        |
+| Mars                           | Viking, MOLA                                     | NASA, USGS, NASA Ames                                                                             |
+| Mercury                        | MESSENGER                                        | NASA, Johns Hopkins APL, USGS                                                                     |
+| Venus                          | Magellan radar                                   | NASA, JPL, USGS                                                                                   |
+| Jupiter                        | Cassini                                          | NASA, JPL, Space Science Institute                                                                |
+| Io, Europa, Ganymede, Callisto | Galileo, Voyager                                 | NASA, JPL, USGS                                                                                   |
+| Enceladus, Titan               | Cassini                                          | NASA, JPL, Space Science Institute, USGS                                                          |
+| Triton                         | Voyager 2                                        | NASA, JPL, USGS                                                                                   |
+| Pluto, Charon                  | New Horizons                                     | NASA, Johns Hopkins APL, Southwest Research Institute, USGS                                       |
+| Phobos                         | Viking, Mars Express                             | NASA, ESA, DLR, FU Berlin, USGS                                                                   |
+| Deimos                         | Viking                                           | NASA, Philip Stooke                                                                               |
+| Earth                          | Blue Marble, Black Marble                        | NASA Earth Observatory, files from [three-globe](https://github.com/vasturiano/three-globe) (MIT) |
+| Earth's clouds                 |                                                  | Tom Patterson, [shadedrelief.com](https://www.shadedrelief.com), public domain                    |
 
 **Landing sites.** Taurus-Littrow: terrain model by Haase and others from Lunar Reconnaissance Orbiter pictures (NASA,
 Arizona State University). Tranquility Base: Lunar Reconnaissance Orbiter and Kaguya heights (NASA, USGS, JAXA). Jezero:

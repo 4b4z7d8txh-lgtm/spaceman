@@ -6,7 +6,7 @@ import { save, persist } from '../app/store.js';
 import { bus } from '../app/events.js';
 import { pick } from '../app/level.js';
 import { fmt, render } from '../app/units.js';
-import { url } from '../app/assets.js';
+import { fileUrl } from '../app/assets.js';
 import { helio, realDistance, drawRadius } from '../worlds/orbits.js';
 import { factRows } from './words.js';
 
@@ -45,7 +45,7 @@ export function showMap(app, { select } = {}) {
         'span.globe',
         { style: { '--s': `calc(${px.toFixed(0)} * var(--px))`, '--d': `calc(${size.toFixed(0)} * var(--px))` } },
         h('img', {
-          src: url(`worlds/${id}.webp`),
+          src: fileUrl(`worlds/${id}.webp`),
           alt: '',
           width: Math.round(size),
           height: Math.round(size),

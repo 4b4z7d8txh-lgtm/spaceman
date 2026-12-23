@@ -34,6 +34,17 @@
   transform-style: preserve-3d;
   transition: transform 0.75s cubic-bezier(0.35, 0.1, 0.2, 1);
 }
+/* The side that faces away is taken out altogether. Safari on iPhone ignores backface-visibility for text that it draws
+   on a layer of its own, and that text then shows through in mirror writing. The sides change places when the card
+   stands edge on, which that curve reaches after 0.236 of its 0.75 seconds. */
+.card .face {
+  visibility: visible;
+  transition: visibility 0s 0.236s;
+}
+.card.flipped .front,
+.card:not(.flipped) .back {
+  visibility: hidden;
+}
 .card.flipped .inner {
   transform: rotateY(180deg);
 }
@@ -437,8 +448,9 @@
 .mini:hover {
   border-color: var(--ink-2);
 }
+/* Only until it stands edge on: a tile has no back, so any further its words would be in mirror writing. */
 .mini.turn {
-  transform: rotateY(180deg);
+  transform: rotateY(90deg);
 }
 .pic {
   display: block;
@@ -1026,6 +1038,9 @@
   }
 }
 
+:root[data-motion='reduced'] .card .face {
+  transition: none;
+}
 :root[data-motion='reduced'] .card .inner {
   transition: none;
 }

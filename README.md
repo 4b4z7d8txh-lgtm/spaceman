@@ -95,8 +95,8 @@ a web address that starts with `https`, or on `localhost`.
 - Choose the download button at the top right of the title screen, or Settings, Offline.
 - **Install.** Chrome, Edge and Android browsers show an Install button there. On an iPhone or iPad use Share, Add to Home
   Screen. In Safari on a Mac use File, Add to Dock.
-- **Play offline.** The first visit saves the launch and Earth's orbit, about 10 MB. Places are saved as the player visits
-  them. "Download the whole game" fetches everything at once, about 51 MB.
+- **Play offline.** The whole game, about 50 MB, loads before the title appears and is then saved on the device. Nothing
+  has to load while playing, and later visits need no connection.
 - **New versions** arrive in the background and start when the game is next closed and opened, or from the same page.
 
 ## What is in it

@@ -7,7 +7,7 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { root } from './setup.js';
-import { listFiles, writeWorker } from '../tools/offline.js';
+import { listFiles, pageFiles, writeWorker } from '../tools/offline.js';
 
 const source = readFileSync(new URL('src/sw.js', root), 'utf8'),
   HOME = 'https://host.test/games/spaceman/';
@@ -114,7 +114,7 @@ test('an update fetches only what changed, and keeps downloaded worlds complete'
   ]);
 });
 
-test('the file list has everything the game needs, and starts small', () => {
+test('the page and the worker share out all files between them', () => {
   const dir = mkdtempSync(path.join(tmpdir(), 'spaceman-'));
   try {
     for (const f of [
@@ -136,16 +136,19 @@ test('the file list has everything the game needs, and starts small', () => {
       [
         ['assets/a.js', 1],
         ['index.html', 1],
-        ['textures/earth_n.jpg', 1],
+        ['textures/earth_n.jpg', 0],
         ['textures/mars.webp', 0]
       ]
     );
   } finally {
     rmSync(dir, { recursive: true });
   }
-  const files = Object.values(listFiles(new URL('public', root).pathname)),
-    first = files.filter((f) => f[2]).reduce((n, f) => n + f[1], 0);
-  assert.ok(first < 11e6, `${(first / 1e6).toFixed(1)} MB on the first visit`);
+  const pub = new URL('public', root).pathname,
+    all = listFiles(pub),
+    page = pageFiles(pub);
+  for (const [f, [, bytes, first]] of Object.entries(all)) assert.equal(page[f], first ? undefined : bytes, f);
+  for (const f of ['data/planets.json', 'textures/jupiter.webp', 'terrain/dems.json', 'models/astronaut.txt', 'worlds/jupiter.webp'])
+    assert.ok(page[f], `${f} is there before the title appears`);
 });
 
 test('the advice for installing by hand fits the device', async () => {

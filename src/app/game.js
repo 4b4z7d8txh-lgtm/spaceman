@@ -7,27 +7,33 @@ import { render } from './units.js';
 import { pick } from './level.js';
 import { data, indexData, collected } from './data.js';
 import { showTitle } from '../ui/title.js';
+import { showMap } from '../ui/map.js';
+import { showAlbum } from '../ui/album.js';
+import { showQuiz } from '../ui/quiz.js';
+import { showLog } from '../ui/log.js';
+import { showSettings } from '../ui/settings.js';
+import { showPause } from '../ui/pause.js';
+import { showCard } from '../ui/card.js';
+import { showFinale } from '../ui/finale.js';
+import { showHelp, showCredits, showScale, showProblem } from '../ui/help.js';
 
-// Menus are separate files, fetched after the title screen is up.
-const help = () => import('../ui/help.js');
 const MENUS = {
-  map: [() => import('../ui/map.js'), 'showMap'],
-  album: [() => import('../ui/album.js'), 'showAlbum'],
-  quiz: [() => import('../ui/quiz.js'), 'showQuiz'],
-  log: [() => import('../ui/log.js'), 'showLog'],
-  settings: [() => import('../ui/settings.js'), 'showSettings'],
-  pause: [() => import('../ui/pause.js'), 'showPause'],
-  card: [() => import('../ui/card.js'), 'showCard'],
-  finale: [() => import('../ui/finale.js'), 'showFinale'],
-  help: [help, 'showHelp'],
-  credits: [help, 'showCredits'],
-  scale: [help, 'showScale']
+  map: showMap,
+  album: showAlbum,
+  quiz: showQuiz,
+  log: showLog,
+  settings: showSettings,
+  pause: showPause,
+  card: showCard,
+  finale: showFinale,
+  help: showHelp,
+  credits: showCredits,
+  scale: showScale
 };
 
 export class Game {
   constructor(app) {
     this.app = app;
-    this._opening = false;
     this.where = null; // world the player is at
     app.input.on('press', (a) => this._action(a));
     app.input.on('lockLost', () => {
@@ -38,10 +44,11 @@ export class Game {
     app.canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   }
 
-  async start() {
+  async start(onTitle) {
     indexData(await loadJSON('data/planets.json'));
-    await showTitle(this.app, this);
-    this.prepare();
+    const title = showTitle(this.app, this);
+    onTitle?.(); // it says itself how the launch pad is coming along
+    await title;
   }
 
   get titleUp() {
@@ -154,7 +161,7 @@ export class Game {
   _finale() {
     this.log(`All ${data.total} cards found. Outstanding work.`);
     const show = () => {
-      if (this._opening || this.app.ui.stack.length) setTimeout(show, 900);
+      if (this.app.ui.stack.length) setTimeout(show, 900);
       else this._menu('finale');
     };
     setTimeout(show, 900);
@@ -218,34 +225,14 @@ export class Game {
     return this._menu('scale');
   }
 
-  /** A menu that stops the game is open, or on its way. */
+  /** A menu that stops the game is open. */
   get held() {
-    return this._opening || this.app.ui.blocking;
+    return this.app.ui.blocking;
   }
 
-  /** One at a time: a second press while the file is still on its way must not open the menu twice. */
-  async _menu(name, ...args) {
-    if (this._opening) return;
-    this._opening = true;
-    const [load, show] = MENUS[name];
-    try {
-      const module = await load();
-      // The scene may have started to change while the menu was on its way.
-      if (this.app.director.switching && !this.titleUp && name !== 'card' && name !== 'finale') return;
-      if (name !== 'card') this.app.audio.play('open'); // cards bring their own sound
-      module[show](this.app, ...args);
-    } catch (err) {
-      console.error(err);
-      this.app.ui.toast('That menu could not be opened. Check your connection.');
-    } finally {
-      this._opening = false;
-    }
-  }
-
-  /** Fetch every menu while the player is busy, so that they open at once and without a connection. */
-  prepare() {
-    const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1500));
-    idle(() => Promise.allSettled(Object.values(MENUS).map(([load]) => load())));
+  _menu(name, ...args) {
+    if (name !== 'card') this.app.audio.play('open'); // cards bring their own sound
+    MENUS[name](this.app, ...args);
   }
 
   async toTitle() {
@@ -254,15 +241,12 @@ export class Game {
   }
 
   /** The device can switch its graphics off, for example to save power. It usually comes back by itself. */
-  async graphicsLost(lost) {
-    this._dark = lost;
+  graphicsLost(lost) {
     if (!lost) {
       this._darkNote?.close();
       this._darkNote = null;
       return;
     }
-    const { showProblem } = await import('../ui/help.js');
-    if (!this._dark) return;
     this._darkNote = showProblem(
       this.app,
       'The picture has stopped',
@@ -272,32 +256,12 @@ export class Game {
     );
   }
 
-  async loadFailed(err, retry) {
-    const { showProblem } = await import('../ui/help.js');
-    // Some browsers remember that a program file was missing and never ask for it again. Only a reload helps then.
-    const code = /module|preload|import/i.test(String(err?.message));
-    this._codeMissing = code ? (this._codeMissing || 0) + 1 : 0;
-    if (this._codeMissing > 1)
-      showProblem(
-        this.app,
-        'That place did not load',
-        'Part of the game could not be fetched. Check your connection, then reload the page. Your cards are saved.',
-        () => location.reload(),
-        { label: 'Reload the page', title: false }
-      );
-    else if (navigator.onLine === false)
-      showProblem(
-        this.app,
-        'That place is not on this device yet',
-        'You are offline. Connect once and visit it, or download the whole game under Settings, Offline. Then it works anywhere.',
-        retry
-      );
-    else
-      showProblem(
-        this.app,
-        'That place did not load',
-        'Some files could not be fetched. Check your connection and try again.',
-        retry
-      );
+  loadFailed(err, retry) {
+    showProblem(
+      this.app,
+      'That place did not open',
+      'Your device could not get it ready. Try again. If that does not help, close other apps or tabs, or choose a lower picture quality in the settings. Your cards are saved.',
+      retry
+    );
   }
 }

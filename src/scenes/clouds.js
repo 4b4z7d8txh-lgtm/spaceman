@@ -939,6 +939,11 @@ export default class CloudScene {
     ];
   }
 
+  /** Drawn outside the layers, but it must be compiled with them. */
+  tools() {
+    return [this.sea.tools()];
+  }
+
   exit() {
     this.gone = true;
     this.unbind.forEach((f) => f());

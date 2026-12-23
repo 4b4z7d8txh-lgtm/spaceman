@@ -31,7 +31,7 @@ test('files named in the source exist', () => {
     ))
       assert.ok(existsSync(path.join(pub, f)), `${path.basename(file)} asks for ${f}`);
     for (const [, f] of text.matchAll(/from '(\.[^']+)'/g))
-      assert.ok(existsSync(path.resolve(path.dirname(file), f)), `${path.basename(file)} imports ${f}`);
+      assert.ok(existsSync(path.resolve(path.dirname(file), f.split('?')[0])), `${path.basename(file)} imports ${f}`);
   }
 });
 
@@ -93,5 +93,17 @@ test('nothing is loaded from other servers', () => {
     const text = readFileSync(file, 'utf8').replace(/\/\/.*$/gm, '');
     for (const [, u] of text.matchAll(/(?:fetch|import|src|load\w*)\s*\(?\s*['"`](https?:[^'"`]+)/g))
       assert.fail(`${path.basename(file)} loads ${u}`);
+  }
+});
+
+test('nothing is fetched while playing', () => {
+  // The program is one piece, and files are read from memory. Only these may talk to the server.
+  const may = ['assets.js', 'preload.js', 'offline.js', 'sw.js'];
+  for (const file of walk(src).filter((f) => f.endsWith('.js'))) {
+    const text = readFileSync(file, 'utf8').replace(/\/\/.*$/gm, ''),
+      name = path.basename(file);
+    assert.doesNotMatch(text, /\bimport\(/, `${name} loads code late`);
+    assert.doesNotMatch(text, /new Worker\(/, `${name} fetches a worker`);
+    if (!may.includes(name)) assert.doesNotMatch(text, /\bfetch\(/, `${name} fetches a file`);
   }
 });

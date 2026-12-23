@@ -1,6 +1,6 @@
 // The game as an app: installing it, and keeping its files on the device. The files are served by src/sw.js.
 import { Emitter } from './events.js';
-import { url } from './assets.js';
+import { url, readFile, hasFile } from './assets.js';
 
 const events = new Emitter();
 const mode = (m) => matchMedia(`(display-mode: ${m})`).matches;
@@ -10,8 +10,7 @@ export const state = {
   phase: 'starting', // starting, failed, partial, loading, complete
   bytes: 0, // size of the whole game
   saved: 0, // bytes of it on this device
-  extra: false, // more is saved than the start of the game
-  problem: '', // why the last download stopped: connection, space
+  problem: '', // why saving stopped: connection, space
   update: false, // a newer version waits for a restart
   prompt: null, // the browser's own install window, where it has one
   installed: navigator.standalone === true || mode('standalone') || (mode('fullscreen') && !document.fullscreenElement)
@@ -70,6 +69,7 @@ export async function start() {
       active.postMessage('files', [port2]);
     });
     await count();
+    await download();
   } catch (err) {
     console.warn('The game cannot be kept on this device', err);
     set({ phase: 'failed' });
@@ -83,27 +83,33 @@ async function missing(store) {
   return list.files.filter((f) => !saved.has(f.url));
 }
 
-/** Look at what is really there: worlds are also saved when the player visits them. */
+/** Look at what is really there. */
 export async function count() {
   if (!list || state.phase === 'loading') return;
-  const rest = await missing(await caches.open(list.store)),
-    gone = new Set(rest);
+  const rest = await missing(await caches.open(list.store));
   if (state.phase === 'loading') return;
   set({
     phase: rest.length ? 'partial' : 'complete',
     bytes: sum(list.files),
-    saved: sum(list.files) - sum(rest),
-    extra: list.files.some((f) => !f.first && !gone.has(f))
+    saved: sum(list.files) - sum(rest)
   });
 }
 
-let stopper = null;
+/** The file in memory, unless the server has a newer version by now. */
+async function answer(f, signal) {
+  const path = decodeURIComponent(f.url.slice(registration.scope.length).split('?')[0]);
+  if (hasFile(path)) {
+    const blob = await readFile(path);
+    if (blob.size === f.bytes) return new Response(blob);
+  }
+  return fetch(f.url, { signal });
+}
 
-/** Fetch every file that is not here yet. It goes on while the player plays, and picks up where it stopped. */
+/** Save every file that is not on the device yet. The page holds nearly all of them already, so little is fetched twice. */
 export async function download() {
-  if (!list || state.phase === 'loading') return false;
+  if (!list || state.phase === 'loading' || state.phase === 'complete') return state.phase === 'complete';
   set({ phase: 'loading', problem: '' });
-  const stop = (stopper = new AbortController());
+  const stop = new AbortController();
   let problem = '';
   try {
     navigator.storage?.persist?.().catch(() => {}); // ask the browser not to clear it when space runs low
@@ -115,7 +121,7 @@ export async function download() {
     const lane = async () => {
       while (queue.length && !stop.signal.aborted) {
         const f = queue.shift(),
-          res = await fetch(f.url, { signal: stop.signal });
+          res = await answer(f, stop.signal);
         if (!res.ok) throw new Error(`${res.status} ${f.url}`);
         await store.put(f.url, res);
         set({ saved: state.saved + f.bytes });
@@ -132,15 +138,6 @@ export async function download() {
   set({ phase: 'partial', problem });
   await count().catch(() => {});
   return state.phase === 'complete';
-}
-
-export const cancel = () => stopper?.abort();
-
-/** Free the space again. The start of the game stays, and so does the player's progress, which is kept elsewhere. */
-export async function remove() {
-  const store = await caches.open(list.store);
-  await Promise.all(list.files.filter((f) => !f.first).map((f) => store.delete(f.url)));
-  await count();
 }
 
 /** Switch to the version that is waiting, and load the page again with it. */

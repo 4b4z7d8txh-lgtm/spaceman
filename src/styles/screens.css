@@ -131,6 +131,27 @@
   margin: 0 0 0.4rem;
   color: var(--ink);
 }
+#boot .bar {
+  width: min(20rem, 70vw);
+  height: 3px;
+  margin: 0.9rem 0 0.6rem;
+  background: var(--line-2);
+  overflow: hidden;
+}
+#boot .bar i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: 0 0;
+  transform: scaleX(0);
+}
+#boot p {
+  font-size: 0.9rem;
+}
+#boot .btn {
+  justify-self: start;
+  margin-top: 1rem;
+}
 #boot.failed {
   padding: 1.5rem;
   max-width: 34rem;

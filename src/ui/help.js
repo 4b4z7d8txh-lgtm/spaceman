@@ -4,7 +4,7 @@ import { panel } from './shell.js';
 import { data } from '../app/data.js';
 import { pick } from '../app/level.js';
 import { render } from '../app/units.js';
-import { url } from '../app/assets.js';
+import { readFile } from '../app/assets.js';
 import { canPin } from '../app/screen.js';
 
 const K = (...k) => k.map((x) => h('span.key', x));
@@ -198,16 +198,14 @@ const CREDITS = [
 
 export function showCredits(app) {
   let entry;
-  // The full texts are long, so they are fetched only when somebody asks for them.
-  const texts = h('pre', { tabindex: '0' }, 'Loading');
+  // The full texts are long, so they are put in only when somebody asks for them.
+  const texts = h('pre', { tabindex: '0' });
   const licences = h('details.licences', null, h('summary', 'Full licence texts'), texts);
   licences.addEventListener(
     'toggle',
     async () => {
       try {
-        const reply = await fetch(url('licences.txt'));
-        if (!reply.ok) throw new Error(String(reply.status));
-        texts.textContent = await reply.text();
+        texts.textContent = await (await readFile('licences.txt')).text();
       } catch {
         texts.textContent = 'The texts could not be loaded. They are in the file licences.txt next to the game.';
       }

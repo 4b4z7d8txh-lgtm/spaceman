@@ -1,10 +1,10 @@
 import { defineConfig } from 'vite';
-import { offline } from './tools/offline.js';
+import { files, offline } from './tools/offline.js';
 
 export default defineConfig({
   // Relative URLs, so the build runs from any folder or static host.
   base: './',
-  plugins: [offline()],
+  plugins: [files(), offline()],
   build: {
     target: 'es2022',
     assetsInlineLimit: 0,
@@ -17,5 +17,5 @@ export default defineConfig({
       }
     }
   },
-  worker: { format: 'es' }
+  worker: { format: 'iife' }
 });

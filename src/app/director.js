@@ -6,14 +6,18 @@ import { configureTextures, Progress, nextFrame } from './assets.js';
 import { bus } from './events.js';
 import { reducedMotion } from './settings.js';
 import { save } from './store.js';
+import LaunchScene from '../scenes/launch.js';
+import SpaceScene from '../scenes/space.js';
+import SurfaceScene from '../scenes/surface.js';
+import CloudScene from '../scenes/clouds.js';
 
-// Scenes are split out of the main bundle and fetched when first needed.
-const SCENES = {
-  launch: () => import('../scenes/launch.js'),
-  space: () => import('../scenes/space.js'),
-  surface: () => import('../scenes/surface.js'),
-  clouds: () => import('../scenes/clouds.js')
-};
+const SCENES = { launch: LaunchScene, space: SpaceScene, surface: SurfaceScene, clouds: CloudScene };
+
+const STALLED = 60, // seconds without progress before a place is given up
+  COMPILE = 15, // seconds to wait for the driver to say that its shaders are ready
+  TRIES = 3; // how often a place is built again after the graphics were reset
+
+const wait = (seconds) => new Promise((r) => setTimeout(r, seconds * 1000));
 
 export class Director {
   constructor(app) {
@@ -37,6 +41,7 @@ export class Director {
     this.last = 0;
     this.scene = null;
     this.name = null;
+    this.losses = 0; // how often the graphics were reset
     this.fade = 1;
     this.fadeGoal = 1;
     this.fadeRate = 1.6;
@@ -50,6 +55,7 @@ export class Director {
     canvas.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
       this.lost = true;
+      this.losses++;
       this._lostFor = setTimeout(() => this.app.onGraphicsLost?.(), 5000);
     });
     canvas.addEventListener('webglcontextrestored', () => {
@@ -57,7 +63,8 @@ export class Director {
       this.lost = false;
       this.app.onGraphicsBack?.();
       bus.emit('restored');
-      if (this.name) this.go(this.name, this.params);
+      // While a place is being built, go() itself starts again.
+      if (this.name && !this.switching) this.go(this.name, this.params);
     });
     document.addEventListener('visibilitychange', () => {
       this.last = 0;
@@ -105,8 +112,8 @@ export class Director {
   }
 
   /**
-   * Switch scene: fade to black, load behind a progress line, fade up.
-   * title and note are shown while loading.
+   * Switch scene: fade to black, build the next one behind a progress line, fade up.
+   * title and note are shown meanwhile.
    */
   async go(name, params = {}, { title = '', note = '', quick = false } = {}) {
     if (this.switching) return false;
@@ -121,19 +128,20 @@ export class Director {
       this.scene = null;
       this.app.audio.sceneChange();
       if (title) ui.showLoader(title, note);
-      const progress = new Progress((p) => ui.setProgress(p * 0.92));
-      this.loadingScene = null;
-      const mod = await SCENES[name]();
-      const scene = new mod.default(this.app, params);
-      this.loadingScene = scene;
-      await scene.load(progress);
-      await progress.all();
-      scene.resize?.(this.width, this.height);
-      scene.warm?.();
-      // Compile every material before the first visible frame, off the main thread where the driver allows it.
-      for (const l of scene.layers()) if (this.renderer.compileAsync) await this.renderer.compileAsync(l.scene, l.camera);
-      ui.setProgress(1);
-      await nextFrame();
+      let scene;
+      for (let tries = 1; !scene; tries++) {
+        const { losses } = this;
+        try {
+          scene = await this._build(name, params);
+        } catch (err) {
+          this._discard();
+          // Phones reset the graphics when memory runs short. Whatever was on the chip is gone, so start afresh.
+          if (losses === this.losses || tries >= TRIES) throw err;
+          console.warn('The graphics were reset. Building the place again.');
+          while (this.lost) await wait(0.2);
+          if (this.quality.relieve()) this.applyQuality();
+        }
+      }
       this.scene = scene;
       this.loadingScene = null;
       this.name = name;
@@ -150,17 +158,61 @@ export class Director {
       return true;
     } catch (err) {
       console.error(err);
-      // Free whatever the half-loaded scene had already made.
-      try {
-        if (this.scene !== this.loadingScene) this.loadingScene?.exit();
-      } catch {
-        /* it had not got far enough to clean up */
-      }
+      if (this.scene !== this.loadingScene) this._discard();
       this.switching = false;
       ui.hideLoader();
       this.app.onLoadError?.(err, () => this.go(name, params, { title, note }));
       return false;
     }
+  }
+
+  /** Make a scene ready to be drawn. Fails, rather than waits for ever, if it stalls or the graphics are reset. */
+  async _build(name, params) {
+    const { ui } = this.app,
+      { losses } = this;
+    let idle = 0,
+      timer = 0;
+    const progress = new Progress((p) => {
+      idle = 0;
+      ui.setProgress(p * 0.92);
+    });
+    const watch = new Promise((_, fail) => {
+      timer = setInterval(() => {
+        if (losses !== this.losses) fail(new Error('The graphics were reset'));
+        else if (!document.hidden && (idle += 0.25) > STALLED) fail(new Error(`${name} stalled`));
+      }, 250);
+    });
+    const work = async () => {
+      if (this.lost) throw new Error('The graphics are off');
+      const scene = new SCENES[name](this.app, params);
+      this.loadingScene = scene;
+      await scene.load(progress);
+      await progress.all();
+      if (losses !== this.losses) throw new Error('The graphics were reset');
+      scene.resize?.(this.width, this.height);
+      // Compile every material before the first visible frame, off the main thread where the driver allows it. Some drivers
+      // never report back. The first frame then waits for them instead.
+      const all = [...scene.layers(), ...(scene.tools?.() || [])].map((l) => this.renderer.compileAsync(l.scene, l.camera));
+      await Promise.race([Promise.all(all), wait(COMPILE)]);
+      ui.setProgress(1);
+      await nextFrame();
+      return scene;
+    };
+    try {
+      return await Promise.race([work(), watch]);
+    } finally {
+      clearInterval(timer);
+    }
+  }
+
+  /** Free whatever a half-built scene had already made. */
+  _discard() {
+    try {
+      this.loadingScene?.exit();
+    } catch {
+      /* it had not got far enough to clean up */
+    }
+    this.loadingScene = null;
   }
 
   frame(now) {

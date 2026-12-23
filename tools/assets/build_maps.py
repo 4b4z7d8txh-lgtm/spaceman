@@ -135,7 +135,7 @@ def phobos():
     # Shape model from Mars Express HRSC, stored as a small height grid for mesh displacement.
     z = read_map('Phobos_ME_HRSC_DEM_Global_2ppd.tif', 512)[0][0]
     print('phobos height range m', z.min(), z.max())
-    write_heights(out_path('phobos_shape.bin'), (z - z.min()) / (z.max() - z.min()) * 65535)
+    write_heights(out_path('phobos_shape.txt'), (z - z.min()) / (z.max() - z.min()) * 65535)
 
 
 def deimos():

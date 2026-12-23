@@ -1,7 +1,7 @@
 // The astronaut. There are no recorded animations: every pose is worked out from speed, gravity and the ground under
 // each boot, so the stride really does change from world to world.
 import * as THREE from 'three';
-import { loadBuffer, loadTexture } from '../app/assets.js';
+import { loadPacked, loadTexture } from '../app/assets.js';
 import { CASTER } from '../render/shadow.js';
 
 const v = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z),
@@ -32,7 +32,7 @@ let store = null;
 /** Geometry and textures are fetched once and shared by every visit. */
 export function loadAstronaut(aniso = 4) {
   store ||= Promise.all([
-    loadBuffer('models/astronaut.bin'),
+    loadPacked('models/astronaut.txt'),
     loadTexture('textures/suit_color.webp', { srgb: true, max: 2048, aniso }),
     loadTexture('textures/suit_normal.webp', { srgb: false, max: 2048, aniso }),
     loadTexture('textures/suit_orm.webp', { srgb: false, max: 1024, aniso })

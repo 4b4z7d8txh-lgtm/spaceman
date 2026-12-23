@@ -284,10 +284,17 @@ def norm(a, lo=1, hi=99, mask=None):
     return np.clip((a - p0) / (p1 - p0 + 1e-9), 0, 1.2)
 
 
+def write_packed(path, data):
+    """Bytes -> compressed base64 text. Some web hosts hide or refuse binary files of an unknown type; all serve text."""
+    import base64
+    import zlib
+    with open(path, 'wb') as f:
+        f.write(base64.b64encode(zlib.compress(data, 9)))
+
+
 def write_heights(path, q):
     """Unsigned 16-bit grid -> small file: each value is stored as its difference from what its neighbours predict."""
     import struct
-    import zlib
     q = np.asarray(q, np.int64)
     p = np.pad(q, ((1, 0), (1, 0)))
     d = q - (p[1:, :-1] + p[:-1, 1:] - p[:-1, :-1])
@@ -295,6 +302,5 @@ def write_heights(path, q):
     z = np.where(d >= 0, d * 2, -d * 2 - 1) & 0xFFFFFFFF
     if z.max() > 65535:
         raise SystemExit('height steps too large to store')
-    body = zlib.compress((z >> 8).astype(np.uint8).tobytes() + (z & 255).astype(np.uint8).tobytes(), 9)
-    with open(path, 'wb') as f:
-        f.write(struct.pack('<HH', q.shape[1], q.shape[0]) + body)
+    head = struct.pack('<HH', q.shape[1], q.shape[0])
+    write_packed(path, head + (z >> 8).astype(np.uint8).tobytes() + (z & 255).astype(np.uint8).tobytes())

@@ -1,6 +1,6 @@
 """Star catalogue and Milky Way map.
 
-stars.bin      8 bytes per star: uint16 ecliptic longitude, int16 latitude, int16 magnitude x1000, int16 B-V x1000
+stars.txt      packed, 8 bytes per star: uint16 ecliptic longitude, int16 latitude, int16 magnitude x1000, int16 B-V x1000
 milkyway.webp  4096 x 2048 equirectangular glow in ecliptic coordinates with the individual stars removed
 """
 import itertools
@@ -12,7 +12,7 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage as ndi
 
-from common import RAW, blur, fbm3, out_path, save_webp, smoothstep, sphere_dirs
+from common import RAW, blur, fbm3, out_path, save_webp, smoothstep, sphere_dirs, write_packed
 
 EPS = np.radians(23.4392911)
 
@@ -47,11 +47,11 @@ def stars():
     e = to_ecliptic(equatorial(rows[:, 2], rows[:, 3]))
     lon = np.arctan2(e[:, 1], e[:, 0]) % (2 * np.pi)
     lat = np.arcsin(np.clip(e[:, 2], -1, 1))
-    with open(out_path('stars.bin'), 'wb') as f:
-        for (mag, bv, _, _), lo, la in zip(rows, lon, lat):
-            f.write(struct.pack('<HhhH', int(lo / (2 * np.pi) * 65535 + 0.5), int(la / (np.pi / 2) * 32767),
-                                int(mag * 1000), int(np.clip(bv, -0.4, 2.2) * 1000) & 0xFFFF))
-    print('stars.bin', len(rows), 'stars', os.path.getsize(out_path('stars.bin')) // 1024, 'KB')
+    write_packed(out_path('stars.txt'), b''.join(
+        struct.pack('<HhhH', int(lo / (2 * np.pi) * 65535 + 0.5), int(la / (np.pi / 2) * 32767),
+                    int(mag * 1000), int(np.clip(bv, -0.4, 2.2) * 1000) & 0xFFFF)
+        for (mag, bv, _, _), lo, la in zip(rows, lon, lat)))
+    print('stars.txt', len(rows), 'stars', os.path.getsize(out_path('stars.txt')) // 1024, 'KB')
     return rows
 
 

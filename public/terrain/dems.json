@@ -1,21 +1,21 @@
 {
  "taurus": {
   "far": {
-   "file": "terrain/taurus_far.bin",
+   "file": "terrain/taurus_far.txt",
    "n": 1024,
    "cell": 32,
    "base": -350.0,
    "step": 0.1
   },
   "mid": {
-   "file": "terrain/taurus_mid.bin",
+   "file": "terrain/taurus_mid.txt",
    "n": 1024,
    "cell": 6,
    "base": -125.0,
    "step": 0.05
   },
   "near": {
-   "file": "terrain/taurus_near.bin",
+   "file": "terrain/taurus_near.txt",
    "n": 1024,
    "cell": 2,
    "base": -93.0,
@@ -25,7 +25,7 @@
  },
  "tranquility": {
   "far": {
-   "file": "terrain/tranquility_far.bin",
+   "file": "terrain/tranquility_far.txt",
    "n": 512,
    "cell": 64,
    "base": -215.0,
@@ -35,21 +35,21 @@
  },
  "jezero": {
   "far": {
-   "file": "terrain/jezero_far.bin",
+   "file": "terrain/jezero_far.txt",
    "n": 1024,
    "cell": 40,
    "base": -159.0,
    "step": 0.1
   },
   "mid": {
-   "file": "terrain/jezero_mid.bin",
+   "file": "terrain/jezero_mid.txt",
    "n": 1024,
    "cell": 6,
    "base": -59.0,
    "step": 0.05
   },
   "near": {
-   "file": "terrain/jezero_near.bin",
+   "file": "terrain/jezero_near.txt",
    "n": 1024,
    "cell": 2,
    "base": -14.0,

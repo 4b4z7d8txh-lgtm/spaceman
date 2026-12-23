@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { unzlibSync } from 'three/addons/libs/fflate.module.js';
 import { root, content } from './setup.js';
 const { LOOKS } = await import('../src/worlds/looks.js'),
   { SITES } = await import('../src/worlds/sites.js'),
@@ -26,7 +27,7 @@ test('files named in the source exist', () => {
   for (const file of walk(src).filter((f) => /\.(js|css)$/.test(f))) {
     const text = readFileSync(file, 'utf8');
     for (const [, f] of text.matchAll(
-      /['"`(]\/?((?:textures|terrain|fonts|data)\/[\w./-]+\.(?:webp|jpg|png|bin|json|woff2|gltf|glb))['"`)]/g
+      /['"`(]\/?((?:textures|terrain|models|fonts|data)\/[\w./-]+\.(?:webp|jpg|png|txt|json|woff2|gltf|glb))['"`)]/g
     ))
       assert.ok(existsSync(path.join(pub, f)), `${path.basename(file)} asks for ${f}`);
     for (const [, f] of text.matchAll(/from '(\.[^']+)'/g))
@@ -42,6 +43,26 @@ test('landing sites that use real terrain have their height maps', () => {
       assert.ok(tiles.length, id);
       for (const t of tiles) assert.ok(existsSync(path.join(pub, t.file)), t.file);
     }
+});
+
+test('packed files open and hold what they promise', () => {
+  const open = (f) => unzlibSync(new Uint8Array(Buffer.from(readFileSync(path.join(pub, f), 'latin1'), 'base64')));
+  const grid = (f) => {
+    const b = open(f),
+      w = b[0] | (b[1] << 8),
+      h = b[2] | (b[3] << 8);
+    assert.equal(b.length, 4 + 2 * w * h, f);
+    return [w, h];
+  };
+  const dems = JSON.parse(readFileSync(path.join(pub, 'terrain/dems.json'), 'utf8'));
+  for (const site of Object.values(dems))
+    for (const t of Object.values(site)) if (t.file) assert.deepEqual(grid(t.file), [t.n, t.n], t.file);
+  grid('textures/phobos_shape.txt');
+  assert.equal(open('textures/stars.txt').length % 8, 0);
+  const suit = open('models/astronaut.txt'),
+    n = new DataView(suit.buffer, suit.byteOffset).getUint32(0, true),
+    info = JSON.parse(new TextDecoder().decode(suit.subarray(4, 4 + n)));
+  assert.equal(suit.length, 4 + n + info.vertices * 32 + info.triangles * 6);
 });
 
 test('the download stays reasonable', () => {

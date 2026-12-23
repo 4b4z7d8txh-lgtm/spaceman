@@ -1,6 +1,6 @@
 """The astronaut: an exploration suit modelled as a solid (signed distance field), then meshed, unwrapped and baked.
 
-Output: models/astronaut.bin (skinned mesh) and three textures. Facing +Z, Y up, metres, arms lowered at rest.
+Output: models/astronaut.txt (skinned mesh, packed) and three textures. Facing +Z, Y up, metres, arms lowered at rest.
 The design is our own: a bubble helmet with gold visor, rear-entry pack, chest controls and orange bands.
 """
 import json
@@ -12,6 +12,8 @@ import time
 import numpy as np
 import scipy.ndimage as ndi
 from PIL import Image, ImageDraw, ImageFont
+
+from common import write_packed
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 CACHE = os.environ.get('SPACEMAN_RAW', '.')
@@ -654,8 +656,8 @@ def main():
     head += b' ' * (-(len(head) + 4) % 4)
     lo, hi = v.min(0), v.max(0)
     body = [struct.pack('<I', len(head)), head, v.astype('<f4').tobytes(), uv.astype('<f4').tobytes(), (np.c_[np.round(nv * 127), np.zeros(len(v))]).astype(np.int8).tobytes(), ix.tobytes(), wb.astype(np.uint8).tobytes(), t.astype('<u2' if len(v) < 65536 else '<u4').tobytes()]
-    open(os.path.join(ROOT, 'public/models/astronaut.bin'), 'wb').write(b''.join(body))
-    say('height', lo[1], hi[1], 'file', os.path.getsize(os.path.join(ROOT, 'public/models/astronaut.bin')) // 1024, 'KB', [os.path.getsize(os.path.join(ROOT, 'public/textures', f'suit_{k}.webp')) // 1024 for k in ('color', 'normal', 'orm')])
+    write_packed(os.path.join(ROOT, 'public/models/astronaut.txt'), b''.join(body))
+    say('height', lo[1], hi[1], 'file', os.path.getsize(os.path.join(ROOT, 'public/models/astronaut.txt')) // 1024, 'KB', [os.path.getsize(os.path.join(ROOT, 'public/textures', f'suit_{k}.webp')) // 1024 for k in ('color', 'normal', 'orm')])
 
 
 T0 = time.time()

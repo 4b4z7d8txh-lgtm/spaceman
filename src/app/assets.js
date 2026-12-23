@@ -101,13 +101,24 @@ export function releaseTexture(texture) {
   }
 }
 
-/** Read a compressed 16-bit height grid (written by write_heights in tools/assets/common.py) as floats from 0 to 1. */
+/** Read bytes written by write_packed in tools/assets/common.py: compressed, then stored as base64 text. */
+export async function loadPacked(path) {
+  const res = await fetch(url(path));
+  if (!res.ok) throw new Error(`${res.status} ${path}`);
+  const text = atob(await res.text()),
+    packed = new Uint8Array(text.length);
+  for (let i = 0; i < text.length; i++) packed[i] = text.charCodeAt(i);
+  const bytes = unzlibSync(packed);
+  return bytes.length === bytes.buffer.byteLength ? bytes.buffer : bytes.slice().buffer;
+}
+
+/** Read a 16-bit height grid (written by write_heights in tools/assets/common.py) as floats from 0 to 1. */
 export async function loadHeights(path) {
-  const raw = new Uint8Array(await loadBuffer(path)),
+  const raw = new Uint8Array(await loadPacked(path)),
     w = raw[0] | (raw[1] << 8),
     h = raw[2] | (raw[3] << 8),
     n = w * h,
-    z = unzlibSync(raw.subarray(4)),
+    z = raw.subarray(4),
     q = new Int32Array(n),
     out = new Float32Array(n);
   for (let j = 0, k = 0; j < h; j++)
@@ -127,12 +138,6 @@ export async function loadJSON(path) {
   const res = await fetch(url(path));
   if (!res.ok) throw new Error(`${res.status} ${path}`);
   return res.json();
-}
-
-export async function loadBuffer(path) {
-  const res = await fetch(url(path));
-  if (!res.ok) throw new Error(`${res.status} ${path}`);
-  return res.arrayBuffer();
 }
 
 /** Tracks a set of weighted async jobs and reports overall progress from 0 to 1. */

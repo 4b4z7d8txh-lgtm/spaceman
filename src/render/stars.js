@@ -2,7 +2,7 @@
 // extracted from the Tycho-2 all-sky map. Both are drawn in the opaque pass so planets always cover them;
 // coordinates are ecliptic, matching the solar system scene.
 import * as THREE from 'three';
-import { loadBuffer, loadTexture } from '../app/assets.js';
+import { loadPacked, loadTexture } from '../app/assets.js';
 
 let shared = null;
 
@@ -17,7 +17,7 @@ function blackbody(bv) {
 
 async function loadShared() {
   const [buf, milky] = await Promise.all([
-    loadBuffer('textures/stars.bin'),
+    loadPacked('textures/stars.txt'),
     loadTexture('textures/milkyway.webp', { srgb: true, max: 4096 })
   ]);
   const n = buf.byteLength / 8;

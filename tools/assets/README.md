@@ -50,6 +50,7 @@ STEP=0.005 FACES=26000 SPACEMAN_RAW=$PWD/raw python tools/assets/build_astronaut
 
 - Global maps are equirectangular, north up, longitude 180° W at the left edge and 180° E at the right.
 - Normal maps store east in red, north in green and up in blue.
+- The suit, the stars and all height grids are packed as text (`write_packed` in `common.py`, `loadPacked` in `src/app/assets.js`): compressed, then base64. Some web hosts hide or refuse binary files of an unknown type; all of them serve text.
 - Ground tiles store height in steps of 2 to 10 cm above a base level (`step` and `base` in `public/terrain/dems.json`), row by row from the north-west corner.
 
 ## 5. Sources

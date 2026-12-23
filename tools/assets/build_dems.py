@@ -5,7 +5,7 @@ Sources (all public domain, NASA/USGS):
   Tranquility     LOLA/Kaguya merge, 59 m
   Jezero          HiRISE DTM, 1 m, and CTX DTM, 20 m (USGS/JPL, Mars 2020 landing maps)
 
-Heights are written as compressed 16-bit grids (see write_heights in common.py).
+Heights are written as packed 16-bit grids (see write_heights in common.py).
 Rows run north to south, columns west to east. The landing point is the centre of every tile.
 """
 import json
@@ -45,10 +45,10 @@ def write(name, z, cell, step):
     q = np.round((z - lo) / step).astype(np.int64)
     if q.max() > 65535:
         raise SystemExit(f'{name}: range too large for step {step}')
-    path = os.path.join(OUT, f'{name}.bin')
+    path = os.path.join(OUT, f'{name}.txt')
     write_heights(path, q)
     print(f'{name:18s} {z.shape[0]} x {cell} m  {z.min():.1f}..{z.max():.1f} m  {os.path.getsize(path) // 1024} KB', flush=True)
-    return dict(file=f'terrain/{name}.bin', n=z.shape[0], cell=cell, base=lo, step=step)
+    return dict(file=f'terrain/{name}.txt', n=z.shape[0], cell=cell, base=lo, step=step)
 
 
 def band(name, src, lat, lon, order=3):

@@ -30,9 +30,18 @@ def pack(source: Path, target: Path) -> int:
 
 
 def pack_globe(source: Path) -> None:
+    """The dark around a globe becomes transparent, so that it can stand on any background."""
     with Image.open(source) as picture:
         black = picture.convert("RGB").point(lambda v: min(255, max(0, round((v - 5) * 1.02))))  # grain floor to true black
-    black.resize((400, 400), Image.LANCZOS).save(ROOT / "public" / "worlds" / f"{source.stem[6:]}.webp", "WEBP", quality=84, method=6)
+    small = black.resize((400, 400), Image.LANCZOS)
+    pixels = small.tobytes()
+    clear = bytearray()
+    for i in range(0, len(pixels), 3):
+        r, g, b = pixels[i : i + 3]
+        solid = min(255, 10 * max(r, g, b))  # faint light fades out by transparency instead of brightness
+        clear += bytes((r * 255 // solid, g * 255 // solid, b * 255 // solid, solid)) if solid else bytes(4)
+    target = ROOT / "public" / "worlds" / f"{source.stem[6:]}.webp"
+    Image.frombytes("RGBA", small.size, bytes(clear)).save(target, "WEBP", quality=86, alpha_quality=85, method=6)
 
 
 def main() -> None:

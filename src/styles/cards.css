@@ -668,7 +668,6 @@
   align-items: flex-start;
   padding: 10.1rem 0 0 1.2rem;
   text-align: left;
-  overflow: hidden;
 }
 .sunlimb::before {
   content: '';
@@ -719,20 +718,21 @@
 .systems .world .globe > * {
   grid-area: 1 / 1;
 }
+/* The night side hides the line behind it. It has the colour of its cell. */
 .systems .world .globe::before {
   content: '';
   grid-area: 1 / 1;
   width: calc(var(--s) * var(--fit, 1) + 1px);
   height: calc(var(--s) * var(--fit, 1) + 1px);
   border-radius: 50%;
-  background: #050607;
+  background: var(--cell, #050607);
+  transition: background 0.15s;
 }
 .systems .world img {
   display: block;
   width: calc(var(--d) * var(--fit, 1));
   height: calc(var(--d) * var(--fit, 1));
   max-width: none;
-  mix-blend-mode: screen;
   transition: transform 0.35s var(--ease);
 }
 .systems .world .name,
@@ -774,12 +774,14 @@
   font-weight: 500;
 }
 .systems .world:hover {
+  --cell: #131414;
   background: rgba(236, 232, 225, 0.06);
 }
 .systems .world:hover img {
   transform: scale(1.06);
 }
 .systems .world[aria-pressed='true'] {
+  --cell: #1e1f1f;
   background: rgba(236, 232, 225, 0.11);
 }
 .systems .world[aria-pressed='true'] .name {
@@ -885,8 +887,13 @@
     width: 6.4rem;
     padding-left: 0.8rem;
   }
+  /* Only the icon shows. The words stay for screen readers. */
   .panel > header .btn.quiet span {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
 @media (max-height: 760px) and (min-width: 701px) {

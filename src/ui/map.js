@@ -83,7 +83,7 @@ export function showMap(app, { select } = {}) {
     chartNote = h('p');
   const info = h(
     'section.dest',
-    { 'aria-live': 'polite' },
+    { 'aria-live': 'polite', 'aria-label': 'Chosen world', tabindex: '0' }, // on small screens it scrolls
     h('div.what', null, name, line, h('div.row', null, go, land)),
     rows,
     h('figure', null, chart, h('figcaption', null, chartNote))

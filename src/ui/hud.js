@@ -25,7 +25,7 @@ export class Hud {
     this.teleBody = h('div.groups');
     this.tele = h(
       'aside.tele',
-      { hidden: !settings.telemetry, 'aria-label': 'Telemetry' },
+      { hidden: !settings.telemetry, 'aria-label': 'Telemetry', tabindex: '0' }, // on small screens it scrolls
       h('h2', 'Telemetry'),
       this.teleBody
     );

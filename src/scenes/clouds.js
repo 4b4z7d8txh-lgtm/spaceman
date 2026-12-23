@@ -335,6 +335,7 @@ export default class CloudScene {
         id: 'clouds.steer',
         icon: 'ship',
         text: 'Steer with W, A, S and D, or with the mouse. W climbs and S dives.',
+        drag: 'Steer with W, A, S and D, or drag with the mouse. W climbs and S dives.',
         touch: 'Steer with the left pad. Push up to climb and down to dive.',
         when: fly,
         done: () => this._steered > 2.2

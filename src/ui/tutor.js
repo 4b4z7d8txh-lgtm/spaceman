@@ -6,7 +6,7 @@ import { speech } from '../audio/speech.js';
 import { bus } from '../app/events.js';
 
 export class Tutor {
-  /** steps: [{ id, text, touch, icon, when(), done(), least }] */
+  /** steps: [{ id, text, touch, drag, icon, when(), done(), least }]. drag: for a mouse that cannot be captured. */
   constructor(app, steps) {
     this.app = app;
     this.steps = steps.filter((s) => !save.tutorial[s.id]);
@@ -50,6 +50,7 @@ export class Tutor {
       this._show();
       return;
     }
+    if (this.text.textContent !== this._words()) this._show();
     this.ok.hidden = this.app.input.locked; // a captured mouse cannot press it; doing the thing is enough
     this.t += dt;
     if (this.cur.when && !this.cur.when() && !this.cur.done?.()) {
@@ -61,9 +62,14 @@ export class Tutor {
     if (this.cur.done?.() && this.t > (this.cur.least ?? 1.6)) this._finish();
   }
 
+  _words() {
+    const { isTouch, lockFailed } = this.app.input,
+      s = this.cur;
+    return (isTouch ? s.touch : lockFailed && s.drag) || s.text;
+  }
   _show() {
     const s = this.cur,
-      t = this.app.input.isTouch && s.touch ? s.touch : s.text;
+      t = this._words();
     this.text.textContent = t;
     this.ic.replaceChildren(icon(s.icon || 'info'));
     this.el.hidden = false;

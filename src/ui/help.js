@@ -93,7 +93,8 @@ const TOUCH = [
 
 export function showHelp(app) {
   let entry;
-  const set = app.input.isTouch ? TOUCH : DESK;
+  const { isTouch, lockFailed } = app.input,
+    set = isTouch ? TOUCH : DESK;
   const body = h(
     'div.scroll',
     { tabindex: '0' },
@@ -104,7 +105,7 @@ export function showHelp(app) {
         h('h3', name),
         h(
           'dl',
-          rows.map(([k, t]) => h('div', null, h('dt', k), h('dd', t)))
+          rows.map(([k, t]) => h('div', null, h('dt', lockFailed && k[0] === 'Mouse' ? 'Mouse drag' : k), h('dd', t)))
         )
       )
     ),

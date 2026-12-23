@@ -50,6 +50,8 @@ export class Input extends Emitter {
     this.enabled = true; // gameplay controls; menus switch this off
     this.wantLock = false; // scenes that use mouse-look set this
     this.locked = false;
+    this.lockFailed = false; // the mouse cannot be captured, so dragging turns the view
+    this._misses = 0;
     this.isTouch =
       matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window && !matchMedia('(pointer: fine)').matches);
     this.lastActive = performance.now();
@@ -79,7 +81,11 @@ export class Input extends Emitter {
     document.addEventListener('pointerlockchange', () => {
       const was = this.locked;
       this.locked = document.pointerLockElement === surface;
-      if (this.locked) this._misses = 0;
+      if (this.locked) {
+        this._misses = 0;
+        this._caught = true;
+        this._drags(false);
+      }
       if (was && !this.locked && !this._releasing) this.emit('lockLost');
       this._releasing = false;
       this.emit('lock', this.locked);
@@ -122,7 +128,7 @@ export class Input extends Emitter {
     this.lastActive = performance.now();
     if (!this.enabled) return;
     this._pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: performance.now() });
-    if (e.pointerType === 'mouse' && this.wantLock && !this.locked && !this.lockFailed) this.lock();
+    if (e.pointerType === 'mouse' && this.wantLock && !this.locked) this.lock(true);
     if (this._drag === null) this._drag = e.pointerId;
     try {
       this.surface.setPointerCapture(e.pointerId);
@@ -166,8 +172,10 @@ export class Input extends Emitter {
     if (this._pointers.size < 2) this._pinch = 0;
   }
 
-  lock() {
-    if (this.isTouch || this.lockFailed) return;
+  /** asked: the player has just clicked on the view for it. */
+  lock(asked = false) {
+    if (this.isTouch || this._misses >= 3) return;
+    this._asked = asked;
     try {
       const r = this.surface.requestPointerLock();
       r?.catch?.(() => this._missed());
@@ -176,13 +184,20 @@ export class Input extends Emitter {
     }
   }
 
-  /** Browsers refuse the pointer for a moment after Escape. Only give up, and use dragging, when it keeps failing. */
+  /**
+   * A page inside a frame may never be given the mouse. Browsers also refuse it for a moment after Escape, so a mouse
+   * that was captured before is asked for again. After three refusals in a row the game stops asking.
+   */
   _missed() {
     const n = performance.now();
     if (n - (this._missAt || 0) < 400) return;
     this._missAt = n;
-    this._misses = (this._misses || 0) + 1;
-    if (this._misses >= 3) this.lockFailed = true;
+    this._misses++;
+    if (this._misses >= 3 || (this._asked && !this._caught)) this._drags(true);
+  }
+  _drags(on) {
+    this.lockFailed = on;
+    this.surface.classList.toggle('grab', on);
   }
 
   unlock() {

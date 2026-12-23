@@ -468,6 +468,7 @@ export default class SurfaceScene {
         id: 'surface.look',
         icon: 'eye',
         text: 'Move the mouse to look around. Click the view once so that it follows your mouse.',
+        drag: 'Hold the mouse button and drag to look around.',
         touch: 'Drag on the right side of the screen to look around.',
         when: sfc,
         done: () => walker.looked > 1.6

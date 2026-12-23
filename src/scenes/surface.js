@@ -575,7 +575,8 @@ export default class SurfaceScene {
       if (a === 'skip') this.skip();
       return;
     }
-    if (this.phase !== 'walk' || this.gaze) return;
+    // Once a card is closed every key works again, even while the view still swings back.
+    if (this.phase !== 'walk' || (this.gaze && !this.gaze.back)) return;
     if (this.intro) this.intro = Math.min(this.intro, 0.6);
     if (a === 'jump') this.walker.jump();
     else if (a === 'view') {

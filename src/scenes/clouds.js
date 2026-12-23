@@ -376,13 +376,18 @@ export default class CloudScene {
 
   // --- input ------------------------------------------------------------------------------------
 
+  /** The view is turning to a discovery. Once its card is closed the player is free, even while the view swings back. */
+  get looking() {
+    return !!this.gaze && !this.gaze.back;
+  }
+
   _press(a) {
     if (this.app.director.switching) return;
     if (this.phase !== 'fly') {
       if (a === 'skip') this.skip();
       return;
     }
-    if (this.gaze) return;
+    if (this.looking) return;
     if (a === 'view') {
       this.first = !this.first;
       setSetting('view', this.first ? 'first' : 'third');
@@ -451,7 +456,7 @@ export default class CloudScene {
   _fly(dt) {
     const { app, look, pos } = this,
       { input } = app,
-      free = !this.gaze && this.phase === 'fly';
+      free = !this.looking && this.phase === 'fly';
     let tx = free ? input.steer : 0,
       ty = free ? input.move.y * (settings.invertY ? -1 : 1) : 0;
     if (free && input.held('jump')) ty += 1;
@@ -486,7 +491,7 @@ export default class CloudScene {
       });
     }
     this.boost = damp(this.boost, free && input.held('run') ? 1 : 0, 1.8, dt);
-    const want = look.pace * (1 + 1.7 * this.boost) * (this.gaze ? 0.35 : 1) * (this.phase === 'leave' ? 3.4 : 1);
+    const want = look.pace * (1 + 1.7 * this.boost) * (this.looking ? 0.35 : 1) * (this.phase === 'leave' ? 3.4 : 1);
     this.speed = damp(this.speed, want, 1.6, dt);
     const c = Math.cos(this.pitch);
     pos.x += Math.sin(this.yaw) * c * this.speed * dt;
@@ -528,7 +533,7 @@ export default class CloudScene {
     const { input, ui, audio, game } = this.app;
     this.phase = 'leave';
     this.pt = 0;
-    this.gaze = null;
+    if (this.looking) this.gaze = null;
     ui.prompt(null);
     ui.hideTitle();
     this.wantLock = false;

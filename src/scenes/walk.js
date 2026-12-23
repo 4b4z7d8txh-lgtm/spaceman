@@ -21,6 +21,8 @@ const EYE = 1.42,
   RANGE = 900;
 /** Below this gravity a single jump would last minutes, so the suit's jets push back down. */
 const HELP = 0.34;
+/** Take-off speed of a strong jump in a spacesuit, in metres a second. */
+const PUSH = 2.6;
 
 export class Walker {
   constructor(scene) {
@@ -30,7 +32,11 @@ export class Walker {
     this.g = scene.world.facts.gravity;
     this.floaty = scene.world.mode === 'hover';
     this.gEff = Math.max(this.g, HELP);
-    this.jumpV = Math.min(2.6, Math.sqrt(2 * this.gEff * 3.2));
+    this.jumpV = Math.min(PUSH, Math.sqrt(2 * this.gEff * 3.2));
+    // Where a strong jump would end without the jets. Far up, gravity gets weaker, so small moons need the full sum.
+    const r = scene.world.facts.radius * 1000,
+      x = PUSH ** 2 / (2 * this.g * r);
+    this.leap = (r * x) / (1 - x);
     this.pos = new THREE.Vector3();
     this.vel = new THREE.Vector3();
     this.yaw = 0;

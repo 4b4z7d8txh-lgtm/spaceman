@@ -1121,6 +1121,7 @@ export default class SurfaceScene {
         ['Of Earth’s', `${figures((g / 9.81) * 100)}%`],
         ['You and suit weigh', fmt.force(m * g)],
         w.floaty ? ['Hover height', fmt.length(w.lift)] : ['Jump height', fmt.length(jump)],
+        ...(w.leap > jump * 1.05 ? [['Full-strength jump', fmt.length(w.leap)]] : []),
         [`Fall from ${fmt.length(10)}`, fmt.duration(Math.sqrt(20 / g))],
         ['Escape velocity', fmt.speed((f.escape || Math.sqrt(2 * g * f.radius * 1000) / 1000) * 1000)],
         'Surroundings',

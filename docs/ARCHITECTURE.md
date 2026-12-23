@@ -19,7 +19,7 @@ public/
 src/
   main.js                  boot: settings, data, director, title screen
   app/                     no Three.js scenes in here: director, game actions, input, settings, saved game,
-                           reading level, units, quality, file loading
+                           reading level, units, quality, full screen, file loading
   render/                  HDR pipeline and everything that is drawn by a shader
   worlds/                  recipes: how each world, landing site and giant-planet sky looks; orbits; terrain makers
   workers/                 terrain worker

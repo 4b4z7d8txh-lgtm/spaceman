@@ -6,6 +6,25 @@ sites, fly through the clouds of the four giant planets, and collect 184 knowled
 It runs in a web browser. There is no server, account, advert, tracker or chat, and nothing about the player leaves
 the device.
 
+![The title screen: a rocket on its launch pad at dusk, reflected in the water](docs/images/title.webp)
+
+<p>
+  <img src="docs/images/liftoff.webp" width="49%" alt="The rocket lifts off over the water, with smoke rolling away from the pad" />
+  <img src="docs/images/saturn.webp" width="49%" alt="Saturn and its rings seen from orbit, with the ship beside them" />
+</p>
+
+<p>
+  <img src="docs/images/moon.webp" width="49%" alt="An astronaut on the grey plain of Tranquility Base, looking at the lunar module" />
+  <img src="docs/images/mars.webp" width="49%" alt="An astronaut in Jezero crater on Mars, with a dust devil in the distance" />
+</p>
+
+<p>
+  <img src="docs/images/clouds.webp" width="49%" alt="The winged ship flies above the cream and brown clouds of Jupiter" />
+  <img src="docs/images/map.webp" width="49%" alt="The map of the solar system, with facts about Earth" />
+</p>
+
+All pictures here were taken in the running game.
+
 ## Run it
 
 You need [Node.js](https://nodejs.org) 20.19 or newer.

@@ -80,7 +80,7 @@ void main() {
       q = mix(q, vec3(0.0, u.y, u.x) * kx + vec3(v.x, v.y, 0.0) * (1.0 - kx), side); hb = mix(hb, mix(v.z, u.z, kx), side);
     }
     bump = mix(bump, q * uDn.y, wb); alb = mix(alb, mix(uB1, uB2, clamp(hb * 0.7 + tone * 0.5 - 0.1, 0.0, 1.0)) * (0.55 + 0.90 * hb), wb); rough = mix(rough, uRough.y, wb); gloss = mix(gloss, uGloss.y, wb); ao *= mix(1.0, 0.55 + 0.45 * smoothstep(0.05, 0.45, hb), wb);
-    lit = uEmit * wb * smoothstep(0.35, 0.9, m.g) * pow(1.0 - smoothstep(0.0, 0.34, hb), 2.0);
+    float gap = smoothstep(0.34, 0.0, hb); lit = uEmit * wb * smoothstep(0.35, 0.9, m.g) * gap * gap;
   }
   // Frost, salt, dark sand or whatever has settled on top.
   float wc = smoothstep(0.16, 0.84, m.b + mix1 * 1.3 + (skyNoise(p * 0.9) - 0.5) * 0.22);

@@ -1,5 +1,13 @@
 // Shared GLSL building blocks.
 
+/**
+ * Did a calculation go wrong at this pixel? One "not a number" would spread over the whole picture through bloom.
+ * It is read from the bits themselves, because graphics compilers may assume that such values never occur.
+ */
+export const BROKEN = /* glsl */ `
+bool broken(vec3 c) { return any(greaterThan(floatBitsToUint(c) & 0x7FFFFFFFu, uvec3(0x7F800000u))); }
+`;
+
 export const NOISE = /* glsl */ `
 float hash11(float p) { p = fract(p * 0.1031); p *= p + 33.33; p *= p + p; return fract(p); }
 float hash12(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }

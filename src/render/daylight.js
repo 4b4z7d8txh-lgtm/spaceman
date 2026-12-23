@@ -11,7 +11,7 @@ float skyHash(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx 
 float skyNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(skyHash(i), skyHash(i + vec2(1, 0)), f.x), mix(skyHash(i + vec2(0, 1)), skyHash(i + vec2(1, 1)), f.x), f.y); }
 /** Colour of the air in a direction, without the solar disc. */
 vec3 skyColor(vec3 d) {
-  float y = max(d.y, 0.0), t = pow(1.0 - y, uSkyK.x), s = max(dot(d, uSunDir), 0.0);
+  float y = clamp(d.y, 0.0, 1.0), t = pow(1.0 - y, uSkyK.x), s = max(dot(d, uSunDir), 0.0);
   vec3 c = mix(uSkyZen, uSkyHor, t) + uGlowA * pow(s, uSkyK.y) + uGlowB * pow(s, uSkyK.z) * (0.35 + 0.65 * t);
   return mix(c, uSkyLow, smoothstep(0.0, -0.25, d.y));
 }
@@ -28,11 +28,11 @@ export const SHADE_GLSL = /* glsl */ `
 uniform vec3 uAmb, uBounce; uniform float uLunar;
 float ggx(float nh, float a) { float a2 = a * a, d = nh * nh * (a2 - 1.0) + 1.0; return a2 / (3.14159 * d * d); }
 vec3 shadeGround(vec3 alb, vec3 n, vec3 wp, float sun, float ao, float rough, float gloss) {
-  vec3 V = normalize(uEye - wp); float nl = max(dot(n, uSunDir), 0.0), nv = max(dot(n, V), 0.0), cg = dot(V, uSunDir), g = acos(clamp(cg, -1.0, 1.0));
+  vec3 V = normalize(uEye - wp); float nl = max(dot(n, uSunDir), 0.0), nv = clamp(dot(n, V), 0.0, 1.0), cg = dot(V, uSunDir), g = acos(clamp(cg, -1.0, 1.0));
   float f = nl; if (uLunar > 0.0) f = mix(nl, 2.0 * nl / (nl + nv + 0.08) * (0.42 + 0.62 * exp(-g * 0.75) + 0.55 * exp(-g * 11.0)), uLunar);
   vec3 c = alb * (uSunCol * f * sun * 0.31831 + (uAmb * (0.55 + 0.45 * n.y) + uBounce * (0.55 - 0.45 * n.y)) * ao);
   if (gloss > 0.0) {
-    vec3 h = normalize(V + uSunDir); float vh = max(dot(V, h), 0.0), F = 0.03 + 0.97 * pow(1.0 - vh, 5.0), Fe = 0.03 + 0.97 * pow(1.0 - nv, 5.0) * (1.0 - rough * 0.7); vec3 r = reflect(-V, n); r.y = abs(r.y);
+    vec3 h = normalize(V + uSunDir); float vh = clamp(dot(V, h), 0.0, 1.0), F = 0.03 + 0.97 * pow(1.0 - vh, 5.0), Fe = 0.03 + 0.97 * pow(1.0 - nv, 5.0) * (1.0 - rough * 0.7); vec3 r = reflect(-V, n); r.y = abs(r.y);
     c += gloss * (uSunCol * sun * nl * min(ggx(max(dot(n, h), 0.0), max(rough * rough, 0.02)) * F * 0.25 / max(0.12, nl * nv + 0.1), 12.0) + (uAir.x > 0.0 ? skyColor(r) : uAmb * 0.32) * Fe * ao);
   }
   return c;

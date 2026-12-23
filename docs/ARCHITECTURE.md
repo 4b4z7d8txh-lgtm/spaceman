@@ -30,7 +30,7 @@ src/
   styles/                  design tokens and components
 tools/assets/              scripts that made the maps, terrain, textures and suit (Python)
 tools/cards/               the studio that photographs the card pictures inside the engine
-tests/                     content, units, orbits, saved game, keys, read-aloud, picture quality and files (node --test)
+tests/                     content, units, orbits, saved game, keys, read-aloud, picture quality, shaders and files
 ```
 
 Only `three` is loaded at run time. Vite is used for development and building.
@@ -87,6 +87,11 @@ Scientist texts or passed Scientist quizzes. It never asks for an age.
 - **Light.** One analytic sky per site lights the ground, the rocks, the haze and every model, so they always agree.
 - **Giant planets.** Three cloud decks are ray-marched in kilometres at reduced resolution and accumulated over
   several frames. Rings, moons and the Sun are drawn sharp behind them.
+- **Strict mathematics.** GLSL leaves some results open, such as the power of a negative number. Many graphics chips
+  give a sensible value, but Apple's answer "not a number", and bloom would spread one such pixel over the whole
+  picture. So the base of every `pow` is written so that it cannot fall below zero, which `npm test` checks. As a safety
+  net, bloom, the Sun flare, the final pass and the cloud history skip a broken pixel (`BROKEN` in
+  `src/render/glsl.js`).
 
 ## Speed
 

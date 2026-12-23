@@ -1,14 +1,15 @@
 // HDR rendering pipeline: scene layers -> multisampled half-float target -> physically
 // motivated bloom -> one composite pass (sun flare, visor, exposure, AgX tone curve, grain).
 import * as THREE from 'three';
+import { BROKEN } from './glsl.js';
 
 const FULLSCREEN_VERT = /* glsl */ `
 varying vec2 vUv;
 void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
 
-const DOWN_FRAG = /* glsl */ `
+const DOWN_FRAG = /* glsl */ `${BROKEN}
 uniform sampler2D tSrc; uniform vec2 uTexel; uniform float uFirst; varying vec2 vUv;
-vec3 s(vec2 o) { return min(texture2D(tSrc, vUv + o * uTexel).rgb, vec3(uFirst > 0.5 ? 220.0 : 65000.0)); }
+vec3 s(vec2 o) { vec3 c = texture2D(tSrc, vUv + o * uTexel).rgb; if (uFirst < 0.5) return min(c, 65000.0); return broken(c) ? vec3(0.0) : min(c, 220.0); }
 float karis(vec3 c) { return 1.0 / (1.0 + max(c.r, max(c.g, c.b)) * 0.35); }
 void main() {
   vec3 a = s(vec2(-2., 2.)), b = s(vec2(0., 2.)), c = s(vec2(2., 2.));
@@ -49,7 +50,7 @@ void main() {
   gl_FragColor = acc / ws;
 }`;
 
-const COMPOSITE_VERT = /* glsl */ `
+const COMPOSITE_VERT = /* glsl */ `${BROKEN}
 uniform sampler2D tHdr; uniform vec4 uSun; uniform vec2 uSunRadius;
 varying vec2 vUv; varying float vSunVis; varying vec3 vSunTint;
 void main() {
@@ -62,7 +63,7 @@ void main() {
       float fi = float(i); float r = sqrt((fi + 0.5) / 16.0); float a = fi * 2.399963;
       vec2 p = uSun.xy + vec2(cos(a), sin(a)) * r * uSunRadius;
       if (p.x < 0.0 || p.y < 0.0 || p.x > 1.0 || p.y > 1.0) continue;
-      vec3 c = texture2D(tHdr, p).rgb; float l = max(c.r, max(c.g, c.b));
+      vec3 c = texture2D(tHdr, p).rgb; if (broken(c)) continue; c = min(c, 60000.0); float l = max(c.r, max(c.g, c.b));
       float v = smoothstep(uSun.w * 0.35, uSun.w, l);
       hit += v; acc += c / max(l, 1e-4) * v;
     }
@@ -71,7 +72,7 @@ void main() {
 }`;
 
 const COMPOSITE_FRAG = /* glsl */ `
-precision highp float;
+precision highp float; ${BROKEN}
 uniform sampler2D tHdr, tBloom;
 uniform vec4 uSun; uniform vec3 uSunColor;
 uniform float uExposure, uBloom, uVignette, uGrain, uTime, uAspect, uVisor, uFlare, uSat, uContrast, uFrost;
@@ -93,7 +94,7 @@ vec3 agx(vec3 c) {
     -0.0980208811401368, 1.15190312990417, -0.0980434501171241, -0.0990297440797205, -0.0989611768448433, 1.15107367264116);
   c = clamp((log2(max(inM * c, 1e-10)) + 12.47393) / 16.5, 0.0, 1.0);
   c = agxCurve(c);
-  float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+  float l = max(dot(c, vec3(0.2126, 0.7152, 0.0722)), 0.0);
   c = l + (pow(max(c, 0.0), vec3(uContrast)) - pow(l, uContrast)) * uSat + (pow(l, uContrast) - l);
   return clamp(outM * c, 0.0, 1.0);
 }
@@ -107,7 +108,7 @@ vec3 flare(vec2 uv) {
   // Diffraction starburst from an eight-bladed iris, softened with irregular streaks.
   float star = pow(abs(cos(a * 4.0 + 0.35)), 90.0) * 0.55 + pow(abs(cos(a * 4.0 + 0.72)), 260.0) * 0.25;
   star += 0.22 * pow(vnoise(vec2(a * 14.0 + 40.0, 3.0)), 3.0);
-  float fall = 1.0 / (1.0 + pow(r * 9.0, 2.0));
+  float fall = 1.0 / (1.0 + r * r * 81.0);
   vec3 col = tint * (fall * 0.17 + star * 0.42 * exp(-r * 6.5) + 0.030 / (r * 14.0 + 0.4));
   // Internal reflections between lens elements, kept faint.
   vec2 c = (vec2(0.5) - uSun.xy);
@@ -136,12 +137,13 @@ void main() {
   }
   vec3 col = texture2D(tHdr, uv).rgb;
   vec3 bloom = texture2D(tBloom, uv).rgb;
+  col = broken(col) ? bloom : min(col, 60000.0); // a mirrored Sun can be brighter than the format holds
   col = mix(col, bloom, uBloom);
   col += flare(uv) * (1.0 / max(uExposure, 1e-3));
   if (uVisor > 0.001) {
     // Glass: darkened frame, a soft interior reflection and scratches that catch the Sun.
     float a = atan(c.y, c.x);
-    float arc = exp(-pow((visorR - 0.545) * 34.0, 2.0)) * (0.5 + 0.5 * sin(a * 1.0 + 2.2));
+    float ar = (visorR - 0.545) * 34.0, arc = exp(-ar * ar) * (0.5 + 0.5 * sin(a * 1.0 + 2.2));
     vec3 amb = texture2D(tBloom, vec2(0.5, 0.35)).rgb;
     col *= 1.0 - rim * 0.86 * uVisor;
     col += amb * arc * 0.10 * uVisor;

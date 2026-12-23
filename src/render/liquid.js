@@ -76,8 +76,8 @@ void main() {
     foam = band * clamp((trail * 1.5 + up * 0.35) * (0.55 + lace * 1.1) * (0.5 + 0.5 * wave(p.yx / 43.0 + floor(ph) * 0.37).z + 0.35), 0.0, 1.0); foam = max(foam, smoothstep(0.16, 0.0, dep + lace * 0.10 - 0.03 * sin(t * 0.7 + p.y * 0.02)) * 0.85);
     s.x -= up * 0.35 * band;
   }
-  vec3 n = normalize(vec3(-s.x, 1.0, -s.y)); float nv = max(dot(n, V), 0.02), rough = clamp(uWave.y + 0.30 * (1.0 - exp(-dist / 900.0)), 0.04, 0.6), F = uWave.x > 0.0 ? 0.02 + 0.98 * pow(1.0 - nv, 5.0) * (1.0 - rough * 0.85) : 0.0;
-  vec3 r = reflect(-V, n); r.y = abs(r.y) + rough * 0.12; vec3 sky = skyColor(normalize(r)), h = normalize(V + uSunDir); float spec = min(ggx(max(dot(n, h), 0.0), rough * rough + 0.004), 260.0) * (0.02 + 0.98 * pow(1.0 - max(dot(V, h), 0.0), 5.0)) * 0.25;
+  vec3 n = normalize(vec3(-s.x, 1.0, -s.y)); float nv = clamp(dot(n, V), 0.02, 1.0), rough = clamp(uWave.y + 0.30 * (1.0 - exp(-dist / 900.0)), 0.04, 0.6), F = uWave.x > 0.0 ? 0.02 + 0.98 * pow(1.0 - nv, 5.0) * (1.0 - rough * 0.85) : 0.0;
+  vec3 r = reflect(-V, n); r.y = abs(r.y) + rough * 0.12; vec3 sky = skyColor(normalize(r)), h = normalize(V + uSunDir); float spec = min(ggx(max(dot(n, h), 0.0), rough * rough + 0.004), 260.0) * (0.02 + 0.98 * pow(1.0 - clamp(dot(V, h), 0.0, 1.0), 5.0)) * 0.25;
   float thick = max(dep, 0.0) / max(nv, 0.25), see = 1.0 - exp(-thick * uClear);
   vec3 body = mix(uShallow, uDeep, smoothstep(0.3, 9.0, dep)) * (uSunCol * max(uSunDir.y, 0.0) * 0.31831 + uAmb), col = mix(body, sky, F) + uSunCol * spec * smoothstep(0.0, 0.08, uSunDir.y);
   vec3 white = uFoam * (uSunCol * (0.25 + 0.75 * max(uSunDir.y, 0.0)) * 0.31831 + uAmb); col = mix(col, white, foam); float al = clamp(mix(see, 1.0, max(F, foam)), 0.0, 1.0) * smoothstep(-0.02, 0.05, dep + foam * 0.05);

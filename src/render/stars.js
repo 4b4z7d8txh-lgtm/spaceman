@@ -88,7 +88,7 @@ export class Stars {
           blending: THREE.AdditiveBlending,
           vertexShader: `varying vec3 vD; void main() { vD = position; vec4 mv = viewMatrix * modelMatrix * vec4(position, 0.0); gl_Position = projectionMatrix * vec4(mv.xyz, 1.0); gl_Position.z = gl_Position.w * 0.999995; }`,
           fragmentShader: `uniform sampler2D tMap; uniform float uGain; varying vec3 vD;
-          void main() { vec3 n = normalize(vD); vec2 uv = vec2(atan(-n.z, n.x) / 6.2831853 + 0.5, 0.5 - asin(n.y) / 3.14159265);
+          void main() { vec3 n = normalize(vD); vec2 uv = vec2(atan(-n.z, n.x) / 6.2831853 + 0.5, 0.5 - asin(clamp(n.y, -1.0, 1.0)) / 3.14159265);
             vec2 dx = dFdx(uv), dy = dFdy(uv); dx.x -= floor(dx.x + 0.5); dy.x -= floor(dy.x + 0.5);
             vec3 c = textureGrad(tMap, uv, dx, dy).rgb; gl_FragColor = vec4(c * uGain, 1.0); }`
         })

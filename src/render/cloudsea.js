@@ -4,6 +4,7 @@
 // (the Sun, Saturn's rings, moons) are drawn at full resolution behind it.
 import * as THREE from 'three';
 import { noiseVolume } from './noise3d.js';
+import { BROKEN } from './glsl.js';
 
 const DECKS = 3,
   BOLTS = 3,
@@ -63,7 +64,7 @@ float overhead(int k, vec3 p) {
 }
 `;
 
-const MARCH = /* glsl */ `
+const MARCH = /* glsl */ `${BROKEN}
 layout(location = 0) out vec4 oCol; layout(location = 1) out vec4 oDist;
 uniform vec3 uR, uU, uF, uTintA[${DECKS}], uTintB[${DECKS}], uAmbHi, uAmbLo, uDeep, uBoltC; uniform vec4 uBolt[${BOLTS}];
 uniform vec2 uRes, uPix; uniform float uFar, uFrame; uniform vec2 uStep; uniform int uSteps, uTaps;
@@ -94,7 +95,8 @@ void main() {
   float yE = uEye.y + d.y * t;
   if (d.y <= 0.0) { L += T * mix(haze(d, yE + d.y * reach(yE)), uDeep, smoothstep(0.15, 0.95, -d.y) * 0.85); T = 0.0; }
   else if (!out_ && T > 0.0) { float top = uBox[0].y, od = uFog.x * uFog.y * max(0.0, exp(-yE / uFog.y) - exp(-top / uFog.y)) / max(d.y, 0.0045), f = exp(-od); if (yE < top) { L += T * (1.0 - f) * haze(d, yE + d.y * reach(yE)); T *= f; } }
-  oCol = vec4(L, T); oDist = vec4(zw > 1e-3 ? zs / zw : uFar);
+  // Each frame is mixed into the ones after it, so nothing broken may ever get in.
+  oCol = broken(L) || broken(vec3(T)) ? vec4(0.0, 0.0, 0.0, 1.0) : vec4(L, T); oDist = vec4(zw > 1e-3 ? zs / zw : uFar);
 }`;
 
 const BLEND = /* glsl */ `

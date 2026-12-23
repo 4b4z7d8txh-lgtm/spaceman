@@ -143,10 +143,10 @@ void main() {
     }
     float cs = sampleSphere(tClouds, cuv + sunUV * 0.0022, dx, dy).r;
     vec3 h = normalize(l + v);
-    float fres = 0.02 + 0.98 * pow(1.0 - max(dot(h, v), 0.0), 5.0);
+    float fres = 0.02 + 0.98 * pow(1.0 - clamp(dot(h, v), 0.0, 1.0), 5.0);
     float wave = 0.16 + 0.10 * vnoise3(n0 * 60.0);
     float spec = D_ggx(max(dot(n0, h), 0.0), wave) * fres * max(ndl0, 0.0) * 0.55;
-    vec3 sky = vec3(0.10, 0.20, 0.42) * 0.10 * pow(1.0 - max(dot(n0, v), 0.0), 3.0) * max(ndl0, 0.0);
+    vec3 sky = vec3(0.10, 0.20, 0.42) * 0.10 * pow(1.0 - clamp(dot(n0, v), 0.0, 1.0), 3.0) * max(ndl0, 0.0);
     col += water * (spec * sunT + sky) * uSunE * (1.0 - cl);
     col *= 1.0 - cs * 0.55 * smoothstep(0.0, 0.25, ndl0);
     float cd = pow(cl, 0.85);
@@ -159,7 +159,7 @@ void main() {
       col += pow(city, vec3(1.35)) * vec3(1.0, 0.80, 0.56) * nightK * (1.0 - cl * 0.8) * 0.75;
     }
   }
-  col += uLimb * pow(1.0 - max(dot(n0, v), 0.0), 3.0) * max(ndl0 + 0.1, 0.0) * uSunE;
+  col += uLimb * pow(1.0 - clamp(dot(n0, v), 0.0, 1.0), 3.0) * max(ndl0 + 0.1, 0.0) * uSunE;
 
   if (uAtmTop > 1.0005) {
     vec3 T; vec2 hit = sphereHit(uCam, -v, uAtmTop);
@@ -196,7 +196,7 @@ void main() {
   if (uLayer > 0.0) {
     // Thin detached haze layers, as seen on Titan, Pluto and Triton.
     float b = dot(-uCam, d); float hmin = length(uCam + d * b) - 1.0;
-    float s = 0.0; for (int i = 0; i < 4; i++) { float c = (float(i) + 1.0) * (uAtmTop - 1.0) * 0.17; s += exp(-pow((hmin - c) / ((uAtmTop - 1.0) * 0.018), 2.0)) * (0.8 - 0.16 * float(i)); }
+    float s = 0.0; for (int i = 0; i < 4; i++) { float c = (float(i) + 1.0) * (uAtmTop - 1.0) * 0.17, q = (hmin - c) / ((uAtmTop - 1.0) * 0.018); s += exp(-q * q) * (0.8 - 0.16 * float(i)); }
     vec3 pt = uCam + d * b; float lit = smoothstep(-0.25, 0.2, dot(normalize(pt), uSun));
     float fwd = 0.10 + 0.9 * pow(clamp(0.5 + 0.5 * dot(d, uSun), 0.0, 1.0), 4.0);
     L += L * s * uLayer * fwd + vec3(0.30, 0.42, 0.75) * s * uLayer * 0.05 * lit * uSunE * fwd;

@@ -119,7 +119,7 @@ void main() {
   // Gas and dust thrown up without air fall back along arcs. Together they fill a dome whose skin is the brightest part.
   vec2 p = vec2(vUv.x * 2.0 - 1.0, vUv.y); float x = p.x * 1.55, h = 1.0 - x * x / 1.75, d = h - p.y; if (d < 0.0 || p.y < 0.0) discard;
   float an = atan(x, p.y + 0.12), r = length(vec2(x, p.y)), n = noise(vec2(an * 15.0, r * 2.2 - uTime * 0.05)) * 0.6 + noise(vec2(an * 41.0, r * 5.0 - uTime * 0.09)) * 0.4;
-  float skin = 0.10 / sqrt(d + 0.03), jet = exp(-pow(x / (0.035 + p.y * 0.12), 2.0)) * (1.1 - p.y * 0.8), a = (skin * smoothstep(0.0, 0.16, d) + jet * 0.7) * (0.35 + 0.95 * n) * smoothstep(0.0, 0.10, p.y + 0.02) * uGain;
+  float skin = 0.10 / sqrt(d + 0.03), jx = x / (0.035 + p.y * 0.12), jet = exp(-jx * jx) * (1.1 - p.y * 0.8), a = (skin * smoothstep(0.0, 0.16, d) + jet * 0.7) * (0.35 + 0.95 * n) * smoothstep(0.0, 0.10, p.y + 0.02) * uGain;
   a = 1.0 - exp(-a * behind(vZ, 400.0)); if (a < 0.002) discard; float c = dot(normalize(vW - cameraPosition), uSunD); gl_FragColor = vec4(uTone * uSunC * (0.075 + 0.10 * pow(max(c, 0.0), 3.0)) * a, a * 0.75);
 }`;
 
@@ -257,7 +257,7 @@ void main() {
   float x = vQ.x, v = vQ.y, h = v * uForm.x, y = h / 7.0 - uTime * 0.55, sp = uTime * 2.6 / (1.0 + v * 2.0), tube = 0.0;
   if (abs(x) < 1.0) { float th = asin(x); tube = (wall(th + sp, y) * 0.62 + wall(3.1416 - th + sp + 9.0, y) * 0.38) * (0.42 + 0.30 / sqrt(1.06 - x * x)) * smoothstep(1.0, 0.80, abs(x)); }
   float puff = noise(vec2(x * 1.3 - uTime * 0.9 + uForm.w, h * 0.35)) * 0.6 + noise(vec2(x * 3.1 + uTime * 1.3, h * 0.8 + 3.0)) * 0.4, skirt = exp(-h / 3.4) * exp(-x * x * 0.62) * (0.25 + 1.1 * puff) * smoothstep(2.5, 1.7, abs(x));
-  float a = (tube * 1.75 * pow(1.0 - v, 1.25) * smoothstep(0.0, 0.02, v + 0.006) + skirt * 1.1) * uFoot.w * behind(vZ, 3.0) * smoothstep(1.0, 8.0, vZ); if (a < 0.002) discard;
+  float a = (tube * 1.75 * pow(max(1.0 - v, 0.0), 1.25) * smoothstep(0.0, 0.02, v + 0.006) + skirt * 1.1) * uFoot.w * behind(vZ, 3.0) * smoothstep(1.0, 8.0, vZ); if (a < 0.002) discard;
   float c = dot(normalize(vW - cameraPosition), uSunD), g = 0.55, hg = (1.0 - g * g) / pow(1.0 + g * g - 2.0 * g * c, 1.5); a = 1.0 - exp(-a);
   gl_FragColor = vec4(uTone * (uSunC * (0.11 + 0.075 * hg) * (0.82 + 0.36 * puff) + uAmbC) * a, a);
 }`;

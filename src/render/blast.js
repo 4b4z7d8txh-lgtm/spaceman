@@ -19,7 +19,7 @@ float noise(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * 
 void main() {
   float r = vP.z, sh = vP.w, t = uTime * uSpeed; vec2 d = vP.xy;
   float n = noise(vec3(d * 8.0 + sh * 5.0, r * 0.07 - t * 0.07)) * 0.50 + noise(vec3(d * 24.0 + sh * 9.0, r * 0.13 - t * 0.13)) * 0.32 + noise(vec3(d * 60.0, r * 0.30 - t * 0.30)) * 0.18;
-  float body = smoothstep(0.24, 0.80, n), fall = smoothstep(0.7, 3.4, r) * pow(1.0 - smoothstep(0.10, 1.0, r / uReach), 1.6);
+  float body = smoothstep(0.24, 0.80, n), fall = smoothstep(0.7, 3.4, r) * pow(smoothstep(1.0, 0.10, r / uReach), 1.6);
   vec3 V = normalize(cameraPosition - vW); float a = 1.0 - exp(-uK * body * fall * (1.0 - 0.55 * sh) * 0.16 / max(abs(V.y), 0.07));
   if (uSoftZ > 0.5) { float z0 = texture2D(tDepth, gl_FragCoord.xy / uRes).r, z = uNF.x * uNF.y / (uNF.y - z0 * (uNF.y - uNF.x)); a *= smoothstep(0.0, 0.6, z - vZ); }
   a *= smoothstep(0.3, 2.5, vZ); if (a < 0.004) discard;

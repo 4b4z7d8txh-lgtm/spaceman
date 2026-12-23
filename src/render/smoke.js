@@ -87,8 +87,9 @@ export class Smoke {
       uFloor: { value: -1e6 },
       uSoft: { value: 0.4 },
       uDensity: { value: 1 },
-      uShadowTop: { value: -1e9 },
-      uShadowSoft: { value: 1 },
+      // No shadow from the horizon: far below everything, but not so far that both edges round to one number.
+      uShadowTop: { value: -1e6 },
+      uShadowSoft: { value: 100 },
       uSoftZ: { value: 0 },
       ...(depth || {
         tDepth: { value: null },

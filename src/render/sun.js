@@ -31,7 +31,7 @@ vec4 spots(vec3 n) { // umbra, penumbra, faculae, active-region glow
   return vec4(u, p, fac, act);
 }
 void main() {
-  vec3 n = normalize(vP); vec3 v = normalize(uCam - n); float mu = max(dot(n, v), 0.0);
+  vec3 n = normalize(vP); vec3 v = normalize(uCam - n); float mu = clamp(dot(n, v), 0.0, 1.0);
   float rot = uTime * 0.004 * (1.0 - 0.2 * n.y * n.y); float cr = cos(rot), sr = sin(rot);
   vec3 q = vec3(cr * n.x + sr * n.z, n.y, -sr * n.x + cr * n.z);
   vec4 sp = spots(q);
@@ -68,7 +68,7 @@ float arc(vec2 p, float ang, float h, float w, float th) { // one magnetic loop 
   float c = cos(ang), s = sin(ang); vec2 q = vec2(c * p.x + s * p.y, -s * p.x + c * p.y);
   q.x -= 1.0; q.y /= w; q.x /= h; float r = length(vec2(max(q.x, 0.0), q.y));
   float n = vnoise(vec2(atan(q.x, q.y) * 5.0 + uTime * 0.25, ang * 9.0));
-  return exp(-pow((r - 1.0) / th, 2.0)) * step(-0.05, q.x) * (0.45 + 0.9 * n);
+  float d = (r - 1.0) / th; return exp(-d * d) * step(-0.05, q.x) * (0.45 + 0.9 * n);
 }
 void main() {
   vec2 p = vQ * uScale; float r = length(p); float a = atan(p.y, p.x);

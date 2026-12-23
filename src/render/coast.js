@@ -58,13 +58,13 @@ void main() {
   float apron = smoothstep(118.0, 112.0, r + (n1 - 0.5) * 10.0); alb = mix(alb, conc, apron);
   float rd = roadDist(p); alb = mix(alb, vec3(0.19, 0.18, 0.165) * (0.8 + 0.4 * n2), smoothstep(11.0, 9.5, rd));
   // Road lamps every 60 m.
-  float along = p.x < -46.0 && abs(p.y) < 40.0 ? p.x : p.y; float lamp = exp(-pow((fract(along / 60.0) - 0.5) * 5.4, 2.0)) * exp(-rd * rd * 0.0035) * smoothstep(60.0, 90.0, r) * exp(-r * 0.0007) * smoothstep(0.38, 0.58, vnoise(vec2(along * 0.0024, 7.0)) + step(r, 420.0));
+  float along = p.x < -46.0 && abs(p.y) < 40.0 ? p.x : p.y; float gap = (fract(along / 60.0) - 0.5) * 5.4, lamp = exp(-gap * gap) * exp(-rd * rd * 0.0035) * smoothstep(60.0, 90.0, r) * exp(-r * 0.0007) * smoothstep(0.38, 0.58, vnoise(vec2(along * 0.0024, 7.0)) + step(r, 420.0));
   E += vec3(1.0, 0.72, 0.42) * lamp * 1.6;
   vec3 col = alb * E * 0.3183;
   float steep = smoothstep(0.2, 0.8, v.y) * smoothstep(500.0, 2200.0, dist);
   if (water > 0.01) {
     float rough; vec2 g = waves(p, dist, rough); vec3 n = normalize(vec3(-g.x, 1.0, -g.y));
-    vec3 rf = reflect(-v, n); rf.y = abs(rf.y) + 0.004; float cosv = max(dot(n, v), 0.0);
+    vec3 rf = reflect(-v, n); rf.y = abs(rf.y) + 0.004; float cosv = clamp(dot(n, v), 0.0, 1.0);
     float F = 0.02 + 0.98 * pow(1.0 - cosv, 5.0); F = mix(F, 0.62, smoothstep(1200.0, 9000.0, dist) * 0.45 * smoothstep(0.30, 0.02, v.y));
     rf = normalize(rf + vec3(0.0, rough * 0.035, 0.0)); vec3 sky = textureLod(tSky, rf, 1.4 + min(rough, 2.0)).rgb;
     if (uHasMirror > 0.5) {

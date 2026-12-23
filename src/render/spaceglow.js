@@ -87,11 +87,11 @@ function auroraMesh(o, shared) {
         float big = smoothstep(0.30, 0.72, vnoise3(vec3(ring * 2.3, s + uTime * 0.012)) * 0.65 + vnoise3(vec3(ring * 6.1, s * 2.0 - uTime * 0.02)) * 0.45);
         vec3 col; float k;
         if (vI.x > 0.5) { float q = abs(v - 0.5) * 2.0; float bend = (vnoise3(vec3(ring * 5.0, 3.0 + uTime * 0.015)) - 0.5) * 9.0 + (vnoise3(vec3(ring * 22.0, 8.0)) - 0.5) * 2.2, fil = vnoise(vec2(a * 13.0 + s, v * 15.0 + bend)), fil2 = vnoise(vec2(a * 31.0 - s, v * 34.0 + bend * 2.0));
-          k = exp(-q * q * 4.2) * (0.10 + 0.90 * big) * mix(0.10 + 0.75 * pow(1.0 - abs(fil * 2.0 - 1.0), 5.0) + 0.40 * pow(1.0 - abs(fil2 * 2.0 - 1.0), 6.0), pow(fbm(n.xz * 9.0 + n.y * 7.0 + uTime * 0.01), 2.0) * 1.9, uSoft) * (0.6 + 0.7 * vnoise(vec2(a * 160.0, uTime * 0.2))) * 0.42; col = uBase; }
+          k = exp(-q * q * 4.2) * (0.10 + 0.90 * big) * mix(0.10 + 0.75 * pow(max(1.0 - abs(fil * 2.0 - 1.0), 0.0), 5.0) + 0.40 * pow(max(1.0 - abs(fil2 * 2.0 - 1.0), 0.0), 6.0), pow(fbm(n.xz * 9.0 + n.y * 7.0 + uTime * 0.01), 2.0) * 1.9, uSoft) * (0.6 + 0.7 * vnoise(vec2(a * 160.0, uTime * 0.2))) * 0.42; col = uBase; }
         else {
           float rays = 0.35 + 0.65 * vnoise(vec2(a * 210.0 + s * 9.0 + uTime * 0.25, v * 0.6 + s)) + 0.45 * vnoise(vec2(a * 620.0 - uTime * 0.4, s));
           float fade = smoothstep(0.0, 0.05, v) * exp(-v * 3.1); k = fade * rays * big; col = mix(uBase, uTop, smoothstep(0.10, 0.75, v)) ;
-          vec3 d = normalize(vP - uCam); k *= 0.55 + 0.9 * pow(1.0 - abs(dot(d, n)), 2.0);       // edge-on curtains stack up
+          float side = 1.0 - abs(dot(normalize(vP - uCam), n)); k *= 0.55 + 0.9 * side * side;       // edge-on curtains stack up
         }
         gl_FragColor = vec4(col * k * night * uGain, 0.0);
       }`

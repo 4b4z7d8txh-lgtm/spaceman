@@ -522,7 +522,7 @@ export default class LaunchScene {
     const su = this.smoke.u;
     su.uSunDir.value.copy(this.sunDir);
     su.uSunCol.value.setRGB(cr * 2.6, cg * 2.6, cb * 2.6).multiplyScalar(this.frame === 'pad' ? 1 : lit);
-    su.uShadowTop.value = this.frame === 'pad' ? 11500 : -1e9;
+    su.uShadowTop.value = this.frame === 'pad' ? 11500 : -1e6;
     su.uShadowSoft.value = 1600;
     const near = 1 - ss(150, 900, this.cam.position.y);
     su.uSkyCol.value.setRGB(0.1 + 0.2 * near, 0.115 + 0.17 * near, 0.16 + 0.12 * near);

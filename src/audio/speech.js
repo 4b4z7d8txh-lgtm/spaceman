@@ -79,7 +79,7 @@ class Speech extends Emitter {
           this.emit('end', id);
         }
       };
-      this.current = u;
+      this.current = u; // held on to, or Chrome may drop the line and never report its end
       this.synth.speak(u);
     };
     next();

@@ -3,7 +3,7 @@ import { h, iconButton, clear } from './dom.js';
 import { bus } from '../app/events.js';
 import { save } from '../app/store.js';
 import { settings, zoom } from '../app/settings.js';
-import { data, collected } from '../app/data.js';
+import { collected } from '../app/data.js';
 
 const BEARINGS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 /** Read-outs hover around zero, where rounding would show -0. */
@@ -538,5 +538,3 @@ export class Hud {
     this.el.remove();
   }
 }
-
-export const worldAccent = (id) => data.worlds[id]?.accent || '#9dbbd8';

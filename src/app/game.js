@@ -118,14 +118,6 @@ export class Game {
     return this.toOrbit(this.where, { from: 'surface', to: world });
   }
 
-  relaunch() {
-    return this.app.director.go(
-      'launch',
-      { begin: true },
-      { title: 'Launch pad', note: 'Dusk on the coast. The rocket is fuelled and ready.' }
-    );
-  }
-
   arrived(world, kind) {
     return markVisited(world, kind);
   }

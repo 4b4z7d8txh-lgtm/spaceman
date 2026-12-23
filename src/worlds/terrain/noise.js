@@ -27,7 +27,7 @@ export const smooth = (a, b, x) => {
 export const mix = (a, b, t) => a + (b - a) * t;
 export const clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x);
 /** Smooth maximum and minimum with blend width k. */
-export const smax = (a, b, k) => {
+const smax = (a, b, k) => {
   const h = Math.max(k - Math.abs(a - b), 0) / k;
   return Math.max(a, b) + h * h * k * 0.25;
 };

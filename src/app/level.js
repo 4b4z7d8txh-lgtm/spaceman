@@ -6,8 +6,6 @@ import { settings } from './settings.js';
 import { save, persist } from './store.js';
 import { bus } from './events.js';
 
-export const LEVELS = ['explorer', 'scientist'];
-
 export function defaultLevel() {
   if (settings.level !== 'auto') return settings.level;
   return save.auto >= 3 ? 'scientist' : 'explorer';

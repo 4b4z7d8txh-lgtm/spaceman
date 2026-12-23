@@ -48,7 +48,6 @@ export class Walker {
     this.solids = [];
     this.grounded = true;
     this.jet = 0;
-    this.jetT = 0;
     this.airT = 0;
     this.crouch = 0;
     this.reach = 0;
@@ -226,7 +225,6 @@ export class Walker {
       this.airT += dt;
       if (space && this.airT > 0.26) {
         jet = 1;
-        this.jetted = true;
         v.y = Math.min(v.y + (3.2 + 1.2 * ss(30, 0, this.above)) * dt, 3.6 * ss(46, 26, this.above));
       } else v.y -= (this.gEff + (down ? 3.5 : 0)) * dt;
       p.y += v.y * dt;

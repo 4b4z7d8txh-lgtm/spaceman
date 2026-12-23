@@ -2,7 +2,7 @@
 // machine that is still too slow at the smallest picture gets a lighter preset.
 import { settings } from './settings.js';
 
-export const TIERS = {
+const TIERS = {
   low: {
     name: 'low',
     dpr: 1,

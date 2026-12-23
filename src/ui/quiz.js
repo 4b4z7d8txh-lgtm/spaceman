@@ -15,7 +15,7 @@ const shuffle = (a) => {
   }
   return b;
 };
-export const passMark = (n) => Math.ceil(n * 0.6);
+const passMark = (n) => Math.ceil(n * 0.6);
 
 export function showQuiz(app, world) {
   const { ui, audio, game } = app,

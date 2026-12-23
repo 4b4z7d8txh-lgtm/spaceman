@@ -22,7 +22,6 @@ export class Pad {
       win: MAT.lampWarm(5),
       beacon: MAT.lampRed(16)
     };
-    this.mats = M;
     const k = new Kit();
     // Mound: two sloped halves either side of the trench, which runs east to west.
     const mound = (s) => {

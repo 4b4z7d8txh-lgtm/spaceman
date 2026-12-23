@@ -33,7 +33,6 @@ uniform vec3 uCam, uSun; uniform float uTime, uSunE, uRelief, uLunar, uGas, uHas
 uniform vec3 uTint, uAvg, uLimb; uniform sampler2D tMap, tNormal, tClouds, tNight, tWater;
 uniform vec4 uShine;        // direction to a bright neighbour (parent planet) and its strength
 uniform vec3 uShineCol;
-uniform vec4 uEclipse;      // neighbour position (radii) and radius, for eclipse shadows
 uniform float uAlt, uAltGain; uniform sampler2D tAlt;   // a second map from an instrument that sees through cloud or haze
 varying vec3 vP;
 #ifdef SHAPE
@@ -113,10 +112,6 @@ void main() {
   if (uHasRing > 0.5) {
     float t = -n0.y / l.y;
     if (t > 0.0) { vec3 q = n0 + l * t; float a = ringAt(length(q.xz)).a; shadow *= mix(1.0, exp(-2.6 * a / max(0.25, abs(l.y) + 0.12)), 0.93); }
-  }
-  if (uEclipse.w > 0.0) {
-    vec3 c = uEclipse.xyz - n0; float along = dot(c, l);
-    if (along > 0.0) { float d = length(c - l * along); shadow *= smoothstep(uEclipse.w * 0.94, uEclipse.w * 1.06, d); }
   }
 
   // Diffuse: Lambert for ice, haze and air; Lommel-Seeliger for airless dust, which has no limb darkening.
@@ -258,7 +253,6 @@ export class Planet {
     this.spin = new THREE.Group(); // axial tilt is applied to object, rotation to spin
     this.object.add(this.spin);
     this.textures = [];
-    this.loaded = false;
     const oblate = look.oblate || 1;
     const geo = new THREE.SphereGeometry(1, segments, Math.round(segments / 2));
     const u = {
@@ -290,7 +284,6 @@ export class Planet {
       tWater: { value: null },
       uShine: { value: new THREE.Vector4(0, 1, 0, 0) },
       uShineCol: { value: new THREE.Color(1, 1, 1) },
-      uEclipse: { value: new THREE.Vector4(0, 0, 0, 0) },
       tRing: { value: null },
       uRingR: { value: new THREE.Vector2(...(look.ring?.range || [1.2, 2.3])) },
       uHasRing: { value: 0 },
@@ -431,7 +424,6 @@ export class Planet {
       );
     this.loading = Promise.all(want).then(() => {
       this.u.uDetail.value = this.look.detail === false ? 0 : detail;
-      this.loaded = true;
     });
     return this.loading;
   }
@@ -470,17 +462,6 @@ export class Planet {
     _v.copy(dirWorld).transformDirection(_inv);
     this.u.uShine.value.set(_v.x, _v.y, _v.z, strength);
     if (color) this.u.uShineCol.value.setRGB(...color);
-  }
-
-  setEclipser(posWorld, radiusWorld) {
-    if (!posWorld) {
-      this.u.uEclipse.value.w = 0;
-      return;
-    }
-    _inv.copy(this.mesh.matrixWorld).invert();
-    _v.copy(posWorld).applyMatrix4(_inv);
-    const s = this.object.getWorldScale(new THREE.Vector3()).x;
-    this.u.uEclipse.value.set(_v.x, _v.y, _v.z, radiusWorld / s);
   }
 
   /** Unit vector in body space for a latitude and east longitude in degrees. */

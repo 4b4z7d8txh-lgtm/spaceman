@@ -78,8 +78,9 @@ Scientist texts or passed Scientist quizzes. It never asks for an age.
   exposure, AgX tone curve, visor, light grain.
 - **Soft pass.** Smoke, plumes, dust and mist are drawn at reduced resolution against the scene's depth, then blended
   back. This keeps large, overlapping sprites cheap.
-- **Planets.** One shader per world with colour, normal, cloud, night and ring maps, an analytic atmosphere, and shadows
-  of rings and moons. Venus and Titan have a second map for the radar and infrared views.
+- **Planets.** One shader per world with colour, normal, cloud, night and ring maps, an analytic atmosphere, and the
+  shadows that a planet and its rings cast on each other. Venus and Titan have a second map for the radar and infrared
+  views. Moons cast no shadows on planets: they are drawn so much larger than life that the shadows would look wrong.
 - **Terrain.** A worker builds three nested height tiles per site (2 m, 6 m and 16 to 64 m per sample), then bakes
   slopes, sky visibility and long Sun shadows into textures. Patches of a grid follow the camera and drop with the true
   curvature of the world. Close up, a repeating micro tile adds relief down to a few centimetres. Three sites start from

@@ -1,6 +1,6 @@
 // The screen itself: filling it, where the browser offers that (iPhones do not), and keeping it on.
 const shown = (mode) => matchMedia(`(display-mode: ${mode})`).matches;
-export const filled = () => !!document.fullscreenElement;
+const filled = () => !!document.fullscreenElement;
 export const canFill = () => !!document.fullscreenEnabled && (filled() || !shown('fullscreen'));
 /** The other way to lose the browser bars: a page opened from the Home Screen has none. */
 export const canPin = () => !document.fullscreenEnabled && window.top === window && shown('browser');

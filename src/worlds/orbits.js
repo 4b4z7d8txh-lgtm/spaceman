@@ -91,7 +91,7 @@ export function helio(id, date = new Date()) {
 }
 
 export const D0 = 1300; // display distance of 1 AU
-export const EARTH_KM = 6371;
+const EARTH_KM = 6371;
 /** Drawn radius: the square root of the true size compared with Earth. */
 export const drawRadius = (id) => Math.sqrt(data.worlds[id].facts.radius / EARTH_KM);
 /** Drawn distance of a moon in its planet's drawn radii. */
@@ -116,7 +116,7 @@ const FACE = { moon: 22, phobos: -40, deimos: 93, io: 51, enceladus: 0, miranda:
 const SUN_LAT = { titania: -24, miranda: -26 };
 
 /** Quaternion that stands a body on its real axis. */
-export function poleQuaternion(id) {
+function poleQuaternion(id) {
   return new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), poleVector(id));
 }
 

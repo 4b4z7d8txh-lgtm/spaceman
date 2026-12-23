@@ -136,9 +136,8 @@ const X = new THREE.Vector3(1, 0, 0),
   UP = new THREE.Vector3(0, 1, 0);
 
 export default class LaunchScene {
-  constructor(app, params = {}) {
+  constructor(app) {
     this.app = app;
-    this.params = params;
     this.phase = 'idle'; // idle -> count -> fly -> orbit -> done
     this.T = -11;
     this.t = 0;
@@ -340,7 +339,6 @@ export default class LaunchScene {
     );
     app.audio.mood('launch');
     app.audio.wind(0.25, 'sea');
-    if (this.params.begin) this.begin();
   }
 
   /** Title screen hands over: start the count. */
@@ -440,7 +438,7 @@ export default class LaunchScene {
     }
     const T = this.phase === 'idle' ? -30 : this.T;
     const h = (this.h = curve(1, T)),
-      dr = (this.dr = curve(2, T)),
+      dr = curve(2, T),
       pitch = (curve(3, T) * Math.PI) / 180;
     // Rebase at a cut: from here on the rocket stays at the origin and the Earth moves.
     if (this.frame === 'pad' && T > 36) this._rebase();

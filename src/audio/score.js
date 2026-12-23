@@ -52,7 +52,7 @@ const CH = {
   ]
 };
 
-export const MOODS = {
+const MOODS = {
   title: { root: 98, ch: 'hope', len: 15, bright: 850, bell: 0.25, sub: 0.5 },
   launch: { root: 73.4, ch: 'tense', len: 9, bright: 620, bell: 0, sub: 1, beat: 1 },
   orbit: { root: 98, ch: 'wonder', len: 14, bright: 1250, bell: 0.55, sub: 0.6 },
@@ -85,7 +85,7 @@ export class Score {
     this.next = 0;
     this.i = 0;
     this.group = null;
-    this.timer = setInterval(() => this._tick(), 400);
+    setInterval(() => this._tick(), 400);
   }
 
   play(name) {

@@ -268,7 +268,6 @@ export class Flight {
     this.phase = 'settle';
     this.t = 0;
     this.h = 0;
-    this.hit = Math.min(3, -this.vh);
     this.vh = 0;
     const off = Math.hypot(this.p.x, this.p.z);
     this.v.set(0, 0, 0);

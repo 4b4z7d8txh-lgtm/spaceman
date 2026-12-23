@@ -5,8 +5,8 @@ import { Kit, canvas, canvasTexture, normalCanvas, seeded, grime, disposeTree } 
 import { MAT } from './materials.js';
 import { Ship, patchCanvas } from './ship.js';
 
-export const R = 2.6;
-export const S1_H = 40,
+const R = 2.6;
+const S1_H = 40,
   INTER = 5.2,
   S2_H = 11.5;
 const S1_BASE = 2.2; // engine section below the tanks
@@ -290,9 +290,7 @@ export class Rocket {
     o.add(this.les);
     this.height = yT + 8.6;
     this.y2 = y2;
-    this.yA = yA;
     this.hatchY = this.shipY + 2.3 + 3.1 + 0.12 + 0.86;
-    this.mats = M;
   }
 
   openPanels(t) {

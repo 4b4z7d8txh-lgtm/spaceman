@@ -20,7 +20,7 @@ export function h(spec, attrs = null, ...kids) {
   return el;
 }
 
-export function add(el, kids) {
+function add(el, kids) {
   for (const k of kids.flat(Infinity)) if (k != null && k !== false) el.append(k instanceof Node ? k : String(k));
   return el;
 }

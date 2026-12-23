@@ -18,7 +18,7 @@ export function preload(card) {
 }
 
 /** Build the two-sided card element. */
-export function cardElement(card, { audio, flipped = false } = {}) {
+function cardElement(card, { audio, flipped = false } = {}) {
   const w = data.worlds[card.world];
   let level = cardLevel(card.id);
   const text = h('p.body'),

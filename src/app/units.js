@@ -78,7 +78,7 @@ const WORDS = {
   psi: ['pound per square inch', 'pounds per square inch']
 };
 
-export const imperial = () => settings.units === 'imperial';
+const imperial = () => settings.units === 'imperial';
 
 function sigFigs(s) {
   const digits = s.replace(/[^\d.]/g, '').replace(/^0*\.?0*/, '');
@@ -101,7 +101,7 @@ function roundSig(n, sig) {
 }
 
 /** Convert a metric quantity written as text. Returns { num, unit } in the active system. */
-export function convert(numText, unit) {
+function convert(numText, unit) {
   const value = parseFloat(numText.replace(/,/g, '').replace(/−/g, '-'));
   const rule = TABLE[unit];
   if (!imperial() || !rule) return { num: numText.replace(/-/g, '−'), unit, value };
@@ -132,7 +132,7 @@ function scaled(numText, scale, unit, mode) {
 }
 
 /** mode: 'short' (km), 'long' (kilometres) or 'speech'. */
-export function quantity(numText, unit, mode = 'short') {
+function quantity(numText, unit, mode = 'short') {
   const big = /^(thousand|million|billion)\s+(\S+)$/.exec(unit);
   if (big) return scaled(numText, big[1], big[2], mode);
   const q = convert(numText, unit);

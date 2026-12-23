@@ -54,8 +54,6 @@ void main() {
   gl_FragColor = vec4(col * al, al);
 }`;
 
-const V = new THREE.Vector3();
-
 export class Smoke {
   /** depth: the pipeline's shared depth uniforms, so smoke meets solid things softly. */
   constructor(max = 800, depth = null) {
@@ -321,8 +319,3 @@ export class Grains {
 }
 
 export const rand = (a, b) => a + Math.random() * (b - a);
-export const onDisc = (r, out = V) => {
-  const a = Math.random() * 6.2832,
-    q = Math.sqrt(Math.random()) * r;
-  return out.set(Math.cos(a) * q, 0, Math.sin(a) * q);
-};

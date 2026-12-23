@@ -288,7 +288,6 @@ export class Ship {
     this.engine = new THREE.Object3D();
     this.engine.position.set(0, y0 - 1.5, 0);
     o.add(this.engine);
-    this.hatch = new THREE.Vector3(0, 0, SM_R + 1.7);
     this.top = c0 + 3.45;
     this.lampMat = new THREE.MeshBasicMaterial({ color: 0x000000 });
     this.lamps = [];
@@ -302,7 +301,6 @@ export class Ship {
     this.setLegs(1);
     this.setWings(0);
     this.setFins(0);
-    this.mats = M;
   }
 
   _legs(M) {
@@ -352,7 +350,6 @@ export class Ship {
 
   /** 0 = folded up along the hull, 1 = deployed. */
   setLegs(t) {
-    this.legT = t;
     const e = t * t * (3 - 2 * t);
     for (const l of this.legs) {
       // Deployed angle puts the footpad exactly on the ground plane.
@@ -416,7 +413,6 @@ export class Ship {
 
   /** 0 = stowed against the hull, 1 = fully open. */
   setWings(t) {
-    this.wingT = t;
     for (const w of this.wings) {
       const e = t * t * (3 - 2 * t);
       w.hinges.forEach((h, i) => {
@@ -515,7 +511,6 @@ export class Ship {
 
   /** 0 = folded flat against the hull, 1 = spread for flight. */
   setFins(t) {
-    this.finT = t;
     const e = t * t * (3 - 2 * t);
     for (const f of this.fins) {
       f.hinge.rotation.y = f.s * (1 - e) * -1.75;

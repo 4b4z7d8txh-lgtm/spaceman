@@ -1,0 +1,121 @@
+/*
+ * High contrast, as in Windows: the browser replaces every colour and takes gradients and shadows away. Whatever only
+ * those would tell gets a system colour here: what is chosen, what is on, how full a bar is, where the keyboard is.
+ */
+@media (forced-colors: active) {
+  .btn,
+  .actions .btn,
+  .iconbtn,
+  .tbtn {
+    border: 1px solid ButtonText;
+    background: ButtonFace;
+  }
+  .panel {
+    border: 1px solid CanvasText;
+  }
+  :focus-visible,
+  .seg input:focus-visible + span,
+  .search:focus-within {
+    outline: 3px solid Highlight;
+  }
+  .lv input:focus-visible + span {
+    outline: 3px solid Highlight;
+    outline-offset: -4px;
+  }
+
+  .seg input:checked + span,
+  .lv input:checked + span,
+  .tabs button[aria-selected='true'],
+  .worlds button[aria-pressed='true'],
+  .systems .world[aria-pressed='true'] .name,
+  .sunlimb[aria-pressed='true'] .name,
+  .iconbtn[aria-pressed='true'],
+  .btn[aria-pressed='true'],
+  .tbtn.down {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+  .lv input:checked:focus-visible + span {
+    outline-color: HighlightText;
+  }
+  .worlds button[aria-pressed='true'] small {
+    color: inherit;
+  }
+
+  .levels input {
+    background: Canvas;
+  }
+  .levels input::before,
+  .toggle input::before {
+    background: ButtonText;
+  }
+  .toggle input:checked {
+    border-color: Highlight;
+    background: Highlight;
+  }
+  .toggle input:checked::before {
+    background: HighlightText;
+  }
+  .slider input {
+    forced-color-adjust: none;
+    --ink: Highlight;
+    --line-2: ButtonText;
+  }
+
+  .meter,
+  .loader .bar {
+    height: 6px;
+    border: 1px solid ButtonText;
+    background: Canvas;
+  }
+  .dots i {
+    background: GrayText;
+  }
+  .meter i,
+  .loader .bar i,
+  .dots i.on,
+  .dots i.now {
+    background: Highlight;
+  }
+  .strip li[aria-current] {
+    border-color: Highlight;
+  }
+
+  .opt:disabled {
+    opacity: 1;
+  }
+  .opt.right {
+    border: 3px solid Highlight;
+  }
+  .opt.wrong {
+    border: 3px dashed ButtonText;
+  }
+
+  /* The Sun on the map is drawn, not a picture. */
+  .sunlimb::before {
+    forced-color-adjust: none;
+  }
+}
+
+/* "Increase contrast" on Macs, iPhones and iPads: brighter small print and lines, and nothing shines through a panel. */
+@media (prefers-contrast: more) and (forced-colors: none) {
+  :root {
+    --ink: #fff;
+    --ink-2: #e4dfd6;
+    --ink-3: #cfcac1;
+    --line: rgba(236, 232, 225, 0.4);
+    --line-2: rgba(236, 232, 225, 0.65);
+    --glass: #090a0c;
+  }
+  .captions p,
+  .tele,
+  .btn {
+    background: #08090b;
+  }
+  .meter,
+  .slider input {
+    --line-2: rgba(236, 232, 225, 0.3); /* an empty bar must not look full */
+  }
+}

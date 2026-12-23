@@ -1,7 +1,6 @@
 // Pause menu.
 import { h, icon } from './dom.js';
-import { data } from '../app/data.js';
-import { save } from '../app/store.js';
+import { data, collected } from '../app/data.js';
 import { pick } from '../app/level.js';
 import { render } from '../app/units.js';
 
@@ -9,7 +8,7 @@ export function showPause(app) {
   const { ui, game, director, audio } = app;
   const scene = director.name,
     w = data.worlds[game.where],
-    n = Object.keys(save.cards).length;
+    n = collected();
   let entry;
   const item = (ic, label, fn, note) =>
     h('li', null, h('button', { type: 'button', onclick: fn }, icon(ic), h('span', label), note ? h('small', note) : null));

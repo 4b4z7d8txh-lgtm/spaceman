@@ -2,7 +2,7 @@
 import { h, iconButton, icon } from './dom.js';
 import { settings, setSetting } from '../app/settings.js';
 import { save, persist } from '../app/store.js';
-import { data } from '../app/data.js';
+import { data, collected } from '../app/data.js';
 import { bus } from '../app/events.js';
 
 const LEVELS = [
@@ -16,7 +16,7 @@ export async function showTitle(app, game) {
   game.titleUp = true;
   const back = save.launched,
     last = data.worlds[save.last] ? save.last : 'earth';
-  const got = Object.keys(save.cards).length;
+  const got = collected();
   const status = h('p.wait', { role: 'status' }, 'Preparing the launch pad');
   const go = h(
     'button.btn.primary.go',
@@ -73,12 +73,7 @@ export async function showTitle(app, game) {
         go,
         again,
         back && got
-          ? h(
-              'button.btn.quiet',
-              { type: 'button', onclick: () => game.openAlbum() },
-              icon('album'),
-              `${got} of ${data.total} cards`
-            )
+          ? h('button.btn', { type: 'button', onclick: () => game.openAlbum() }, icon('album'), `${got} of ${data.total} cards`)
           : null
       ),
       status

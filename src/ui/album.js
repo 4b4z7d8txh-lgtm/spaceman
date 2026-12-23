@@ -1,8 +1,8 @@
 // Collection album: every card by world, with progress, filters and search.
 import { h, icon, clear } from './dom.js';
 import { panel } from './shell.js';
-import { data } from '../app/data.js';
-import { hasCard, save } from '../app/store.js';
+import { data, collected } from '../app/data.js';
+import { hasCard } from '../app/store.js';
 import { render } from '../app/units.js';
 import { imageOf, RARITY, showCard } from './card.js';
 
@@ -11,7 +11,7 @@ export function showAlbum(app, { world = null } = {}) {
   let entry;
   const st = { world: world || 'all', cat: 'all', rarity: 'all', have: 'all', q: '' };
   const total = data.total,
-    got = Object.keys(save.cards).filter((id) => data.cards[id]).length;
+    got = collected();
   const grid = h('div.albumgrid'),
     status = h('p.sr', { role: 'status' });
   const select = (label, key, opts) =>

@@ -47,7 +47,8 @@ npm run preview
 | Map, cards, log | M, B, L | Top right |
 | Telemetry, sound, pause | T, N, Esc | Pause menu |
 
-A gamepad works too. The full list is in the game under Pause, Controls and help.
+A gamepad works for walking and flying. Menus need a keyboard, a mouse or touch. The full list is in the game under
+Pause, Controls and help.
 
 ## What is in it
 

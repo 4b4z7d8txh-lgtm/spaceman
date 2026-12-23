@@ -5,7 +5,7 @@ import { save, persist, hasCard, collectCard, markVisited } from './store.js';
 import { settings, setSetting } from './settings.js';
 import { render } from './units.js';
 import { pick } from './level.js';
-import { data, indexData } from './data.js';
+import { data, indexData, collected } from './data.js';
 import { showTitle } from '../ui/title.js';
 
 // Menus are separate files, fetched after the title screen is up.
@@ -127,7 +127,7 @@ export class Game {
         this.app.ui.toast(`Every ${data.worlds[world].name} card found.`);
         this.app.audio.play('done');
       }, 900);
-    if (Object.keys(save.cards).filter((id) => data.cards[id]).length === data.total) this._finale();
+    if (collected() === data.total) this._finale();
   }
 
   /** The album is full. Say so once the last card has been read. */

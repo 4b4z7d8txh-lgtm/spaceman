@@ -11,7 +11,7 @@ import { SpaceGlow, GLOWS } from '../render/spaceglow.js';
 import { Ship } from '../models/ship.js';
 import { LOOKS } from '../worlds/looks.js';
 import { layout, realDistance, D0 } from '../worlds/orbits.js';
-import { data, moonsOf } from '../app/data.js';
+import { data, moonsOf, collected } from '../app/data.js';
 import { save, hasCard } from '../app/store.js';
 import { bus } from '../app/events.js';
 import { fmt, render } from '../app/units.js';
@@ -343,7 +343,7 @@ export default class SpaceScene {
         icon: 'pulse',
         text: 'Some discoveries are hidden. Press F to send out a survey pulse.',
         touch: 'Some discoveries are hidden. Tap Survey to send out a pulse.',
-        when: () => this.mode === 'orbit' && Object.keys(save.cards).length > 0 && this.points.some((p) => !p.seen),
+        when: () => this.mode === 'orbit' && collected() > 0 && this.points.some((p) => !p.seen),
         done: () => this._pulsed
       },
       {
@@ -351,7 +351,7 @@ export default class SpaceScene {
         icon: 'map',
         text: 'Open the map to choose your next world. Press M or use the button, top right.',
         touch: 'Open the map to choose your next world. The button is at the top right.',
-        when: () => this.mode === 'orbit' && Object.keys(save.cards).length > 0,
+        when: () => this.mode === 'orbit' && collected() > 0,
         done: () => !!save.tutorial['map.open']
       }
     ]);
@@ -614,7 +614,18 @@ export default class SpaceScene {
     this.app.ui.hideTitle();
     const e = this.drawn.get(this.focus);
     if (e) {
-      this.target = { pos: this._bodyPoint(e, Planet.direction(site.lat, site.lon), 1, V()), find: {} };
+      const b = this.sys[this.focus],
+        up = this._bodyPoint(e, Planet.direction(site.lat, site.lon), 1, V()).sub(b.pos).normalize(),
+        sun = V().copy(b.pos).negate().normalize(),
+        off = up.angleTo(sun),
+        most = 1.05;
+      // Where it is night at the site right now, dive over the sunlit side: the landing itself waits for daylight.
+      if (off > most) {
+        const s = Math.sin(off);
+        if (s < 0.01) up.copy(sun);
+        else up.multiplyScalar(Math.sin(most) / s).addScaledVector(sun, Math.sin(off - most) / s);
+      }
+      this.target = { pos: up.multiplyScalar(b.radius).add(b.pos), find: {} };
       const a = this._angles(this.target);
       this.gYaw = this.yaw + Math.atan2(Math.sin(a.gYaw - this.yaw), Math.cos(a.gYaw - this.yaw));
       this.gPitch = a.gPitch;

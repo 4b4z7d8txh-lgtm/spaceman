@@ -1,9 +1,13 @@
 /* Fact cards */
+/* The card takes the height that the title and the buttons leave over. */
 .cardbox {
-  display: grid;
-  justify-items: center;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   gap: 0.9rem;
-  max-height: 100%;
+  height: 100%;
 }
 .newcard {
   font: 600 1.2rem/1.2 var(--display);
@@ -11,11 +15,17 @@
 }
 .cardstage {
   perspective: 1600px;
+  flex: 0 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
 }
 .card {
   --w: min(27rem, calc(100vw - 28px));
   width: var(--w);
-  height: min(calc(var(--w) * 1.42), calc(100vh - 150px), 39rem);
+  height: min(calc(var(--w) * 1.42), 39rem);
+  flex: 0 1 auto;
+  min-height: 0;
   position: relative;
 }
 .card .inner {
@@ -316,6 +326,7 @@
   align-items: center;
   gap: 0.5rem;
   flex: 1 1 11rem;
+  min-width: 0;
   border: 1px solid var(--line-2);
   border-radius: var(--r);
   padding: 0 0.75rem;
@@ -329,6 +340,7 @@
   background: none;
   border: 0;
   flex: 1;
+  width: 100%;
   min-width: 0;
   min-height: 40px;
   outline: none !important;
@@ -1043,7 +1055,7 @@
   }
   .card {
     --w: min(46rem, calc(100vw - 28px));
-    height: min(26rem, calc(100vh - 118px));
+    height: 26rem;
   }
   .face.front {
     display: grid;
@@ -1104,12 +1116,21 @@
   }
   .search {
     flex: 1 1 9rem;
-    min-width: 0;
+  }
+  .sel {
+    flex: 0 1 8.3rem;
   }
   .sel select {
+    width: 100%;
     padding-left: 0.65rem;
-    max-width: 8.3rem;
     text-overflow: ellipsis;
+  }
+}
+@media (max-height: 460px) and (min-width: 600px) {
+  .newcard {
+    position: absolute;
+    left: 0.3rem;
+    bottom: 0.8rem;
   }
 }
 @media (max-width: 520px) {

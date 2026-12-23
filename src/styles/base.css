@@ -21,6 +21,13 @@ body {
 :root[data-font='dyslexia'] body {
   line-height: 1.7;
 }
+/* The space of OpenDyslexic is nearly as wide as an M. Half of that still keeps words well apart. */
+:root[data-font='dyslexia'] * {
+  word-spacing: -0.26em;
+}
+:root[data-font='dyslexia'] canvas {
+  word-spacing: 0; /* the compass keeps the instrument typeface */
+}
 #view {
   position: fixed;
   inset: 0;

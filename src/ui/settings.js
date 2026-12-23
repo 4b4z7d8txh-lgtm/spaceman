@@ -2,9 +2,9 @@
 import { h, clear } from './dom.js';
 import { panel } from './shell.js';
 import { choice, toggle, slider } from './controls.js';
-import { resetProgress, save } from '../app/store.js';
+import { resetProgress } from '../app/store.js';
 import { speech } from '../audio/speech.js';
-import { data } from '../app/data.js';
+import { data, collected } from '../app/data.js';
 
 const SAMPLE = 'On Mars you would weigh about a third of what you weigh on Earth.';
 
@@ -90,7 +90,7 @@ export function showSettings(app) {
       h('button.btn', { type: 'button', onclick: () => app.game.openHelp() }, 'See all controls')
     ],
     Progress: () => {
-      const n = Object.keys(save.cards).length,
+      const n = collected(),
         confirm = h('div.confirm', { hidden: true });
       const ask = h(
         'button.btn',

@@ -40,12 +40,12 @@ Status key: `[x]` done, `[ ]` pending.
 - [x] Sun observation orbit
 
 ## Milestone 5: album, quizzes, audio, accessibility, settings, polish
-- [ ] Collection album (filters, search, rarity, progress, flip)
-- [ ] Two-tier quizzes with bonus cards
-- [ ] Procedural soundtrack and sound effects
-- [ ] Read-aloud, text size, dyslexia-friendly font, reduce motion
-- [ ] Tutorial, pause menu, settings, telemetry panel, Mission Control log
-- [ ] Touch controls
+- [x] Collection album (filters, search, rarity, progress, flip)
+- [x] Two-tier quizzes with bonus cards
+- [x] Procedural soundtrack and sound effects
+- [x] Read-aloud, text size, dyslexia-friendly font, reduce motion
+- [x] Tutorial, pause menu, settings, telemetry panel, Mission Control log
+- [x] Touch controls
 
 ## Milestone 6: final review
 - [ ] Full-project review and bug fixes

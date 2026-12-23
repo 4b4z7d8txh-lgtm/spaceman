@@ -1,4 +1,6 @@
 // planets.json, indexed once at start-up. Everything the game says about a world comes from here.
+import { save } from './store.js';
+
 export const data = { worlds: {}, order: [], cards: {}, byWorld: {}, total: 0, quizzes: {}, notes: {} };
 
 export function indexData(json) {
@@ -20,6 +22,9 @@ export function indexData(json) {
   data.total = Object.keys(data.cards).length;
   return data;
 }
+
+/** How many cards the player has. Ids that this version does not know are not counted. */
+export const collected = () => Object.keys(save.cards).filter((id) => data.cards[id]).length;
 
 /** Moons of a world, in display order. */
 export const moonsOf = (id) => data.order.filter((k) => data.worlds[k].parent === id);

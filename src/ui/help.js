@@ -117,7 +117,10 @@ export function showHelp(app) {
         'Every world hides fact cards. Some places show on your compass from the start. Others appear only when you send out a survey pulse or come close to them. Quizzes give two more cards for each world.'
       )
     ),
-    h('p.note', 'A gamepad also works: sticks to move and look, A to jump, X to examine, Y for a survey pulse.')
+    h(
+      'p.note',
+      'A gamepad also works for walking and flying: sticks to move and look, A to jump, X to examine, Y for a survey pulse, Start to pause.'
+    )
   );
   entry = app.ui.open(panel('Controls and help', body, { cls: 'mid', onclose: () => entry.close() }), {
     label: 'Controls and help'

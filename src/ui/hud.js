@@ -3,7 +3,7 @@ import { h, iconButton, clear } from './dom.js';
 import { bus } from '../app/events.js';
 import { save } from '../app/store.js';
 import { settings } from '../app/settings.js';
-import { data } from '../app/data.js';
+import { data, collected } from '../app/data.js';
 
 const BEARINGS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 /** Read-outs hover around zero, where rounding would show -0. */
@@ -115,7 +115,7 @@ export class Hud {
     this._counts();
   }
   _counts() {
-    this.count.textContent = Object.keys(save.cards).length || '';
+    this.count.textContent = collected() || '';
     if (!this.discId) {
       this.found.hidden = true;
       return;

@@ -149,7 +149,7 @@ export function showCard(app, card, { fresh = false, list = null } = {}) {
     head = h('p.newcard', fresh ? 'New card' : ''),
     count = h('span.num');
   const flip = h(
-    'button.btn',
+    'button.btn.turn',
     {
       type: 'button',
       onclick: () => {
@@ -202,7 +202,7 @@ export function showCard(app, card, { fresh = false, list = null } = {}) {
   entry = ui.open(body, {
     label: card.title,
     cls: 'cards',
-    focus: '.cardtools .btn.primary',
+    focus: fresh ? '.cardtools .btn.primary' : '.cardtools .turn',
     onClose: () => {
       clearTimeout(timer);
       speech.stop();

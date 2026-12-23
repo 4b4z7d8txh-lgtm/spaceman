@@ -1,6 +1,6 @@
 // Small phrases built from numbers.
 import { data } from '../app/data.js';
-import { fmt, formatNumber } from '../app/units.js';
+import { clock, fmt, formatNumber } from '../app/units.js';
 import { defaultLevel, pick } from '../app/level.js';
 import { realDistance } from '../worlds/orbits.js';
 
@@ -10,17 +10,11 @@ export const coords = (lat, lon) =>
 /** Light travel time over a distance in km. */
 export function signalDelay(km) {
   const s = km / 299792.458;
-  return s < 1
-    ? 'Under 1 s'
-    : s < 60
-      ? `${s.toFixed(1)} s`
-      : s < 5400
-        ? `${Math.round(s / 60)} min`
-        : `${Math.floor(s / 3600)} h ${String(Math.round((s % 3600) / 60)).padStart(2, '0')} min`;
+  return s < 1 ? 'Under 1 s' : s < 60 ? `${s.toFixed(1)} s` : s < 5400 ? `${Math.round(s / 60)} min` : clock(s);
 }
 
-/** What Navigation says on the way from one world to another. */
-export function trip(a, b, km) {
+/** What Navigation says on the way from one world to another. loose: the ship was flying free, near world a. */
+export function trip(a, b, km, loose = false) {
   const A = data.worlds[a],
     B = data.worlds[b],
     same = (A.parent || a) === (B.parent || b);
@@ -32,7 +26,9 @@ export function trip(a, b, km) {
   if (same)
     return {
       explorer: `${the(B)} is ${fmt.km(km)} from here. That is a short hop in space.`,
-      scientist: `Transfer between ${A.name} and ${B.name}: orbital separation ${fmt.km(km)}.`
+      scientist: loose
+        ? `Autopilot on. Range to ${B.name}: ${fmt.km(km)}.`
+        : `Transfer between ${A.name} and ${B.name}: orbital separation ${fmt.km(km)}.`
     };
   return (data.worlds[B.parent] || B).trip || null;
 }

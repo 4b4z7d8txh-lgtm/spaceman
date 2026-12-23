@@ -34,7 +34,7 @@ export class Tutor {
       return;
     }
     // One thing at a time: lessons wait for the arrival title to clear.
-    if (this.app.ui.root.classList.contains('titled')) {
+    if (this.app.ui.titled) {
       if (this.cur) {
         this._hide();
         this.cur = null;

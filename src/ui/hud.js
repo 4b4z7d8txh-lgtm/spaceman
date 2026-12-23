@@ -51,13 +51,14 @@ export class Hud {
     }
     this.actions = h('div.actions');
     this.suit = h('section.suit', { 'aria-label': 'Instruments' }, this.gaugeBox, this.logBox);
+    this.head = h('header.place', null, this.world, this.sub, this.coord, this.found);
     this.left = [this.suit];
     this.el = h(
       `div.hud.${mode}`,
       null,
       this.markBox,
       this.reticle,
-      h('header.place', null, this.world, this.sub, this.coord, this.found),
+      this.head,
       this.compass,
       this.tools,
       this.tele,
@@ -71,13 +72,14 @@ export class Hud {
       }),
       bus.on('card', () => this._counts()),
       bus.on('logged', () => this._log()),
-      bus.on('reset', () => this._counts())
+      bus.on('reset', () => this._counts()),
+      bus.on('thumbs', () => this._arrange())
     );
     this._counts();
     this._log();
-    // Captions and lessons move when read-outs or buttons would be in their way.
-    this.watch = new ResizeObserver(() => this._clearance());
-    for (const el of [this.el, this.suit, this.actions]) this.watch.observe(el);
+    // Read-outs, captions and lessons share the window. Their places follow from what is on screen.
+    this.watch = new ResizeObserver(() => this._arrange());
+    for (const el of [this.el, this.head, this.suit, this.actions, this.tele]) this.watch.observe(el);
     requestAnimationFrame(() => {
       if (this._on !== false) this.el.classList.add('on');
     });
@@ -85,16 +87,19 @@ export class Hud {
 
   place(world, sub = '', coord = '') {
     this.world.textContent = world;
+    this._s = sub;
     this.sub.textContent = sub;
     if (coord !== this._c) {
       this._c = coord;
       this.coord.textContent = coord;
     }
+    this._arrange();
   }
   subtitle(t) {
     if (t !== this._s) {
       this._s = t;
       this.sub.textContent = t;
+      this._arrange();
     }
   }
   coords(t) {
@@ -248,7 +253,7 @@ export class Hud {
     if (now - (this._zt || 0) > 1000) {
       this._zt = now;
       this._zones = [
-        this.el.querySelector('.place'),
+        this.head,
         this.tools,
         this.compass,
         this.gaugeBox,
@@ -376,25 +381,97 @@ export class Hud {
     this.left.push(el);
     this.watch.observe(el);
   }
-  /** Centre captions in the free space between the instruments and the edge, above any buttons in the way. */
-  _clearance() {
+
+  _arrange() {
+    this._ar ||= requestAnimationFrame(() => {
+      this._ar = 0;
+      if (this.el.isConnected) this._layout();
+    });
+  }
+  _layout() {
     const { style } = this.app.ui.root,
+      set = (name, px) => {
+        if (px == null) style.removeProperty(name);
+        else style.setProperty(name, `${Math.round(px)}px`);
+      },
       rem = parseFloat(getComputedStyle(document.documentElement).fontSize),
       edge = this.world.getBoundingClientRect().left || 14,
-      boxes = this.left.map((e) => e.getBoundingClientRect()).filter((b) => b.height && b.bottom > innerHeight * 0.6),
-      side = Math.max(0, ...boxes.map((b) => b.right)) + 14,
-      room = innerWidth - side - edge,
-      full = Math.min(44 * rem, innerWidth - 2 * edge),
-      shift = boxes.length > 0 && (innerWidth - full) / 2 < side && room > 15 * rem,
-      mid = shift ? side + room / 2 : innerWidth / 2;
-    if (shift) {
-      style.setProperty('--mid', `${Math.round(mid)}px`);
-      style.setProperty('--room', `${Math.floor(room)}px`);
-    } else for (const name of ['--mid', '--room']) style.removeProperty(name);
-    const r = this.actions.getBoundingClientRect(),
-      low = r.height && r.top > innerHeight * 0.45 && r.left < mid + Math.min(full, shift ? room : full) / 2 + 12;
-    if (low) style.setProperty('--foot', `${Math.round(innerHeight - r.top + 12)}px`);
-    else style.removeProperty('--foot');
+      box = (e) => {
+        const b = e.getBoundingClientRect();
+        return b.width && b.height ? b : null;
+      };
+    set('--head', this.head.getBoundingClientRect().bottom);
+    if (this.compass) this._fitCompass(edge, set);
+    this._fitCaptions(rem, edge, set, box);
+  }
+
+  /** The compass sits in the middle of the window unless a long name or the menu needs the room. */
+  _fitCompass(edge, set) {
+    const c = this.compass.getBoundingClientRect(),
+      range = document.createRange();
+    let from = 0;
+    for (const e of [this.world, this.sub, this.found.firstChild]) {
+      if (!e) continue;
+      range.selectNodeContents(e);
+      const b = range.getBoundingClientRect();
+      if (b.width && b.top < c.bottom && b.bottom > c.top) from = Math.max(from, b.right + 16);
+    }
+    if (innerWidth <= 760) {
+      const most = Math.min(320, innerWidth * 0.62);
+      set('--compass-w', Math.max(120, Math.min(most, innerWidth - edge - from)));
+      set('--compass-x', null);
+      return;
+    }
+    const to = this.tools.getBoundingClientRect().left - 14,
+      most = Math.min(440, innerWidth * 0.38),
+      mid = innerWidth / 2,
+      half = Math.min(mid - from, to - mid),
+      centred = half * 2 >= 250,
+      width = Math.max(120, Math.min(most, centred ? half * 2 : to - from));
+    set('--compass-w', width);
+    set('--compass-x', centred ? mid : Math.min(to - width / 2, Math.max(from + width / 2, mid)));
+  }
+
+  /**
+   * Captions, lessons and prompts go along the bottom of the window: in the middle when nothing is there, otherwise
+   * in the gap between the instruments and the buttons, otherwise above the buttons. With thumb controls on the glass
+   * the style sheet keeps the middle free.
+   */
+  _fitCaptions(rem, edge, set, box) {
+    if (this.app.ui.root.classList.contains('touching')) {
+      for (const name of ['--mid', '--room', '--foot']) set(name, null);
+      return;
+    }
+    const W = innerWidth,
+      H = innerHeight,
+      keys = [...this.actions.querySelectorAll('.btn, .hint')].map(box).filter(Boolean),
+      left = this.left.map(box).filter(Boolean),
+      tele = this.tele.hidden ? null : box(this.tele);
+    /** Free width between y0 and y1. */
+    const gap = (y0, y1) => {
+      let from = edge,
+        to = W - edge;
+      for (const b of left) if (b.bottom > y0 && b.top < y1) from = Math.max(from, b.right + 14);
+      for (const b of keys) if (b.bottom > y0 && b.top < y1) to = Math.min(to, b.left - 14);
+      if (tele && tele.left > W * 0.45 && tele.bottom > y0 && tele.top < y1) to = Math.min(to, tele.left - 14);
+      return [from, to];
+    };
+    let [from, to] = gap(H - 10 * rem, H),
+      foot = null;
+    const top = Math.min(...keys.map((b) => b.top));
+    if (to - from < 21 * rem && top > H * 0.35 && top < H) {
+      const up = gap(top - 12 - 6 * rem, top - 12);
+      if (up[1] - up[0] > to - from) {
+        [from, to] = up;
+        foot = H - top + 12;
+      }
+    }
+    if (to - from < 15 * rem) [from, to] = [edge, W - edge];
+    const full = Math.min(44 * rem, W - 2 * edge),
+      centred = (W - full) / 2 >= from && (W + full) / 2 <= to;
+    set('--mid', centred ? null : (from + to) / 2);
+    set('--room', centred ? null : to - from);
+    set('--foot', foot);
   }
 
   accent(color) {
@@ -412,7 +489,9 @@ export class Hud {
   dispose() {
     this.offs.forEach((f) => f());
     this.watch.disconnect();
-    for (const name of ['--foot', '--mid', '--room']) this.app.ui.root.style.removeProperty(name);
+    cancelAnimationFrame(this._ar);
+    for (const name of ['--foot', '--mid', '--room', '--head', '--compass-w', '--compass-x'])
+      this.app.ui.root.style.removeProperty(name);
     this.el.remove();
   }
 }

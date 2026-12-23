@@ -50,10 +50,14 @@ export class Director {
     canvas.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
       this.lost = true;
+      this._lostFor = setTimeout(() => this.app.onGraphicsLost?.(), 5000);
     });
     canvas.addEventListener('webglcontextrestored', () => {
+      clearTimeout(this._lostFor);
       this.lost = false;
-      if (this.name) this.go(this.name, this.params, { force: true });
+      this.app.onGraphicsBack?.();
+      bus.emit('restored');
+      if (this.name) this.go(this.name, this.params);
     });
     document.addEventListener('visibilitychange', () => {
       this.last = 0;
@@ -108,7 +112,7 @@ export class Director {
    * Switch scene: fade to black, load behind a progress line, fade up.
    * title and note are shown while loading.
    */
-  async go(name, params = {}, { title = '', note = '', force = false, quick = false } = {}) {
+  async go(name, params = {}, { title = '', note = '', quick = false } = {}) {
     if (this.switching) return false;
     this.switching = true;
     const { ui } = this.app;
@@ -122,6 +126,7 @@ export class Director {
       this.app.audio.sceneChange();
       if (title) ui.showLoader(title, note);
       const progress = new Progress((p) => ui.setProgress(p * 0.92));
+      this.loadingScene = null;
       const mod = await SCENES[name]();
       const scene = new mod.default(this.app, params);
       this.loadingScene = scene;
@@ -134,6 +139,7 @@ export class Director {
       ui.setProgress(1);
       await nextFrame();
       this.scene = scene;
+      this.loadingScene = null;
       this.name = name;
       this.params = params;
       this.pipeline.u.uVisor.value = 0;
@@ -148,9 +154,15 @@ export class Director {
       return true;
     } catch (err) {
       console.error(err);
+      // Free whatever the half-loaded scene had already made.
+      try {
+        if (this.scene !== this.loadingScene) this.loadingScene?.exit();
+      } catch {
+        /* it had not got far enough to clean up */
+      }
       this.switching = false;
       ui.hideLoader();
-      this.app.onLoadError?.(err, () => this.go(name, params, { title, note, force }));
+      this.app.onLoadError?.(err, () => this.go(name, params, { title, note }));
       return false;
     }
   }

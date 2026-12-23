@@ -193,8 +193,9 @@ export default class SpaceScene {
     const jobs = [root, ...moonsOf(root)].map((id) => {
       const big = id === main || id === root,
         max = big ? undefined : Math.min(1024, this.tier.tex),
-        had = this.drawn.get(id);
-      if (had && (!big || had.big)) return had.planet.load();
+        had = this.drawn.get(id),
+        newest = had?.next || had;
+      if (newest && (!big || newest.big)) return newest.ready;
       const b = this.sys[id],
         planet = new Planet(LOOKS[id], { segments: big ? this.tier.segments : 96 });
       planet.object.position.copy(b.pos);
@@ -210,36 +211,55 @@ export default class SpaceScene {
         entry.glow.object.scale.copy(planet.mesh.scale);
         planet.spin.add(entry.glow.object);
       }
-      if (!had) this.drawn.set(id, entry);
+      if (had) had.next = entry;
+      else this.drawn.set(id, entry);
       this.far.add(planet.object);
-      return planet.load({ detail: big ? 0.8 : 0.4, max }).then(async () => {
-        if (this.gone) {
-          entry.glow?.dispose();
-          planet.dispose();
-          return;
+      entry.ready = planet.load({ detail: big ? 0.8 : 0.4, max }).then(
+        async () => {
+          const r = this.app.director.renderer;
+          if (!planet.disposed && this.running && r.compileAsync) await r.compileAsync(planet.object, this.farCam, this.far);
+          if (planet.disposed) return;
+          if (had) {
+            had.next = null;
+            this._scrap(had);
+            this.drawn.set(id, entry);
+          }
+          planet.object.visible = true;
+          this._dots();
+        },
+        (err) => {
+          // Forget it, so that a second try starts afresh.
+          if (had) had.next = null;
+          else if (this.drawn.get(id) === entry) this.drawn.delete(id);
+          this._scrap(entry);
+          throw err;
         }
-        const r = this.app.director.renderer;
-        if (this.running && r.compileAsync) await r.compileAsync(planet.object, this.farCam, this.far);
-        if (had) {
-          this.drawn.set(id, entry);
-          had.glow?.dispose();
-          had.planet.dispose();
-        }
-        planet.object.visible = true;
-        this._dots();
-      });
+      );
+      return entry.ready;
     });
     return Promise.all(jobs);
   }
 
+  /** Free a globe, and the larger one on its way to replace it. */
+  _scrap(e) {
+    e.glow?.dispose();
+    e.planet.dispose();
+    if (e.next) this._scrap(e.next);
+  }
   _drop(keep) {
     for (const [id, e] of this.drawn)
       if (e.root !== keep) {
-        e.glow?.dispose();
-        e.planet.dispose();
+        this._scrap(e);
         this.drawn.delete(id);
       }
     this._dots();
+  }
+  /** Load a world again after its files could not be fetched. */
+  _again(root, id) {
+    this._system(root, id).catch((err) => {
+      console.error(err);
+      if (!this.gone) this.app.game.loadFailed(err, () => this._again(root, id));
+    });
   }
   _dots() {
     this.dots.setDrawn(new Set([...this.drawn].filter(([, e]) => e.planet.object.visible).map(([id]) => id)));
@@ -343,10 +363,11 @@ export default class SpaceScene {
       }),
       bus.on('level', () => this._actions())
     );
-    this._arrive(this.params.from !== 'surface');
-    if (this.params.to && this.params.to !== this.focus)
+    const { from, to } = this.params;
+    this._arrive(from !== 'surface');
+    if (to && to !== this.focus)
       setTimeout(() => {
-        if (!this.gone) this.travel(this.params.to);
+        if (!this.gone) this.travel(to);
       }, 700);
     this._place(0);
   }
@@ -356,6 +377,7 @@ export default class SpaceScene {
       w = data.worlds[this.focus];
     this.mode = 'orbit';
     app.game.where = this.focus;
+    Object.assign(this.params, { world: this.focus, to: null, from: 'surface' }); // where to resume if the graphics restart
     this._points();
     this.hud.accent(w.accent);
     this.hud.discoveries(this.focus);
@@ -394,7 +416,14 @@ export default class SpaceScene {
       w = data.worlds[this.focus],
       box = clear(this.hud.actions);
     if (this.mode === 'transit') {
-      box.append(h('button.btn', { type: 'button', onclick: () => this._skipTrip() }, 'Skip the trip'));
+      box.append(
+        h(
+          'button.btn',
+          { type: 'button', onclick: () => this._skipTrip() },
+          h('span.key', { hidden: app.input.isTouch }, 'X'),
+          'Skip the trip'
+        )
+      );
       return;
     }
     if (this.mode === 'free') {
@@ -641,7 +670,7 @@ export default class SpaceScene {
       c1.y += k;
       c2.y += k;
     }
-    this.tr = {
+    const tr = {
       A,
       B,
       t: 0,
@@ -659,56 +688,52 @@ export default class SpaceScene {
       quiet: reducedMotion(),
       km
     };
+    this.tr = tr;
     const wb = data.worlds[B];
     this.hud.discoveries(null);
-    this.hud.place(`To ${wb.name}`, `${fmt.km(this.tr.km)} away today`, '');
+    this.hud.place(`To ${wb.name}`, `${fmt.km(km)} away today`, '');
     this.hud.accent(wb.accent);
     this._actions();
     this.points = [];
     app.audio.mood('transit');
     app.audio.play('warp');
-    app.game.log(`Course set for ${wb.name}. Distance today ${fmt.km(this.tr.km)}.`, 'Navigation');
-    const line = trip(A, B, this.tr.km);
-    if (line)
+    app.game.log(`Course set for ${wb.name}. Distance today ${fmt.km(km)}.`, 'Navigation');
+    const line = trip(A, B, km, loose);
+    if (line && tr.quiet) app.game.say(line, { who: 'Navigation' });
+    else if (line)
       setTimeout(() => {
-        if (this.tr && !this.gone) app.game.say(line, { who: 'Navigation' });
+        if (this.tr === tr && !tr.skip && !this.gone) app.game.say(line, { who: 'Navigation' });
       }, 1500);
     this._system(rb, B)
-      .then(() => {
-        if (this.tr) this.tr.ready = true;
-      })
       .catch((err) => {
         console.error(err);
-        if (this.tr) {
-          this.tr.ready = true;
-          this.tr.failed = true;
-        }
+        tr.failed = true;
+      })
+      .then(() => {
+        tr.ready = true;
       });
-    if (this.tr.quiet) {
-      const tr = this.tr;
-      app.director.fadeTo(1, 0.6).then(async () => {
-        const t0 = performance.now();
-        while (!tr.ready && performance.now() - t0 < 30000 && !this.gone) await new Promise((r) => setTimeout(r, 120));
-        if (!this.gone) {
-          this._finishTrip();
-          app.director.fadeTo(0, 0.6);
-        }
-      });
-    }
+    if (tr.quiet) this._cutTrip(0.6);
     return true;
   }
 
   _skipTrip() {
-    const tr = this.tr;
-    if (!tr || tr.skip) return;
+    if (this.tr && !this.tr.skip) this._cutTrip(0.35);
+  }
+
+  /** Go straight to the end of the trip behind a fade, once the world ahead has loaded. */
+  async _cutTrip(seconds) {
+    const tr = this.tr,
+      { director } = this.app;
     tr.skip = true;
-    this.app.director.fadeTo(1, 0.35).then(async () => {
-      while (!tr.ready && !this.gone) await new Promise((r) => setTimeout(r, 100));
-      if (!this.gone && this.tr) {
-        this._finishTrip();
-        this.app.director.fadeTo(0, 0.6);
-      }
-    });
+    await director.fadeTo(1, seconds);
+    const t0 = performance.now();
+    while (!tr.ready && !this.gone && performance.now() - t0 < 30000) await new Promise((r) => setTimeout(r, 100));
+    if (this.gone) return;
+    if (this.tr === tr) {
+      if (!tr.quiet) this.app.ui.hush(); // what was being said was about the way there
+      this._finishTrip();
+    }
+    director.fadeTo(0, 0.6);
   }
 
   _finishTrip() {
@@ -722,9 +747,7 @@ export default class SpaceScene {
     this.app.audio.engine(0);
     this._arrive(true);
     this._st = 0;
-    if (tr.failed) {
-      this.app.game.loadFailed(null, () => this._system(root, tr.B));
-    }
+    if (tr.failed) this.app.game.loadFailed(null, () => this._again(root, tr.B));
   }
 
   _transit(dt) {
@@ -782,6 +805,7 @@ export default class SpaceScene {
   _freeOn() {
     if (this.mode !== 'orbit' || this.leaving) return;
     this.mode = 'free';
+    this.streaming = null;
     this.thr = 0;
     this.vel = 0;
     this.app.audio.play('open');
@@ -865,9 +889,14 @@ export default class SpaceScene {
       this.streaming = root;
       this._system(root, root)
         .then(() => {
-          if (!this.gone && this.mode === 'free') this._drop(root);
+          if (!this.gone && this.mode === 'free' && this.streaming === root) this._drop(root);
         })
-        .catch((e) => console.error(e));
+        .catch((e) => {
+          console.error(e);
+          setTimeout(() => {
+            if (this.streaming === root) this.streaming = null; // try again if the ship is still near
+          }, 6000);
+        });
     }
     this.cruise = 1;
     this.speedK = clamp(this.vel / 260, 0, 1) * 0.8 + this.thr * 0.2;
@@ -1386,10 +1415,7 @@ export default class SpaceScene {
     this.tutor?.dispose();
     const r = this.app.director.renderer;
     r.shadowMap.enabled = false;
-    for (const [, e] of this.drawn) {
-      e.glow?.dispose();
-      e.planet.dispose();
-    }
+    for (const [, e] of this.drawn) this._scrap(e);
     this.drawn.clear();
     this.stars.dispose();
     this.sun.dispose();

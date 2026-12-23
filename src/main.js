@@ -42,6 +42,8 @@ function start() {
   app.director = new Director(app);
   app.game = new Game(app);
   app.onLoadError = (err, retry) => app.game.loadFailed(err, retry);
+  app.onGraphicsLost = () => app.game.graphicsLost(true);
+  app.onGraphicsBack = () => app.game.graphicsLost(false);
   if (import.meta.env.DEV) window.__app = app;
   app.game
     .start()

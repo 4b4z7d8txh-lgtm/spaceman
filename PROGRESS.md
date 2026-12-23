@@ -23,11 +23,11 @@ Status key: `[x]` done, `[ ]` pending.
 - [x] Scaling note
 
 ## Milestone 3: Moon and Mars
-- [ ] Terrain engine (worker, clipmap, baked shadows, detail materials)
-- [ ] Real terrain: Taurus-Littrow (Apollo 17) and Jezero crater (Mars 2020)
-- [ ] Astronaut (first and third person), gravity-aware movement
-- [ ] Landing sequences
-- [ ] Discovery points and knowledge cards
+- [x] Terrain engine (worker, clipmap, baked shadows, detail materials)
+- [x] Real terrain: Taurus-Littrow (Apollo 17) and Jezero crater (Mars 2020)
+- [x] Astronaut (first and third person), gravity-aware movement
+- [x] Landing sequences
+- [x] Discovery points and knowledge cards
 
 ## Milestone 4: every other world
 - [ ] Mercury, Venus, Earth

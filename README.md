@@ -1,6 +1,6 @@
 # Spaceman
 
-A space exploration game for ages 7 to adult. Launch from Earth at dusk, fly to every planet, walk on 19 landing
+A space exploration game for ages 7 to adult. Launch from Earth at dusk, fly to every planet, walk on 20 landing
 sites, fly through the clouds of the four giant planets, and collect 184 knowledge cards along the way.
 
 It runs in a web browser. There is no server, account, advert, tracker or chat, and nothing about the player leaves
@@ -86,7 +86,7 @@ These were made while building, without asking.
   the way. The map has a note that explains this.
 - **Travel takes seconds.** The trip panel shows how far it really is and how long a real spacecraft needs.
 - **Real ground where good data exists.** Taurus-Littrow, Tranquility Base and Jezero crater use elevation models from
-  orbiters. The other 16 landing sites are generated, following what missions and papers describe.
+  orbiters. The other 17 landing sites are generated, following what missions and papers describe.
 - **Some liberties with the view.** The ship lands closer to the Apollo sites than NASA's guidelines allow, and closer to
   the Eduard Bohlen shipwreck in Namibia than the real distance. Pluto's ice cells and Miranda's cliff are drawn smaller
   than they are, so that they fit into a walk. Neptune is a little bluer than its true colour.

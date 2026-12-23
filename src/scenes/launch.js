@@ -58,12 +58,16 @@ const LINES = [
     }
   ],
   [
-    16,
-    { explorer: 'The air pushes hard on the rocket now.', scientist: 'Approaching max Q, the peak of aerodynamic pressure.' }
+    17,
+    {
+      explorer: 'The engines burn tonnes of fuel every second. So the rocket gets lighter and faster.',
+      scientist: 'Burning about 2.7 tonnes of propellant a second. As mass falls, acceleration rises.'
+    }
   ],
-  [23, { explorer: 'You are flying faster than sound.', scientist: 'Vehicle is supersonic.' }],
+  [26.8, { explorer: 'You are flying faster than sound.', scientist: 'Vehicle is supersonic.' }],
+  [30.6, { explorer: 'The air pushes hard on the rocket now.', scientist: 'Passing max Q, the peak of aerodynamic pressure.' }],
   [
-    31,
+    35.2,
     {
       explorer: 'It is night on the ground, but up here the Sun is still shining.',
       scientist: 'Leaving the Earth\u2019s shadow. Direct sunlight at [[12 km]].'

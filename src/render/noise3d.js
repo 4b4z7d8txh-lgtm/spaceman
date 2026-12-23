@@ -1,6 +1,7 @@
 // Tileable 3D noise volume, generated on the GPU once and shared by plumes, geysers and clouds.
 // R: billowy Perlin-Worley, G: low Worley fbm, B: high Worley fbm, A: smooth value noise.
 import * as THREE from 'three';
+import { bus } from '../app/events.js';
 
 const FRAG = /* glsl */ `
 precision highp float; uniform float uZ, uN; varying vec2 vUv;
@@ -28,6 +29,10 @@ void main() {
 }`;
 
 let volume = null;
+// The volume lives only on the graphics card, so it is lost whenever the card is reset.
+bus.on('restored', () => {
+  volume = null;
+});
 
 export function noiseVolume(renderer, size = 64) {
   if (volume) return volume;

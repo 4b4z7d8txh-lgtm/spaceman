@@ -317,7 +317,7 @@ export class AudioEngine {
         inh = len * 0.38,
         p = this.br.g.gain,
         f = this.br.f.frequency,
-        a = 0.04 + e * 0.075;
+        a = 0.03 + e * 0.36;
       const t = now + 0.05;
       p.cancelScheduledValues(t);
       p.setTargetAtTime(a, t, inh * 0.32);
@@ -443,7 +443,7 @@ export class AudioEngine {
         B({ dur: 0.18, gain: 0.07, freq: 2200, glide: 0.5, q: 0.5 });
         break;
       case 'radio':
-        T(2525, { dur: 0.09, gain: 0.01 });
+        T(2525, { dur: 0.09, gain: 0.02 });
         break;
       case 'count':
         T(784, { dur: 0.13, gain: 0.07, wet: 0.15 });
@@ -519,7 +519,7 @@ export class AudioEngine {
         T(70, { dur: 0.8, gain: 0.2, glide: 0.6 });
         break;
       case 'hop':
-        B({ dur: 0.16, gain: 0.1, kind: 'pink', freq: 420, glide: 1.8, q: 0.6 });
+        B({ dur: 0.16, gain: 0.24, kind: 'pink', freq: 420, glide: 1.8, q: 0.6 });
         break;
       case 'lamp':
         T(880, { dur: 0.05, gain: 0.03 });

@@ -147,6 +147,20 @@ export function render(text, mode = 'short') {
   return text.replace(TOKEN, (_, n, u) => quantity(n, u, mode));
 }
 
+/** Very small numbers: 3 × 10⁻⁷. */
+const tiny = (v) => {
+  const [m, e] = v.toExponential(0).split('e-');
+  return `${m} × 10⁻${[...e].map((d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).join('')}`;
+};
+
+/** Seconds as minutes or hours, rounded before splitting so that nothing ever reads 60. */
+export function clock(s) {
+  const whole = Math.round(s);
+  if (whole < 3600) return `${Math.floor(whole / 60)} min ${String(whole % 60).padStart(2, '0')} s`;
+  const m = Math.round(s / 60);
+  return `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min`;
+}
+
 /** Live read-outs: value in SI, formatted for the active system. */
 export const fmt = {
   length(m) {
@@ -183,18 +197,15 @@ export const fmt = {
   },
   pressure(pa) {
     if (pa <= 0) return 'Vacuum';
-    if (imperial()) return pa > 700 ? `${formatNumber(pa / 6894.76, 1)} psi` : `${(pa / 6894.76).toPrecision(2)} psi`;
+    if (imperial()) {
+      const psi = pa / 6894.76;
+      return `${psi > 0.1 ? formatNumber(psi, 1) : psi > 0.001 ? formatNumber(psi, 4) : tiny(psi)} psi`;
+    }
     if (pa >= 1e5) return `${formatNumber(pa / 1e5, 1)} bar`;
-    if (pa >= 1) return `${formatNumber(pa, 0)} Pa`;
-    return `${pa
-      .toExponential(0)
-      .replace('e-', ' × 10⁻')
-      .replace(/⁻(\d+)$/, (_, d) => '⁻' + [...d].map((x) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[x]).join(''))} Pa`;
+    return `${pa >= 1 ? formatNumber(pa, 0) : pa >= 0.095 ? formatNumber(pa, 1) : tiny(pa)} Pa`;
   },
   duration(s) {
     s = Math.max(0, s);
-    if (s < 60) return `${formatNumber(s, s < 10 ? 1 : 0)} s`;
-    if (s < 3600) return `${Math.floor(s / 60)} min ${String(Math.round(s % 60)).padStart(2, '0')} s`;
-    return `${Math.floor(s / 3600)} h ${String(Math.round((s % 3600) / 60)).padStart(2, '0')} min`;
+    return s < 59.5 ? `${formatNumber(s, s < 10 ? 1 : 0)} s` : clock(s);
   }
 };

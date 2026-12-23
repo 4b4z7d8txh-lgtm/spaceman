@@ -107,7 +107,6 @@ void main() {
   vec3 l = uSun; float ndl = dot(n, l), ndl0 = dot(n0, l), ndv = max(dot(n, v), 0.02);
   vec3 sunT = uAtmTop > 1.0005 ? sunTransmittance(n0 * 1.0002, l) : vec3(1.0);
   float day = clamp(ndl, 0.0, 1.0);
-  if (uAtmTop > 1.0005) day = max(day, 0.0) ;
   float horizon = smoothstep(-0.02, 0.03, ndl0);
   float shadow = 1.0;
 
@@ -439,14 +438,21 @@ export class Planet {
 
   /** The map made by radar or infrared, for worlds whose ground is hidden from our eyes. Fade it in with u.uAlt. */
   loadAlt() {
-    return (this.altLoading ||= loadTexture(`textures/${this.look.alt.map}`, { srgb: true }).then((tex) => {
-      if (this.disposed) {
-        releaseTexture(tex);
-        return;
+    this.altLoading ||= loadTexture(`textures/${this.look.alt.map}`, { srgb: true }).then(
+      (tex) => {
+        if (this.disposed) {
+          releaseTexture(tex);
+          return;
+        }
+        this.textures.push(tex);
+        this.u.tAlt.value = tex;
+      },
+      (err) => {
+        this.altLoading = null; // so that it can be tried again
+        throw err;
       }
-      this.textures.push(tex);
-      this.u.tAlt.value = tex;
-    }));
+    );
+    return this.altLoading;
   }
 
   /** sunDir: world-space unit vector from the body to the Sun. */

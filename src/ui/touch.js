@@ -1,5 +1,6 @@
 // On-screen stick and buttons for touch devices.
 import { h, icon } from './dom.js';
+import { bus } from '../app/events.js';
 
 export class TouchControls {
   /** buttons: [{ action, icon, label, big }] */
@@ -45,6 +46,7 @@ export class TouchControls {
     app.ui.layer.append(this.el);
     this.root = app.ui.root;
     this.root.classList.add('touching');
+    bus.emit('thumbs');
     if (stick) this._stick();
   }
 
@@ -106,5 +108,6 @@ export class TouchControls {
     this.input.hold('run', false);
     this.el.remove();
     if (!this.root.querySelector('.touch')) this.root.classList.remove('touching');
+    bus.emit('thumbs');
   }
 }

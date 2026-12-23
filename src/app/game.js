@@ -220,13 +220,44 @@ export class Game {
     await showTitle(this.app, this);
   }
 
+  /** The device can switch its graphics off, for example to save power. It usually comes back by itself. */
+  async graphicsLost(lost) {
+    this._dark = lost;
+    if (!lost) {
+      this._darkNote?.close();
+      this._darkNote = null;
+      return;
+    }
+    const { showProblem } = await import('../ui/help.js');
+    if (!this._dark) return;
+    this._darkNote = showProblem(
+      this.app,
+      'The picture has stopped',
+      'Your device switched the graphics off. If the picture does not come back by itself, reload the page. Your cards are saved.',
+      () => location.reload(),
+      { label: 'Reload the page', title: false }
+    );
+  }
+
   async loadFailed(err, retry) {
     const { showProblem } = await import('../ui/help.js');
-    showProblem(
-      this.app,
-      'That place did not load',
-      'Some files could not be fetched. Check your connection and try again.',
-      retry
-    );
+    // Some browsers remember that a program file was missing and never ask for it again. Only a reload helps then.
+    const code = /module|preload|import/i.test(String(err?.message));
+    this._codeMissing = code ? (this._codeMissing || 0) + 1 : 0;
+    if (this._codeMissing > 1)
+      showProblem(
+        this.app,
+        'That place did not load',
+        'Part of the game could not be fetched. Check your connection, then reload the page. Your cards are saved.',
+        () => location.reload(),
+        { label: 'Reload the page', title: false }
+      );
+    else
+      showProblem(
+        this.app,
+        'That place did not load',
+        'Some files could not be fetched. Check your connection and try again.',
+        retry
+      );
   }
 }

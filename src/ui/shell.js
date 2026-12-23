@@ -106,13 +106,10 @@ export class Shell {
     if (settings.autoRead) speech.speak(c.text, { id: 'caption', soft: true });
     this._capTimer = setTimeout(() => {
       this._capTimer = 0;
-      if (this.captionQueue.length) {
-        this.capText.classList.remove('on');
-        this._capTimer = setTimeout(() => this._nextCaption(), 220);
-      } else {
-        this.capText.classList.remove('on');
-        this._room(false);
-      }
+      this.capText.classList.remove('on');
+      if (this.captionQueue.length) this._capTimer = setTimeout(() => this._nextCaption(), 220);
+      else this._room(false);
+      this._showTitle?.(260);
     }, c.hold * 1000);
   }
   hush() {
@@ -121,6 +118,7 @@ export class Shell {
     this._capTimer = 0;
     this.capText.classList.remove('on');
     this._room(false);
+    this._showTitle?.(260);
   }
   /** Lessons sit above the caption, however many lines it has. */
   _room(on) {
@@ -128,31 +126,35 @@ export class Shell {
   }
 
   // --- arrival title ---
+  /** True from the moment a title is asked for until it has gone. */
+  get titled() {
+    return !!this._titled;
+  }
+  /** Name a place in large letters. A line that is still being read may finish first. */
   title(main, sub, hold = 6.5) {
-    this._titled = true;
-    this.thirdTitle.textContent = main;
-    this.thirdSub.textContent = sub || '';
-    this.thirdEl.classList.remove('on');
-    const turn = (this._turn = (this._turn || 0) + 1);
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => {
-        if (turn === this._turn) {
-          this.thirdEl.classList.add('on');
-          this.root.classList.add('titled');
-        }
-      })
-    );
     clearTimeout(this._thirdTimer);
-    this._thirdTimer = setTimeout(() => this.hideTitle(), hold * 1000);
+    this._titled = true;
+    this.thirdEl.classList.remove('on');
+    this._showTitle = (wait) => {
+      this._showTitle = null;
+      this._thirdTimer = setTimeout(() => {
+        this.thirdTitle.textContent = main;
+        this.thirdSub.textContent = sub || '';
+        this.thirdEl.classList.add('on');
+        this.root.classList.add('titled');
+        this._thirdTimer = setTimeout(() => this.hideTitle(), hold * 1000);
+      }, wait);
+    };
+    if (!this.capText.classList.contains('on')) this._showTitle(60);
   }
   hideTitle() {
-    this._turn = (this._turn || 0) + 1;
     clearTimeout(this._thirdTimer);
+    this._showTitle = null;
     this.thirdEl.classList.remove('on');
     this.root.classList.remove('titled');
     if (!this._titled) return;
     this._titled = false;
-    if (!this._capTimer && this.captionQueue.length) this._capTimer = setTimeout(() => this._nextCaption(), 700);
+    if (!this._capTimer && this.captionQueue.length) this._capTimer = setTimeout(() => this._nextCaption(), 850);
   }
 
   toast(text, hold = 4) {

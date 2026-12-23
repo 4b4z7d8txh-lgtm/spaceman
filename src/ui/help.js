@@ -247,7 +247,7 @@ export function showScale(app) {
   });
 }
 
-export function showProblem(app, title, text, retry) {
+export function showProblem(app, title, text, retry, { label = 'Try again', title: toTitle = true } = {}) {
   let entry;
   const el = h(
     'section.panel.narrow',
@@ -269,21 +269,24 @@ export function showProblem(app, title, text, retry) {
               retry?.();
             }
           },
-          'Try again'
+          label
         ),
-        h(
-          'button.btn',
-          {
-            type: 'button',
-            onclick: () => {
-              entry.close();
-              app.game.toTitle();
-            }
-          },
-          'Title screen'
-        )
+        toTitle
+          ? h(
+              'button.btn',
+              {
+                type: 'button',
+                onclick: () => {
+                  entry.close();
+                  app.game.toTitle();
+                }
+              },
+              'Title screen'
+            )
+          : null
       )
     )
   );
   entry = app.ui.open(el, { label: title, sticky: true });
+  return entry;
 }

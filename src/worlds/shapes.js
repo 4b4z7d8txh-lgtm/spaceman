@@ -52,7 +52,10 @@ function displaced(radius, w = 256, h = 128) {
 let phobos = null;
 /** Mars Express stereo shape model, heights in metres above an 11.1 km sphere. */
 export async function phobosShape() {
-  phobos ||= loadHeights('textures/phobos_shape.bin');
+  phobos ||= loadHeights('textures/phobos_shape.bin').catch((err) => {
+    phobos = null; // so that a second try asks for the file again
+    throw err;
+  });
   const { data, width: W, height: H } = await phobos,
     lo = PHOBOS[0],
     span = PHOBOS[1] - PHOBOS[0];

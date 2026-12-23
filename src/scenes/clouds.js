@@ -807,6 +807,8 @@ export default class CloudScene {
         p.pos.z = pos.z - Math.cos(a) * r;
         continue;
       }
+      // The deepest find waits at the hull's limit: diving again brings it back.
+      if (p.deep && p.seen && !p.done && flat > 120 * k) p.seen = false;
       if (!p.seen) {
         if (d < AUTO * k && !p.deep) {
           p.seen = true;

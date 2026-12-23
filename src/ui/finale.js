@@ -24,7 +24,7 @@ export function showFinale(app) {
     null,
     h('p.lead', pick(LINES)),
     h(
-      'dl.facts',
+      'dl.facts.apart',
       null,
       row('Cards', String(data.total)),
       row('Worlds', String(data.order.length)),

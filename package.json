@@ -4,7 +4,6 @@
   "description": "Spaceman: a cinematic journey through the solar system for explorers of every age.",
   "private": true,
   "type": "module",
-  "license": "MIT",
   "engines": {
     "node": ">=20.19"
   },

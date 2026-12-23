@@ -48,7 +48,11 @@ export class Stars {
     this.object = new THREE.Group();
     this.u = { uGain: { value: 1 }, uPx: { value: 1 }, uTwinkle: { value: 0 }, uTime: { value: 0 }, uHorizon: { value: 0 } };
     this.mu = { tMap: { value: null }, uGain: { value: 1 } };
-    this.ready = (shared ||= loadShared()).then(({ geo, milky }) => {
+    shared ||= loadShared().catch((err) => {
+      shared = null; // so that a second try asks for the files again
+      throw err;
+    });
+    this.ready = shared.then(({ geo, milky }) => {
       this.points = new THREE.Points(
         geo,
         new THREE.ShaderMaterial({

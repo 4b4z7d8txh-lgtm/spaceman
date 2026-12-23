@@ -697,6 +697,7 @@
 }
 .systems .world .globe {
   display: grid;
+  grid-template-rows: 100%;
   place-items: center;
   height: 19.2rem;
   margin-block: 0 -4.7rem;
@@ -709,13 +710,15 @@
 .systems .world .globe::before {
   content: '';
   grid-area: 1 / 1;
-  width: calc(var(--s) + 1px);
-  height: calc(var(--s) + 1px);
+  width: calc(var(--s) * var(--fit, 1) + 1px);
+  height: calc(var(--s) * var(--fit, 1) + 1px);
   border-radius: 50%;
   background: #050607;
 }
 .systems .world img {
   display: block;
+  width: calc(var(--d) * var(--fit, 1));
+  height: calc(var(--d) * var(--fit, 1));
   max-width: none;
   mix-blend-mode: screen;
   transition: transform 0.35s var(--ease);
@@ -818,6 +821,9 @@
   font-size: 1rem;
   line-height: 1.35;
 }
+.facts.apart {
+  margin-block: 1.3rem 1.4rem;
+}
 .dest figure {
   margin: 0;
   width: 11.5rem;
@@ -905,6 +911,93 @@
   }
   .facts > div {
     padding: 0.25rem 0 0.3rem;
+  }
+}
+/* Short, wide windows: a lower strip, and the button beside the name so that it is always in view. */
+@media (max-height: 640px) and (min-width: 701px) {
+  .panel.star > header {
+    padding-block: 0.55rem;
+  }
+  .systems {
+    min-height: 16.6rem;
+  }
+  .systems::before {
+    top: 6.2rem;
+  }
+  .sunlimb::before {
+    top: calc(6.2rem - 19rem);
+  }
+  .sunlimb {
+    padding-top: 6.7rem;
+  }
+  .systems .world .globe {
+    height: 12.4rem;
+    margin-bottom: -2.5rem;
+    --fit: 0.84;
+  }
+  .systems .world.moon .globe {
+    height: 2.4rem;
+    margin: 0;
+  }
+  .system > .world {
+    height: 12.6rem;
+  }
+  .dest {
+    grid-template-columns: 1fr;
+    gap: 0.8rem;
+    padding-block: 0.8rem 1rem;
+  }
+  .dest figure {
+    display: none;
+  }
+  .dest .what {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    column-gap: 1.6rem;
+  }
+  .dest .line {
+    grid-column: 1;
+    margin: 0.3rem 0 0;
+    max-width: none;
+    min-height: 0;
+  }
+  .dest .what > .row {
+    grid-area: 1 / 2 / span 2;
+    margin: 0;
+  }
+  .dest .facts {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0 1.4rem;
+  }
+}
+/* Phones held sideways: the details stand beside the strip. */
+@media (max-height: 460px) and (min-width: 701px) {
+  .map {
+    flex-direction: row;
+  }
+  .systems {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 0;
+  }
+  .dest {
+    flex: 0 0 18rem;
+    align-content: start;
+    gap: 0.9rem;
+    padding: 0.9rem 1.1rem;
+    border-top: 0;
+    border-left: 1px solid var(--line);
+    overflow: auto;
+  }
+  .dest .what {
+    display: block;
+  }
+  .dest .what > .row {
+    margin-top: 0.7rem;
+  }
+  .dest .facts {
+    grid-template-columns: 1fr;
   }
 }
 

@@ -96,10 +96,10 @@
 }
 .compass {
   position: absolute;
-  left: 50%;
+  left: var(--compass-x, 50%);
   top: calc(14px + var(--safe-t));
   transform: translateX(-50%);
-  width: min(440px, 38vw);
+  width: var(--compass-w, min(440px, 38vw));
   height: 46px;
 }
 .suit {
@@ -107,10 +107,11 @@
   left: calc(var(--edge) + var(--safe-l));
   bottom: calc(18px + var(--safe-b));
   width: 14.5rem;
-  transition: opacity 0.6s;
+  transition: opacity 0.6s 0.45s;
 }
 .titled .suit {
   opacity: 0;
+  transition: opacity 0.3s;
 }
 .gauges {
   display: grid;
@@ -365,6 +366,9 @@ button.mark.left .txt {
   font: 400 0.92rem/1.4 var(--body);
   color: var(--ink);
   text-align: right;
+  padding: 0.25em 0.7em;
+  border-radius: var(--r);
+  background: rgba(6, 7, 9, 0.6);
 }
 
 /* Lessons */
@@ -518,7 +522,7 @@ button.mark.left .txt {
 @media (pointer: coarse) {
   .descent {
     bottom: auto;
-    top: calc(128px + var(--safe-t));
+    top: max(calc(128px + var(--safe-t)), calc(var(--head, 0px) + 12px));
     width: 11.5rem;
   }
   .titled .suit {
@@ -526,7 +530,7 @@ button.mark.left .txt {
   }
   .suit {
     bottom: auto;
-    top: calc(128px + var(--safe-t));
+    top: max(calc(128px + var(--safe-t)), calc(var(--head, 0px) + 12px));
     width: 11.5rem;
     font-size: 0.9em;
   }
@@ -546,13 +550,13 @@ button.mark.left .txt {
   }
   .compass {
     top: calc(62px + var(--safe-t));
-    width: min(320px, 62vw);
+    width: var(--compass-w, min(320px, 62vw));
     left: auto;
     right: var(--gut);
     transform: none;
   }
   .suit {
-    top: calc(112px + var(--safe-t));
+    top: max(calc(112px + var(--safe-t)), calc(var(--head, 0px) + 10px));
     width: 10.8rem;
   }
   .gauges {
@@ -560,12 +564,12 @@ button.mark.left .txt {
     gap: 0.2rem;
   }
   .hud:not(.surface) .suit {
-    top: calc(104px + var(--safe-t));
+    top: max(calc(104px + var(--safe-t)), calc(var(--head, 0px) + 10px));
   }
   .tele {
-    top: calc(118px + var(--safe-t));
+    top: max(calc(212px + var(--safe-t)), calc(var(--head, 0px) + 112px));
     width: 14rem;
-    max-height: 38%;
+    max-height: 29%;
   }
   .iconbtn {
     width: 42px;
@@ -668,8 +672,12 @@ button.mark.left .txt {
   }
 }
 @media (pointer: coarse) and (max-height: 560px) {
-  .place .coord {
+  .place .coord,
+  .ticks {
     display: none;
+  }
+  .titled .suit {
+    opacity: 0;
   }
   .suit,
   .descent {
@@ -689,7 +697,7 @@ button.mark.left .txt {
     right: calc(var(--gut) + 17.4rem + var(--safe-r));
     top: calc(62px + var(--safe-t));
     width: auto;
-    max-height: calc(100% - 82px);
+    max-height: calc(100% - 220px);
     padding: 0.6rem 0.8rem;
   }
 }
@@ -711,10 +719,10 @@ button.mark.left .txt {
   }
   .touching .toasts,
   .touching .tele {
-    top: calc(272px + var(--safe-t));
+    top: max(calc(272px + var(--safe-t)), calc(var(--head, 0px) + 162px));
   }
   .touching .tele {
-    max-height: 28%;
+    max-height: 25%;
   }
   .titled .tele {
     visibility: hidden;

@@ -60,3 +60,21 @@ test('live read-outs switch units', () => {
   assert.match(fmt.length(1609.344 * 2), /^2 mi$/);
   settings.units = 'metric';
 });
+
+test('durations never read 60 minutes or 60 seconds', () => {
+  assert.equal(fmt.duration(7199), '2 h 00 min');
+  assert.equal(fmt.duration(3599.7), '1 h 00 min');
+  assert.equal(fmt.duration(119.6), '2 min 00 s');
+  assert.equal(fmt.duration(59.7), '1 min 00 s');
+  for (let s = 1; s < 20000; s += 7.3) assert.doesNotMatch(fmt.duration(s), /\b60 (s|min)\b/);
+});
+
+test('very thin air is written with a power of ten', () => {
+  settings.units = 'metric';
+  assert.equal(fmt.pressure(3e-10), '3 × 10⁻¹⁰ Pa');
+  assert.equal(fmt.pressure(636), '636 Pa');
+  settings.units = 'imperial';
+  assert.equal(fmt.pressure(636), '0.0922 psi');
+  assert.match(fmt.pressure(1e-9), /^1 × 10⁻¹³ psi$/);
+  settings.units = 'metric';
+});

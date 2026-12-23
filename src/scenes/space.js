@@ -566,13 +566,16 @@ export default class SpaceScene {
         p.born = this.t;
       }
       if (found.length) this.app.audio.play('ping');
-      this.app.ui.toast(
-        found.length === 0
-          ? 'No hidden points here.'
-          : found.length === 1
-            ? 'One hidden point found.'
-            : `${found.length} hidden points found.`
-      );
+      const n = found.length,
+        far = found.filter((p) => p.face <= 0.06).length,
+        where = !far
+          ? ''
+          : far < n
+            ? `, ${far === 1 ? 'one' : far} on the far side`
+            : n > 1
+              ? ', all on the far side'
+              : ', on the far side';
+      this.app.ui.toast(n ? `${n === 1 ? 'One hidden point' : `${n} hidden points`} found${where}.` : 'No hidden points here.');
     }, 900);
   }
 
@@ -1188,14 +1191,14 @@ export default class SpaceScene {
       for (const p of this.points) {
         const n = _a.copy(p.pos).sub(b.pos).normalize(),
           c = _b.copy(cam.position).sub(p.pos).normalize(),
-          face = p.find.ring || p.find.alt > 1.3 ? 1 : n.dot(c);
+          face = (p.face = p.find.ring || p.find.alt >= 1.3 ? this._clear(p.pos, b) : n.dot(c));
         this._project(p.pos, P);
         const dc = Math.hypot(P.x - W / 2, P.y - H / 2);
         if (!p.seen && face > 0.25 && dc < Math.min(W, H) * 0.13) {
           p.seen = true;
           app.audio.play('ping');
         }
-        const vis = p.seen && P.front && face > 0.06;
+        const vis = p.seen && P.front && face > 0.06 && P.x > 0 && P.x < W && P.y > 0 && P.y < H;
         hud.mark(p.card.id, {
           x: P.x,
           y: P.y,
@@ -1285,6 +1288,14 @@ export default class SpaceScene {
     this._numbers(hud, w);
   }
 
+  /** 1 when nothing stands between the camera and a point high above its world, 0 when the world itself does. */
+  _clear(pos, b) {
+    const ray = _a.copy(pos).sub(this.farCam.position),
+      l = ray.length(),
+      v = _b.copy(b.pos).sub(this.farCam.position),
+      along = v.dot(ray.divideScalar(l));
+    return along >= l ? 1 : ss(0.93, 1.01, v.addScaledVector(ray, -along).length() / b.radius);
+  }
   _hidden(c) {
     const l = c.length(),
       d = c.clone().divideScalar(l);

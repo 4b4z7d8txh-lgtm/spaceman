@@ -120,9 +120,12 @@ export class Shell {
     this._room(false);
     this._showTitle?.(260);
   }
-  /** Lessons sit above the caption, however many lines it has. */
+  /** Lessons sit above the caption, however many lines it has. They come down again once it has faded. */
   _room(on) {
-    this.root.style.setProperty('--cap', on ? `${this.capText.offsetHeight + 12}px` : '0px');
+    clearTimeout(this._roomTimer);
+    const set = (px) => this.root.style.setProperty('--cap', `${px}px`);
+    if (on) set(this.capText.offsetHeight + 12);
+    else this._roomTimer = setTimeout(set, 260, 0);
   }
 
   /** A line is up, and the screen of a phone has no room for a lesson as well. */

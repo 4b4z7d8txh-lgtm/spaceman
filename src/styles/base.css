@@ -284,9 +284,11 @@ label,
     transform 0.3s var(--ease);
   text-wrap: balance;
 }
+/* A lesson that is up moves out of the way first. */
 .captions p.on {
   opacity: 1;
   transform: none;
+  transition-delay: 0.16s;
 }
 .captions b {
   font: 700 0.8rem/1 var(--instrument);

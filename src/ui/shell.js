@@ -124,7 +124,7 @@ export class Shell {
   _room(on) {
     clearTimeout(this._roomTimer);
     const set = (px) => this.root.style.setProperty('--cap', `${px}px`);
-    if (on) set(this.capText.offsetHeight + 12);
+    if (on) set(this.crowded ? 0 : this.capText.offsetHeight + 12);
     else this._roomTimer = setTimeout(set, 260, 0);
   }
 

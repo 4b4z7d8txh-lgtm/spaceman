@@ -102,4 +102,6 @@ buttons on the screen cannot be clicked. Every action there also has a key.
 - Menus are real HTML dialogs with labels, focus order, focus trapping and Escape.
 - Captions show every spoken or radio line and stay long enough to read.
 - Text size, the dyslexia-friendly typeface and reading aloud apply to every text in the game.
+- Everything on the glass grows with large windows, so it stays readable on a television. The style sheets use `--px` in
+  place of a pixel for that.
 - "Reduce motion" follows the device setting and removes shake, speed effects, lightning flicker and card flips.

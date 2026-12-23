@@ -62,7 +62,9 @@
   --safe-r: env(safe-area-inset-right, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-l: env(safe-area-inset-left, 0px);
-  --gut: clamp(14px, 2.4vw, 34px);
+  --zoom: 1;
+  --px: calc(1px * var(--zoom)); /* a pixel in a normal window, larger in a large one */
+  --gut: clamp(14px, 2.4vw, 34 * var(--px));
 }
 :root[data-font='dyslexia'] {
   --display: 'OpenDyslexic', system-ui, sans-serif;

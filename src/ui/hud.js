@@ -2,7 +2,7 @@
 import { h, iconButton, clear } from './dom.js';
 import { bus } from '../app/events.js';
 import { save } from '../app/store.js';
-import { settings } from '../app/settings.js';
+import { settings, zoom } from '../app/settings.js';
 import { data, collected } from '../app/data.js';
 
 const BEARINGS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
@@ -280,11 +280,11 @@ export class Hud {
         m.under = under;
         m.el.classList.toggle('under', under);
       }
-      const w = 26 + Math.max(m.name.textContent.length * 9.2, m.note.textContent.length * 7.4),
+      const w = (26 + Math.max(m.name.textContent.length * 9.2, m.note.textContent.length * 7.4)) * zoom,
         x0 = m.side ? m.x - w : m.x - 8,
         x1 = m.side ? m.x + 8 : m.x + w,
-        y0 = m.y - 18,
-        y1 = m.y + 18;
+        y0 = m.y - 18 * zoom,
+        y1 = m.y + 18 * zoom;
       const clash = taken.some((t) => x0 < t[1] && x1 > t[0] && y0 < t[3] && y1 > t[2]);
       if (clash !== m.mute) {
         m.mute = clash;
@@ -305,13 +305,16 @@ export class Hud {
   drawCompass(heading, pins) {
     const c = this.compass;
     if (!c) return;
-    const w = c.clientWidth,
-      dpr = Math.min(2, devicePixelRatio || 1);
+    // Drawn in units of a normal window, and enlarged together with everything else.
+    const w = c.clientWidth / zoom,
+      dpr = Math.min(2, devicePixelRatio || 1) * zoom;
     if (!w) return;
-    const H = 46;
-    if (c.width !== Math.round(w * dpr)) {
-      c.width = Math.round(w * dpr);
-      c.height = H * dpr;
+    const H = 46,
+      wide = Math.round(w * dpr),
+      tall = Math.round(H * dpr);
+    if (c.width !== wide || c.height !== tall) {
+      c.width = wide;
+      c.height = tall;
     }
     const g = this.cx;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -414,7 +417,7 @@ export class Hud {
     if (suit)
       for (const e of this.actions.querySelectorAll('.btn')) {
         const b = box(e);
-        if (b && b.left > innerWidth * 0.4 && b.bottom > suit.top && b.top < suit.bottom) to = Math.min(to, b.left);
+        if (b && b.left > innerWidth * 0.3 && b.bottom > suit.top && b.top < suit.bottom) to = Math.min(to, b.left);
       }
     set('--suit-w', to < Infinity ? to - 8 - edge : null);
   }
@@ -442,14 +445,14 @@ export class Hud {
       const b = range.getBoundingClientRect();
       if (b.width && b.top < c.bottom && b.bottom > c.top) from = Math.max(from, b.right + 16);
     }
-    if (innerWidth <= 760) {
+    if (innerWidth <= 760 && innerHeight > innerWidth) {
       const most = Math.min(320, innerWidth * 0.62);
       set('--compass-w', Math.max(120, Math.min(most, innerWidth - edge - from)));
       set('--compass-x', null);
       return;
     }
     const to = this.tools.getBoundingClientRect().left - 14,
-      most = Math.min(440, innerWidth * 0.38),
+      most = Math.min(440 * zoom, innerWidth * 0.38),
       mid = innerWidth / 2,
       half = Math.min(mid - from, to - mid),
       centred = half * 2 >= 250,
@@ -492,10 +495,16 @@ export class Hud {
         foot = H - top + 12;
       }
     }
-    if (to - from < 15 * rem) [from, to] = [edge, W - edge];
+    // On a phone held sideways a narrow column will do. Without any column: the whole width, above the buttons.
+    if (to - from < (document.documentElement.classList.contains('short') ? 10 : 15) * rem) {
+      [from, to] = [edge, W - edge];
+      if (top > H * 0.35 && top < H) foot = H - top + 12;
+    }
     const full = Math.min(44 * rem, W - 2 * edge),
       centred = (W - full) / 2 >= from && (W + full) / 2 <= to;
-    set('--over', W <= 760 && top < H ? H - top + 14 : null); // arrival titles on a phone
+    // Arrival titles stand above the buttons where the two would meet.
+    const meet = edge + Math.min(40 * rem, W * 0.86) > Math.min(...keys.map((b) => b.left)) - 14;
+    set('--over', meet && top < H ? H - top + 14 : null);
     set('--mid', centred ? null : (from + to) / 2);
     set('--room', centred ? null : to - from);
     set('--foot', foot);

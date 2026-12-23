@@ -6,7 +6,7 @@
   box-sizing: border-box;
 }
 html {
-  font-size: calc(16px * var(--text-scale));
+  font-size: calc(16 * var(--px) * var(--text-scale));
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
 }
@@ -44,8 +44,8 @@ body {
   inset: 0;
   pointer-events: none;
   overflow: hidden;
-  --low: clamp(20px, 5vh, 52px);
-  --foot: max(clamp(74px, 12vh, 128px), calc(var(--low) + max(46px, 2.4rem) + 6px));
+  --low: clamp(20px, 5vh, 52 * var(--px));
+  --foot: max(clamp(74px, 12vh, 128 * var(--px)), calc(var(--low) + max(46 * var(--px), 2.4rem) + 6px));
   --cap: 0px;
 }
 #ui > * {
@@ -138,7 +138,7 @@ label,
   align-items: center;
   justify-content: center;
   gap: 0.6em;
-  min-height: 46px;
+  min-height: calc(46 * var(--px));
   padding: 0.55em 1.3em;
   border: 1px solid var(--line-2);
   border-radius: var(--r);
@@ -189,8 +189,8 @@ label,
 .iconbtn {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: calc(44 * var(--px));
+  height: calc(44 * var(--px));
   border-radius: var(--r);
   color: var(--ink);
   transition:
@@ -320,7 +320,7 @@ label,
 .third {
   position: absolute;
   left: calc(var(--gut) + var(--safe-l));
-  bottom: max(clamp(120px, 24vh, 230px), var(--over, 0px));
+  bottom: max(clamp(120px, 24vh, 230 * var(--px)), var(--over, 0px));
   max-width: min(40rem, 86vw);
   opacity: 0;
   transition: opacity 0.6s;
@@ -357,7 +357,7 @@ label,
 .toasts {
   position: absolute;
   right: calc(var(--gut) + var(--safe-r));
-  top: calc(76px + var(--safe-t));
+  top: calc(76 * var(--px) + var(--safe-t));
   display: grid;
   gap: 8px;
   justify-items: end;
@@ -444,7 +444,7 @@ label,
   scrollbar-color: var(--line-2) transparent;
 }
 .panel.full {
-  width: min(1240px, 100%);
+  width: min(1240 * var(--px), 100%);
   height: 100%;
 }
 .panel.narrow {
@@ -473,8 +473,10 @@ label,
   .dialog {
     padding: calc(var(--safe-t) + 8px) 8px calc(var(--safe-b) + 8px);
   }
+  /* A long line may cover a read-out for a moment, which must not shine through. */
   .captions p {
     font-size: 1rem;
+    background: rgba(8, 9, 11, 0.96);
   }
 }
 @media (forced-colors: active) {

@@ -43,7 +43,7 @@ export function showMap(app, { select } = {}) {
       },
       h(
         'span.globe',
-        { style: { '--s': `${px.toFixed(0)}px`, '--d': `${size.toFixed(0)}px` } },
+        { style: { '--s': `calc(${px.toFixed(0)} * var(--px))`, '--d': `calc(${size.toFixed(0)} * var(--px))` } },
         h('img', {
           src: url(`worlds/${id}.webp`),
           alt: '',

@@ -69,13 +69,19 @@ export function reducedMotion() {
   return settings.reduceMotion === 'on' || (settings.reduceMotion === 'system' && media.matches);
 }
 
+/** Everything on the glass grows with large windows, so that it can still be read from a chair. */
+export let zoom = 1;
+
 export function applySettings() {
   const root = document.documentElement;
+  zoom = Math.min(1.9, Math.max(1, Math.min(innerWidth / 1700, innerHeight / 950)));
+  root.style.setProperty('--zoom', zoom.toFixed(3));
   root.style.setProperty('--text-scale', settings.textSize);
   root.dataset.font = settings.font;
   root.dataset.motion = reducedMotion() ? 'reduced' : 'full';
-  // Large text on a narrow phone: read-outs then grow less than captions, lessons and cards do.
+  // Large text on a narrow phone, or on one held sideways: labels then grow less than captions, lessons and cards do.
   root.classList.toggle('tight', innerWidth < 336 * settings.textSize);
+  root.classList.toggle('short', innerWidth > innerHeight && innerHeight < 300 * settings.textSize);
 }
 addEventListener('resize', applySettings);
 

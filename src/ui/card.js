@@ -86,8 +86,12 @@ export function cardElement(card, { audio, flipped = false } = {}) {
   const back = h(
     'div.face.back',
     null,
-    h('header', null, h('span.meta', `${w.name}. ${card.category}`), h('h3', card.title)),
-    h('div.bar', null, levels, speech.available ? say : null),
+    h(
+      'div.side',
+      null,
+      h('header', null, h('span.meta', `${w.name}. ${card.category}`), h('h3', card.title)),
+      h('div.bar', null, levels, speech.available ? say : null)
+    ),
     h(
       'div.read',
       { tabindex: '0' },

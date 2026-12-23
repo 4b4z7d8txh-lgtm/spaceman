@@ -147,7 +147,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 0.4rem;
   padding: 0 1rem 0.6rem 1.4rem;
+}
+.back .bar .iconbtn {
+  flex: none;
+  width: calc(44 * var(--px));
 }
 .lv {
   border: 1px solid var(--line-2);
@@ -168,8 +173,8 @@
 }
 .lv span {
   display: block;
-  padding: 0.5rem 0.95rem;
-  font: 500 0.96rem/1.2 var(--display);
+  padding: 0.5rem min(0.95rem, 2.9vw);
+  font: 500 min(0.96rem, 4.4vw) / 1.2 var(--display); /* leaves room for the read-aloud button on every phone */
   color: var(--ink-2);
   transition:
     background 0.15s,
@@ -260,7 +265,7 @@
   font: 400 0.98rem/1 var(--instrument);
 }
 .overall .meter {
-  width: clamp(70px, 14vw, 190px);
+  width: clamp(70px, 14vw, 190 * var(--px));
   height: 3px;
 }
 .album {
@@ -282,7 +287,7 @@
   align-items: center;
   gap: 0.6rem;
   width: 100%;
-  min-height: 38px;
+  min-height: calc(38 * var(--px));
   padding: 0.3rem 0.7rem;
   border-radius: var(--r);
   text-align: left;
@@ -330,7 +335,7 @@
   border: 1px solid var(--line-2);
   border-radius: var(--r);
   padding: 0 0.75rem;
-  min-height: 42px;
+  min-height: calc(42 * var(--px));
 }
 .search:focus-within {
   outline: 2px solid var(--accent);
@@ -342,7 +347,7 @@
   flex: 1;
   width: 100%;
   min-width: 0;
-  min-height: 40px;
+  min-height: calc(40 * var(--px));
   outline: none !important;
 }
 .search input::placeholder {
@@ -363,7 +368,7 @@
 }
 .sel select {
   appearance: none;
-  min-height: 42px;
+  min-height: calc(42 * var(--px));
   padding: 0 2rem 0 0.8rem;
   border: 1px solid var(--line-2);
   border-radius: var(--r);
@@ -559,7 +564,7 @@
   gap: 1rem;
   color: var(--ink-2);
   font: 400 0.95rem/1 var(--instrument);
-  min-height: 44px;
+  min-height: calc(44 * var(--px));
 }
 .dots {
   display: flex;
@@ -567,7 +572,7 @@
   flex: 1;
 }
 .dots i {
-  width: 22px;
+  width: calc(22 * var(--px));
   height: 3px;
   background: var(--line-2);
 }
@@ -591,7 +596,7 @@
   justify-content: space-between;
   gap: 1rem;
   text-align: left;
-  min-height: 52px;
+  min-height: calc(52 * var(--px));
   padding: 0.7rem 1.05rem;
   border: 1px solid var(--line-2);
   border-radius: var(--r);
@@ -679,8 +684,8 @@
   border-radius: 50%;
   background: radial-gradient(circle at 50% 50%, #fff4dc 0 88%, #ffdf9e 95%, #f7a94b 99.4%, #c86a1e 100%);
   box-shadow:
-    0 0 60px 14px rgba(255, 176, 84, 0.42),
-    0 0 160px 40px rgba(255, 160, 70, 0.16);
+    0 0 3.75rem 0.9rem rgba(255, 176, 84, 0.42),
+    0 0 10rem 2.5rem rgba(255, 160, 70, 0.16);
 }
 .sunlimb .name,
 .sunlimb .got {
@@ -1081,7 +1086,7 @@
   }
   .face.back {
     display: grid;
-    grid-template: auto 1fr / minmax(13rem, 17rem) 1fr;
+    grid-template: 100% / minmax(13rem, 17rem) 1fr;
   }
   .back header {
     padding: 1.1rem 1.1rem 0.7rem 1.4rem;
@@ -1097,8 +1102,11 @@
     gap: 0.4rem;
     padding-bottom: 1rem;
   }
+  .side {
+    overflow: auto;
+    scrollbar-width: thin;
+  }
   .read {
-    grid-area: 1 / 2 / -1 / -1;
     border-left: 1px solid var(--line);
     padding: 1.1rem 1.4rem 1.1rem;
   }
@@ -1138,6 +1146,32 @@
     position: absolute;
     left: 0.3rem;
     bottom: 0.8rem;
+  }
+  /* Very little height: reading aloud is offered at the top, where it is always in view. */
+  .side {
+    position: relative;
+  }
+  .side .meta {
+    display: block;
+    padding-right: 2.2rem;
+  }
+  .side .iconbtn {
+    position: absolute;
+    top: 0.4rem;
+    right: 0.4rem;
+  }
+  .short .back header {
+    padding-block: 0.7rem 0.5rem;
+  }
+  .short .back h3 {
+    font-size: 1.1rem;
+  }
+  /* Large text leaves no room beside the buttons. The words stay for screen readers. */
+  .short .newcard {
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
 @media (max-width: 520px) {

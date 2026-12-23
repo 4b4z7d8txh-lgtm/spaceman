@@ -75,8 +75,10 @@ test('the page and its Home Screen icons are complete', () => {
     if (type === 'image/png') assert.equal(`${b.readUInt32BE(16)}x${b.readUInt32BE(20)}`, sizes, f);
     else assert.match(b.toString('utf8'), /^<svg /, f);
   }
+  for (const { src: f } of app.screenshots) assert.ok(existsSync(path.join(pub, f)), f);
   // Addresses must stay relative, so the game runs from any folder.
-  for (const u of [app.start_url, app.scope, ...app.icons.map((i) => i.src)]) assert.doesNotMatch(u, /^\/|:/);
+  for (const u of [app.start_url, app.scope, ...[...app.icons, ...app.screenshots].map((i) => i.src)])
+    assert.doesNotMatch(u, /^\/|:/);
 });
 
 test('the download stays reasonable', () => {

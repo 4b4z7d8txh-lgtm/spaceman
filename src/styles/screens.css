@@ -488,6 +488,20 @@
   color: #f3b3a7;
 }
 
+/* Settings, Offline */
+.stack {
+  display: grid;
+  gap: 0.7rem;
+  justify-items: start;
+}
+.stack h3 {
+  font: 600 1.06rem/1.3 var(--display);
+}
+.stack .meter {
+  width: 100%;
+  height: 4px;
+}
+
 /* Log, help, credits */
 .log {
   display: grid;

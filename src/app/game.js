@@ -202,8 +202,8 @@ export class Game {
   openLog() {
     return this._menu('log');
   }
-  openSettings() {
-    return this._menu('settings');
+  openSettings(page) {
+    return this._menu('settings', page);
   }
   openPause(opts) {
     return this._menu('pause', opts);
@@ -284,6 +284,13 @@ export class Game {
         'Part of the game could not be fetched. Check your connection, then reload the page. Your cards are saved.',
         () => location.reload(),
         { label: 'Reload the page', title: false }
+      );
+    else if (navigator.onLine === false)
+      showProblem(
+        this.app,
+        'That place is not on this device yet',
+        'You are offline. Connect once and visit it, or download the whole game under Settings, Offline. Then it works anywhere.',
+        retry
       );
     else
       showProblem(

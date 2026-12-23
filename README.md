@@ -55,7 +55,7 @@ npm run preview
 ```
 
 `npm run build` writes the game to `dist/`. `npm test` checks the content, units, orbits, saved progress, keys,
-read-aloud, automatic picture quality, shaders and files.
+read-aloud, automatic picture quality, playing offline, shaders and files.
 
 ## Controls
 
@@ -80,6 +80,18 @@ Pause, Controls and help.
 
 An iPhone cannot fill the screen from a web page. Add the game to the Home Screen from the Share menu instead, and it
 opens without the browser bars. It keeps its own saved progress there.
+
+## Install it and play offline
+
+The game can be installed as an app and works without a connection. This needs the finished version (`npm run build`) on
+a web address that starts with `https`, or on `localhost`.
+
+- Choose the download button at the top right of the title screen, or Settings, Offline.
+- **Install.** Chrome, Edge and Android browsers show an Install button there. On an iPhone or iPad use Share, Add to Home
+  Screen. In Safari on a Mac use File, Add to Dock.
+- **Play offline.** The first visit saves the launch and Earth's orbit, about 10 MB. Places are saved as the player visits
+  them. "Download the whole game" fetches everything at once, about 51 MB.
+- **New versions** arrive in the background and start when the game is next closed and opened, or from the same page.
 
 ## What is in it
 
@@ -185,6 +197,7 @@ public/terrain        measured ground of three landing sites
 public/cards          pictures on the cards
 public/worlds         small pictures for the star map
 public/icons          icons for the Home Screen
+public/screenshots    pictures for the browser's install window
 src/app               settings, saved game, input, reading levels, units
 src/render            Three.js pipeline: planets, Sun, terrain, smoke, clouds
 src/worlds            what each world and landing site looks like
@@ -192,7 +205,8 @@ src/models            rocket, ship, spacesuit, landers and rovers
 src/scenes            launch, space, landing and walking, cloud flight
 src/ui                read-outs, cards, album, quizzes, map, settings
 src/audio             music, effects and read-aloud
-tools                 scripts that made the maps, models and card pictures
+src/sw.js             keeps the game's files on the device
+tools                 scripts that made the maps, models and card pictures, and the list of files to keep
 tests                 automatic checks
 ```
 

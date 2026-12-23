@@ -8,8 +8,8 @@ drawn in software at a few frames a second. Looks and behaviour could be judged 
 
 ## 1. Automatic checks
 
-- [x] `npm test`: all 63 checks pass (content, units, orbits, saved progress, damaged saves, keys, read-aloud, automatic
-      picture quality, keeping the screen on, shaders, icons, files and packed data)
+- [x] `npm test`: all 69 checks pass (content, units, orbits, saved progress, damaged saves, keys, read-aloud, automatic
+      picture quality, keeping the screen on, playing offline, shaders, icons, files and packed data)
 - [x] `npm run build` finishes, and the built game runs from a sub-folder of a plain file server
 - [x] The built game asks no other server for anything
 - [x] Accessibility audit (axe-core, WCAG 2.2 A and AA) of the title, orbit read-outs, every menu, a card and a quiz, at
@@ -122,6 +122,10 @@ the bottom, read why there is no landing, climb back to orbit.
       it (simulated).
 - [x] The screen stays on for five minutes after the last touch, and a refusal is taken quietly (simulated)
 - [ ] Back gesture, screen staying on and Home Screen icon on a real phone
+- [x] Playing offline, with the web server switched off: title and Earth's orbit after one visit, a landing on the Moon after
+      the full download, and a clear message for a place that is not saved
+- [x] The full download stops at a missing file, keeps what arrived and resumes. A new version installs and keeps it complete.
+- [ ] Installing the app, and playing it in flight mode, on a real phone, tablet and computer
 - [x] Gamepad with a stand-in device: walk, turn, jump, pause
 - [ ] Real gamepad
 

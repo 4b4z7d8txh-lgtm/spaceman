@@ -9,6 +9,12 @@
   "background_color": "#07080a",
   "theme_color": "#07080a",
   "categories": ["education", "games"],
+  "screenshots": [
+    { "src": "screenshots/title.webp", "type": "image/webp", "sizes": "1920x1080", "form_factor": "wide", "label": "The rocket on its launch pad at dusk" },
+    { "src": "screenshots/saturn.webp", "type": "image/webp", "sizes": "1600x900", "form_factor": "wide", "label": "Saturn and its rings from orbit" },
+    { "src": "screenshots/mars.webp", "type": "image/webp", "sizes": "1600x900", "form_factor": "wide", "label": "Walking in Jezero crater on Mars" },
+    { "src": "screenshots/phone.webp", "type": "image/webp", "sizes": "780x1688", "form_factor": "narrow", "label": "The title screen on a phone" }
+  ],
   "icons": [
     { "src": "icon.svg", "type": "image/svg+xml", "sizes": "any" },
     { "src": "icons/icon-192.png", "type": "image/png", "sizes": "192x192" },

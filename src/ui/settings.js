@@ -5,12 +5,16 @@ import { choice, toggle, slider } from './controls.js';
 import { resetProgress } from '../app/store.js';
 import { speech } from '../audio/speech.js';
 import { data, collected } from '../app/data.js';
+import { available } from '../app/offline.js';
+import { offlinePage } from './offline.js';
 
 const SAMPLE = 'On Mars you would weigh about a third of what you weigh on Earth.';
 
-export function showSettings(app) {
+/** first: name of the page to open on. */
+export function showSettings(app, first = 'Reading') {
   const { ui, audio } = app;
-  let entry;
+  let entry,
+    leave = null; // ends the updates of the Offline page
   const sections = {
     Reading: () => [
       choice(
@@ -143,6 +147,12 @@ export function showSettings(app) {
       ];
     }
   };
+  if (available)
+    sections.Offline = () => {
+      const { parts, off } = offlinePage(app);
+      leave = off;
+      return parts;
+    };
   const names = Object.keys(sections),
     body = h('div.scroll.fields', { role: 'tabpanel', tabindex: '-1' });
   const tabs = names.map((name, i) =>
@@ -157,6 +167,8 @@ export function showSettings(app) {
       t.setAttribute('aria-selected', String(k === i));
       t.tabIndex = k === i ? 0 : -1;
     });
+    leave?.();
+    leave = null;
     body.setAttribute('aria-labelledby', `set-${i}`);
     clear(body).append(...[sections[names[i]]()].flat(3).filter(Boolean));
     body.scrollTop = 0;
@@ -179,6 +191,7 @@ export function showSettings(app) {
     },
     tabs
   );
+  select(Math.max(0, names.indexOf(first)));
   entry = ui.open(
     panel('Settings', h('div.settings', null, list, body), {
       cls: 'mid',
@@ -187,7 +200,13 @@ export function showSettings(app) {
         entry.close();
       }
     }),
-    { label: 'Settings', onClose: () => speech.stop(), focus: '[role=tab]' }
+    {
+      label: 'Settings',
+      onClose: () => {
+        speech.stop();
+        leave?.();
+      },
+      focus: '[role=tab][aria-selected=true]'
+    }
   );
-  select(0);
 }

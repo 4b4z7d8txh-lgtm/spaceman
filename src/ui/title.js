@@ -5,6 +5,7 @@ import { save, persist } from '../app/store.js';
 import { data, collected } from '../app/data.js';
 import { bus } from '../app/events.js';
 import { canFill, onFill, toggleFill } from '../app/screen.js';
+import { available } from '../app/offline.js';
 
 const LEVELS = [
   ['explorer', 'Explorer', 'Simple words and short sentences.'],
@@ -69,6 +70,7 @@ export async function showTitle(app, game) {
       mute,
       iconButton('settings', 'Settings', () => game.openSettings()),
       fill,
+      available ? iconButton('save', 'Install and play offline', () => game.openSettings('Offline')) : null,
       iconButton('info', 'Credits and sources', () => game.openCredits())
     ),
     h(

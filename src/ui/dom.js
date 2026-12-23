@@ -50,6 +50,7 @@ const PATHS = {
   lock: '<rect x="6" y="11" width="12" height="8.5" rx="1.4"/><path d="M8.5 11V8.3a3.5 3.5 0 017 0V11"/>',
   check: '<path d="M5 12.8l4.4 4.2L19 7.5"/>',
   hand: '<path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3"/><circle cx="12" cy="12" r="3.6"/>',
+  save: '<path d="M12 4v10.500M7 10l5 4.800L17 10M4.500 16v3.500h15V16"/>',
   up: '<path d="M12 19V5.5M6 11l6-5.8L18 11"/>',
   down: '<path d="M12 5v13.5M6 13l6 5.8 6-5.8"/>',
   run: '<path d="M5 6l6 6-6 6M12.5 6l6 6-6 6"/>',

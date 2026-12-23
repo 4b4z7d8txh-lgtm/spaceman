@@ -12,6 +12,7 @@ import { AudioEngine } from './audio/engine.js';
 import { applySettings } from './app/settings.js';
 import { stayAwake } from './app/screen.js';
 import { speech } from './audio/speech.js';
+import { start as keepOffline } from './app/offline.js';
 
 const boot = document.getElementById('boot');
 
@@ -61,6 +62,7 @@ function start() {
     .then(() => {
       boot.classList.add('off');
       setTimeout(() => boot.remove(), 700);
+      keepOffline();
     })
     .catch((err) => {
       console.error(err);

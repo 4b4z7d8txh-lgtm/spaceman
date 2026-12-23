@@ -14,10 +14,12 @@ public/
   models/                  spacesuit mesh
   cards/                   one picture per card
   worlds/                  portraits for the star map
+  screenshots/             pictures for the browser's install window
   fonts/                   self-hosted fonts
   licences.txt             licence texts, also shown in the game
 src/
   main.js                  boot: settings, data, director, title screen
+  sw.js                    service worker: keeps the game's files on the device
   app/                     no Three.js scenes in here: director, game actions, input, settings, saved game,
                            reading level, units, quality, full screen, file loading
   render/                  HDR pipeline and everything that is drawn by a shader
@@ -120,6 +122,19 @@ the browser's `CloseWatcher` it closes the top menu. With no menu open it pauses
 `src/app/screen.js` keeps the screen on for five minutes after the last touch, because a launch takes longer than most
 phones wait before they go dark. `public/manifest.json` and `public/icons` let players add the game to the Home Screen;
 `tools/icons.cjs` draws the icons.
+
+## Offline
+
+`src/sw.js` is a service worker that answers every request for a file of the game from the device, and saves what it has to
+fetch. `tools/offline.js` runs at the end of `npm run build` and writes it to `dist/sw.js` with a list of all files: path,
+fingerprint, size, and whether the file is saved on the first visit. That first part is the code, the menus, the launch and
+Earth's orbit. If Earth's orbit ever needs another texture, add it to `FIRST` in `tools/offline.js`. `npm run dev` does not
+use the worker.
+
+Saved files carry their fingerprint in the address (`?v=…`), so two versions can lie side by side. A new version fetches only
+what changed, including worlds the player had saved, and waits until the old one is closed everywhere or the player asks for
+it. Code and content therefore always belong together. `src/app/offline.js` does the rest in the page: installing,
+downloading everything, resuming, and freeing the space. The player sees it in `src/ui/offline.js`.
 
 ## Read-outs
 

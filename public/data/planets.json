@@ -1275,7 +1275,7 @@
           {
             "q": "What made the orange soil that Apollo 17 found?",
             "a": ["Droplets of glass from a volcanic fountain","Rust from water","Living bacteria","Rocket fuel"],
-            "why": "Fire fountains sprayed it about 3.6 billion years ago."
+            "why": "Fire fountains sprayed it about 3.5 billion years ago."
           },
           {
             "q": "Where on the Moon is there water ice?",
@@ -2434,9 +2434,9 @@
           "category": "Geology",
           "rarity": "rare",
           "wow": ["About [[29 km]]","of ice, give or take [[10 km]]"],
-          "explorer": "Scientists have argued for years about how thick this ice is. In 2026 the Juno team gave a new answer. The ice may be three times as thick as Mount Everest is tall.",
-          "scientist": "Juno listened to Europa’s faint microwave glow in 2022. The results, published in January 2026, suggest about [[29 km]] of cold, stiff ice in the region it saw, with small cracks and bubbles only near the top. Warmer ice may lie beneath and make the shell thicker still.",
-          "source": "NASA JPL, Juno; Levin et al., Nature Astronomy (2026)",
+          "explorer": "Scientists have argued for years about how thick this ice is. In December 2025 the Juno team gave a new answer. The ice may be three times as thick as Mount Everest is tall.",
+          "scientist": "Juno listened to Europa’s faint microwave glow in 2022. The results, published in December 2025, suggest about [[29 km]] of cold, stiff ice in the region it saw, with small cracks and bubbles only near the top. Warmer ice may lie beneath and make the shell thicker still.",
+          "source": "NASA JPL, Juno; Levin et al., Nature Astronomy (2025)",
           "hint": "Look at the ground close to the ship.",
           "find": {"in":"surface","site":"conamara","at":[34,24],"name":"Ice sounding"},
           "alt": "A smooth sheet of clear, blue ice with cracks inside."
@@ -3458,7 +3458,7 @@
           {
             "q": "Which element was found in the ice grains in 2023?",
             "a": ["Phosphorus","Gold","Helium","Uranium"],
-            "why": "It is vital for DNA and cell walls on Earth."
+            "why": "On Earth it is vital for DNA and for the skin of every cell."
           },
           {
             "q": "What do the silica grains point to?",

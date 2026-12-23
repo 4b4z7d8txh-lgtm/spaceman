@@ -169,6 +169,12 @@
 .minilog:empty {
   display: none;
 }
+/* No room for it. It keeps its height out of sight, so that the read-outs know when it fits again. */
+.minilog.off {
+  position: absolute;
+  width: 100%;
+  visibility: hidden;
+}
 .tele {
   position: absolute;
   right: calc(var(--gut) + var(--safe-r));
@@ -375,12 +381,12 @@ button.mark.left .txt {
   background: rgba(6, 7, 9, 0.6);
 }
 
-/* Lessons */
+/* Lessons. They rise above a caption by a transform, which like the caption's fade goes on while the page is busy. */
 .tutor {
   position: absolute;
   left: var(--mid, 50%);
-  bottom: calc(var(--foot) + var(--cap) + var(--safe-b));
-  transform: translate(-50%, 6px);
+  bottom: calc(var(--foot) + var(--safe-b));
+  transform: translate(-50%, calc(6px - var(--cap)));
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -394,7 +400,7 @@ button.mark.left .txt {
   opacity: 0;
   transition:
     opacity 0.25s,
-    transform 0.25s var(--ease),
+    transform 0.3s var(--ease),
     bottom 0.3s var(--ease);
   font-size: 1.05rem;
   line-height: 1.4;
@@ -403,7 +409,7 @@ button.mark.left .txt {
 }
 .tutor.on {
   opacity: 1;
-  transform: translate(-50%, 0);
+  transform: translate(-50%, calc(0px - var(--cap)));
 }
 .tutor .ic {
   color: var(--accent);

@@ -79,7 +79,7 @@ export class Hud {
     this._log();
     // Read-outs, captions and lessons share the window. Their places follow from what is on screen.
     this.watch = new ResizeObserver(() => this._arrange());
-    for (const el of [this.el, this.head, this.suit, this.actions, this.tele]) this.watch.observe(el);
+    for (const el of [this.el, this.head, this.suit, this.logBox, this.actions, this.tele]) this.watch.observe(el);
     requestAnimationFrame(() => {
       if (this._on !== false) this.el.classList.add('on');
     });
@@ -407,6 +407,7 @@ export class Hud {
     if (this.compass) this._fitCompass(edge, set);
     this._fitTelemetry(set, box);
     this._fitSuit(edge, set, box);
+    this._fitLog(rem);
     this._fitCaptions(rem, edge, set, box);
   }
 
@@ -420,6 +421,14 @@ export class Hud {
         if (b && b.left > innerWidth * 0.3 && b.bottom > suit.top && b.top < suit.bottom) to = Math.min(to, b.left);
       }
     set('--suit-w', to < Infinity ? to - 8 - edge : null);
+  }
+
+  /** Large text in a low window: the log goes, so that the instruments stay clear of the name above them. */
+  _fitLog(rem) {
+    const height = (e) => e.getBoundingClientRect().height,
+      log = height(this.logBox),
+      top = this.suit.getBoundingClientRect().bottom - height(this.gaugeBox) - 0.8 * rem - log;
+    this.logBox.classList.toggle('off', log > 0 && top < this.head.getBoundingClientRect().bottom + 0.4 * rem);
   }
 
   /** The telemetry panel ends above the buttons that stand below it. */

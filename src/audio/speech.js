@@ -34,6 +34,19 @@ class Speech extends Emitter {
     return all.sort((a, b) => score(b) - score(a))[0] || null;
   }
 
+  /**
+   * iPhones and iPads stay silent until a first line has been started by a tap. Captions come without one, so when they
+   * are to be read aloud, a silent line goes ahead with the first tap.
+   */
+  unlock() {
+    if (this.unlocked || !settings.autoRead || !this.available) return;
+    this.unlocked = true;
+    if (this.id) return;
+    const u = new SpeechSynthesisUtterance(' ');
+    u.volume = 0;
+    this.synth.speak(u);
+  }
+
   /** `soft` lines never interrupt something the reader asked for. */
   speak(text, { id = text, soft = false } = {}) {
     if (!this.available || (settings.muted && soft)) return;
@@ -89,3 +102,7 @@ class Speech extends Emitter {
 
 export const speech = new Speech();
 addEventListener('pagehide', () => speech.stop());
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) speech.stop();
+});
+for (const e of ['touchend', 'click', 'keydown']) addEventListener(e, () => speech.unlock(), { passive: true });

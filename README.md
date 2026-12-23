@@ -87,6 +87,8 @@ Pause, Controls and help.
 - **Quizzes.** Two for each world. Passing one wins a bonus card.
 - **Optional depth.** Telemetry, a Mission Control log, and metric or imperial units.
 
+![The card album on the page for Mars, with twelve of fifteen cards found](docs/images/album.webp)
+
 ## For parents and teachers
 
 - The first screen offers Explorer, Scientist or Auto. It asks for no name and no age. Auto starts with the simple texts

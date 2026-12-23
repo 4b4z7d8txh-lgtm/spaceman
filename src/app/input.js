@@ -256,8 +256,13 @@ export class Input extends Emitter {
   }
 
   _gamepad(k) {
-    const pads = navigator.getGamepads?.() || [];
-    let gp = null;
+    let pads = [],
+      gp = null;
+    try {
+      if (!this.noPads) pads = navigator.getGamepads?.() || [];
+    } catch {
+      this.noPads = true; // a page inside a frame may not be allowed to read gamepads
+    }
     for (const p of pads)
       if (p && p.connected && p.mapping === 'standard') {
         gp = p;

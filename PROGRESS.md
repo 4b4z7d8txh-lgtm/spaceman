@@ -24,7 +24,7 @@ Status key: `[x]` done, `[ ]` pending.
 
 ## Milestone 3: Moon and Mars
 - [x] Terrain engine (worker, clipmap, baked shadows, detail materials)
-- [x] Real terrain: Taurus-Littrow (Apollo 17) and Jezero crater (Mars 2020)
+- [x] Real terrain: Taurus-Littrow (Apollo 17), Tranquility Base (Apollo 11) and Jezero crater (Mars 2020)
 - [x] Astronaut (first and third person), gravity-aware movement
 - [x] Landing sequences
 - [x] Discovery points and knowledge cards
@@ -48,7 +48,8 @@ Status key: `[x]` done, `[ ]` pending.
 - [x] Touch controls
 
 ## Milestone 6: final review
-- [ ] Full-project review and bug fixes
-- [ ] Performance pass
-- [ ] README, credits and licences
-- [ ] Test checklist
+- [x] Full-project review and bug fixes: all 23 worlds, 20 landing sites and 4 cloud flights played from start to finish
+- [x] Performance pass: draw calls, triangles, processor time and memory are listed in `docs/TEST_CHECKLIST.md`
+- [x] README, credits and licences
+- [x] Test checklist: `docs/TEST_CHECKLIST.md`. Its open items need a real device or a person: speed on a real graphics
+      chip, sound by ear, phones and tablets, Safari, a gamepad, a screen reader, children and a teacher

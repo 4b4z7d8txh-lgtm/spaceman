@@ -5,7 +5,8 @@ import { pick } from '../app/level.js';
 import { render } from '../app/units.js';
 import { canFill, onFill, toggleFill } from '../app/screen.js';
 
-export function showPause(app) {
+/** leaving: opened by the Back gesture, so that the next one leaves the game. */
+export function showPause(app, { leaving = false } = {}) {
   const { ui, game, director, audio } = app;
   const scene = director.name,
     w = data.worlds[game.where],
@@ -58,10 +59,16 @@ export function showPause(app) {
       leave(() => game.toTitle())
     )
   );
-  const el = h('div.pause', null, h('h2', 'Paused'), w && scene !== 'launch' ? h('p', render(pick(w.tagline))) : null, list);
+  const line = leaving
+    ? 'Go back once more to leave the game. Your progress is saved.'
+    : w && scene !== 'launch'
+      ? render(pick(w.tagline))
+      : '';
+  const el = h('div.pause', null, h('h2', 'Paused'), line ? h('p', line) : null, list);
   entry = ui.open(el, {
     label: 'Paused',
     cls: 'side',
+    back: !leaving,
     onClose: () => {
       unfill?.();
       audio.play('close');

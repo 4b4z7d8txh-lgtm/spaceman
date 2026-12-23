@@ -199,9 +199,10 @@ export class Shell {
   // --- dialogs ---
   /**
    * Open a dialog. `content` is an element. Returns a handle with close().
-   * Focus moves in, Tab is trapped, Escape closes unless `sticky`, and focus returns on close.
+   * Focus moves in, Tab is trapped, Escape and Android's Back close unless `sticky`, and focus returns on close.
+   * With `back: false` the Back gesture leaves the page from here.
    */
-  open(content, { label, onClose, sticky = false, scrim = true, cls = '', pause = true, focus } = {}) {
+  open(content, { label, onClose, sticky = false, scrim = true, cls = '', pause = true, back = true, focus } = {}) {
     const box = h('div.dialog', { role: 'dialog', 'aria-modal': 'true', 'aria-label': label, class: cls }, content);
     const shade = scrim ? h('div.scrim') : null;
     const entry = { box, shade, sticky, onClose, pause, back: document.activeElement };
@@ -215,11 +216,7 @@ export class Shell {
       box.addEventListener('pointerdown', (e) => {
         if (e.target === box) this.close(entry);
       });
-      // On Android the Back gesture closes the menu instead of leaving the game.
-      if (this.input?.isTouch && window.CloseWatcher) {
-        entry.watch = new CloseWatcher();
-        entry.watch.onclose = () => this.close(entry);
-      }
+      if (back) entry.watch = this.onBack(() => this.close(entry));
     }
     requestAnimationFrame(() => {
       box.classList.add('on');
@@ -256,6 +253,14 @@ export class Shell {
 
   closeAll() {
     while (this.stack.length) this.close();
+  }
+
+  /** Answers the next Back gesture on Android. Returns null where there is none, or no way to hear of it. */
+  onBack(fn) {
+    if (!this.input?.isTouch || !window.CloseWatcher) return null;
+    const watcher = new CloseWatcher();
+    watcher.onclose = fn;
+    return watcher;
   }
 
   get blocking() {

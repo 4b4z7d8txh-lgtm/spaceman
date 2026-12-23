@@ -110,10 +110,12 @@ help, the sharpness comes back. Worlds load only when they are needed, and textu
 buttons on the screen cannot be clicked. Every action there also has a key. Where a browser refuses to hand over the
 mouse, as inside some frames, dragging turns the view instead, and the lessons and the help page say so.
 
-On phones the Back gesture closes the top menu, through the browser's `CloseWatcher` where it exists. `src/app/screen.js`
-keeps the screen on for five minutes after the last touch, because a launch takes longer than most phones wait before
-they go dark. `public/manifest.json` and `public/icons` let players add the game to the Home Screen; `tools/icons.cjs`
-draws the icons.
+On Android a drag from the edge of the screen is the Back gesture, which happens by accident while looking around. Through
+the browser's `CloseWatcher` it closes the top menu. With no menu open it pauses the game, and one more leaves the page.
+
+`src/app/screen.js` keeps the screen on for five minutes after the last touch, because a launch takes longer than most
+phones wait before they go dark. `public/manifest.json` and `public/icons` let players add the game to the Home Screen;
+`tools/icons.cjs` draws the icons.
 
 ## Accessibility
 

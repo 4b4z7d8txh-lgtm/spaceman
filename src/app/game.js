@@ -34,6 +34,7 @@ export class Game {
       if (!app.ui.stack.length && app.director.scene && !app.director.switching) this.openPause();
     });
     bus.on('log', ({ text, who }) => this.log(text, who));
+    bus.on('dialog', () => this._guard());
     app.canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   }
 
@@ -41,6 +42,32 @@ export class Game {
     indexData(await loadJSON('data/planets.json'));
     await showTitle(this.app, this);
     this.prepare();
+  }
+
+  get titleUp() {
+    return this._titleUp;
+  }
+  set titleUp(on) {
+    this._titleUp = on;
+    this._guard();
+  }
+
+  /**
+   * On Android a drag from the edge of the screen is the Back gesture, which happens by accident while looking around.
+   * The first one only pauses the game. One more leaves the page.
+   */
+  _guard() {
+    const { ui, director } = this.app;
+    if (this.titleUp) {
+      this._back?.destroy();
+      this._back = null;
+    } else if (!ui.stack.length)
+      this._back ||= ui.onBack(async () => {
+        this._back = null;
+        if (ui.stack.length) return;
+        if (!director.switching) await this.openPause({ leaving: true });
+        this._guard();
+      });
   }
 
   // --- voice of the game ----------------------------------------------------------------------
@@ -186,8 +213,8 @@ export class Game {
   openSettings() {
     return this._menu('settings');
   }
-  openPause() {
-    return this._menu('pause');
+  openPause(opts) {
+    return this._menu('pause', opts);
   }
   openHelp() {
     return this._menu('help');

@@ -346,7 +346,7 @@ export default class CloudScene {
         text: 'Dive below the white clouds. The air gets thicker, warmer and darker.',
         touch: 'Dive below the bright clouds. The air gets thicker, warmer and darker.',
         when: fly,
-        done: () => this.pos.y < this.look.decks[0].base
+        done: () => this._dived
       },
       {
         id: 'clouds.boost',
@@ -354,7 +354,7 @@ export default class CloudScene {
         text: 'Hold Shift to fly faster.',
         touch: 'Hold Boost to fly faster.',
         when: fly,
-        done: () => this.boost > 0.6
+        done: () => this._boosted
       },
       {
         id: 'clouds.point',
@@ -500,6 +500,9 @@ export default class CloudScene {
       this.phase === 'leave'
         ? pos.y + Math.sin(this.pitch) * this.speed * dt
         : clamp(pos.y + Math.sin(this.pitch) * this.speed * dt, low, high);
+    // What the lessons need not explain any more.
+    if (this.boost > 0.6) this._boosted = true;
+    if (pos.y < look.decks[0].base) this._dived = true;
   }
 
   /** The player has gone as deep as the ship can. That is a discovery in itself. */

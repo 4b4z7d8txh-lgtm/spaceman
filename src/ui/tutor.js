@@ -3,7 +3,6 @@ import { h, icon } from './dom.js';
 import { settings } from '../app/settings.js';
 import { save, persist } from '../app/store.js';
 import { speech } from '../audio/speech.js';
-import { bus } from '../app/events.js';
 
 export class Tutor {
   /** steps: [{ id, text, touch, drag, icon, when(), done(), least }]. drag: for a mouse that cannot be captured. */
@@ -43,11 +42,15 @@ export class Tutor {
       return;
     }
     if (!this.cur) {
-      const i = this.steps.findIndex((s) => !s.when || s.when());
-      if (i < 0) return;
-      this.cur = this.steps[i];
-      this.t = 0;
-      this._show();
+      const s = this.steps.find((k) => !k.when || k.when());
+      if (!s) return;
+      // Nobody needs a lesson in something they have already found out alone.
+      if (s.done?.()) this._learnt(s);
+      else {
+        this.cur = s;
+        this.t = 0;
+        this._show();
+      }
       return;
     }
     if (this.text.textContent !== this._words()) this._show();
@@ -83,17 +86,18 @@ export class Tutor {
       if (!this.el.classList.contains('on')) this.el.hidden = true;
     }, 260);
   }
-  _finish() {
-    const s = this.cur;
-    if (!s) return;
+  _learnt(s) {
     save.tutorial[s.id] = 1;
     persist();
     this.steps = this.steps.filter((k) => k !== s);
+  }
+  _finish() {
+    if (!this.cur) return;
+    this._learnt(this.cur);
     this.cur = null;
     this.wait = 1.1;
     this._hide();
     this.app.audio.play('click');
-    bus.emit('tutor', s.id);
   }
   dispose() {
     clearTimeout(this._h);

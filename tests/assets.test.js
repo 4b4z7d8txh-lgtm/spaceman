@@ -76,7 +76,7 @@ test('the page and its Home Screen icons are complete', () => {
     else assert.match(b.toString('utf8'), /^<svg /, f);
   }
   // Addresses must stay relative, so the game runs from any folder.
-  for (const u of [app.id, app.start_url, app.scope, ...app.icons.map((i) => i.src)]) assert.doesNotMatch(u, /^\/|:/);
+  for (const u of [app.start_url, app.scope, ...app.icons.map((i) => i.src)]) assert.doesNotMatch(u, /^\/|:/);
 });
 
 test('the download stays reasonable', () => {

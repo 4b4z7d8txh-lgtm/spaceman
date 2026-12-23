@@ -81,6 +81,12 @@ Pause, Controls and help.
 An iPhone cannot fill the screen from a web page. Add the game to the Home Screen from the Share menu instead, and it
 opens without the browser bars. It keeps its own saved progress there.
 
+## Publish it
+
+`.github/workflows/pages.yml` tests, builds and publishes the game on GitHub Pages after every change to `main`. It needs
+one setting, once: on GitHub under Settings, Pages, set Source to GitHub Actions. The address is then
+<https://4b4z7d8txh-lgtm.github.io/spaceman/>.
+
 ## Install it and play offline
 
 The game can be installed as an app and works without a connection. This needs the finished version (`npm run build`) on

@@ -47,6 +47,7 @@ automatic picture quality and files.
 | Clouds | W A S D, Shift, H to leave | Left pad, Boost |
 | Map, cards, log | M, B, L | Top right |
 | Telemetry, sound, pause | T, N, Esc | Pause menu |
+| Full screen | Title screen or pause menu | Same, but not on an iPhone |
 
 A gamepad works for walking and flying. Menus need a keyboard, a mouse or touch. The full list is in the game under
 Pause, Controls and help.

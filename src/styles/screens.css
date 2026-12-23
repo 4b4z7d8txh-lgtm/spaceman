@@ -199,7 +199,7 @@
 .pause {
   width: min(25rem, 100%);
   overflow: auto;
-  background: linear-gradient(90deg, rgba(8, 9, 11, 0.95), rgba(8, 9, 11, 0.86));
+  background: linear-gradient(90deg, rgba(8, 9, 11, 0.97), rgba(8, 9, 11, 0.94));
   border-right: 1px solid var(--line);
   padding: calc(2.4rem + var(--safe-t)) 1.4rem calc(1.4rem + var(--safe-b)) calc(1.4rem + var(--safe-l));
 }

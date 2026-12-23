@@ -3,6 +3,7 @@ import { h, icon } from './dom.js';
 import { data, collected } from '../app/data.js';
 import { pick } from '../app/level.js';
 import { render } from '../app/units.js';
+import { canFill, onFill, toggleFill } from '../app/screen.js';
 
 export function showPause(app) {
   const { ui, game, director, audio } = app;
@@ -16,6 +17,13 @@ export function showPause(app) {
     entry.close();
     fn();
   };
+  const fill = canFill() ? item('full', 'Full screen', toggleFill) : null;
+  const unfill =
+    fill &&
+    onFill((on) => {
+      fill.querySelector('span').textContent = on ? 'Leave full screen' : 'Full screen';
+      fill.querySelector('svg').replaceWith(icon(on ? 'unfull' : 'full'));
+    });
   const list = h(
     'ul.menu',
     null,
@@ -27,6 +35,7 @@ export function showPause(app) {
       : null,
     item('log', 'Mission Control log', () => game.openLog()),
     item('settings', 'Settings', () => game.openSettings()),
+    fill,
     item('help', 'Controls and help', () => game.openHelp()),
     item('info', 'Credits and sources', () => game.openCredits()),
     scene === 'surface' || scene === 'clouds'
@@ -54,6 +63,7 @@ export function showPause(app) {
     label: 'Paused',
     cls: 'side',
     onClose: () => {
+      unfill?.();
       audio.play('close');
       if (director.scene?.wantLock && !app.input.isTouch) app.input.lock();
     }

@@ -47,7 +47,8 @@ void main() {
   E += uSunCol * max(uSunDir.y, 0.0);
   // Land.
   float high = smoothstep(700.0, 2600.0, dist); // from high up, marsh and woods read as broad patches
-  float n1 = fbm(p * 0.028), n2 = fbm(p * 0.21 + 3.0), n3 = vnoise(p * 1.9); n1 = mix(n1, 0.72 * fbm(p * 0.0031 + 9.0) + 0.28 * n1, high); n2 = mix(n2, 0.5, high * 0.8);
+  float n1 = fbm(p * 0.028), n2 = fbm(p * 0.21 + 3.0), n3 = vnoise(p * 1.9);
+  if (high > 0.0) { n1 = mix(n1, 0.72 * fbm(p * 0.0031 + 9.0) + 0.28 * n1, high); n2 = mix(n2, 0.5, high * 0.8); }
   float fine = 1.0 - smoothstep(200.0, 1600.0, dist);
   vec3 scrub = mix(vec3(0.055, 0.062, 0.034), vec3(0.115, 0.105, 0.062), smoothstep(0.3, 0.68, n1 + (n2 - 0.5) * 0.7));
   scrub *= 0.62 + 0.76 * mix(0.5, n3 * n2 * 2.0, fine); scrub = mix(scrub, scrub * vec3(0.74, 0.80, 1.05), high);

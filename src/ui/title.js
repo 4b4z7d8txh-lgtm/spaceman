@@ -4,6 +4,7 @@ import { settings, setSetting } from '../app/settings.js';
 import { save, persist } from '../app/store.js';
 import { data, collected } from '../app/data.js';
 import { bus } from '../app/events.js';
+import { canFill, onFill, toggleFill } from '../app/screen.js';
 
 const LEVELS = [
   ['explorer', 'Explorer', 'Simple words and short sentences.'],
@@ -51,6 +52,14 @@ export async function showTitle(app, game) {
     mute.replaceChildren(icon(m ? 'mute' : 'sound'));
     mute.setAttribute('aria-pressed', String(m));
   });
+  const fill = canFill() ? iconButton('full', 'Full screen', toggleFill) : null;
+  const unfill =
+    fill &&
+    onFill((on) => {
+      fill.replaceChildren(icon(on ? 'unfull' : 'full'));
+      fill.title = on ? 'Leave full screen' : 'Full screen';
+      fill.setAttribute('aria-label', fill.title);
+    });
   const el = h(
     'main.title',
     null,
@@ -59,6 +68,7 @@ export async function showTitle(app, game) {
       null,
       mute,
       iconButton('settings', 'Settings', () => game.openSettings()),
+      fill,
       iconButton('info', 'Credits and sources', () => game.openCredits())
     ),
     h(
@@ -85,6 +95,7 @@ export async function showTitle(app, game) {
 
   const leave = () => {
     off();
+    unfill?.();
     el.classList.remove('on');
     game.titleUp = false;
     save.firstRunDone = true;

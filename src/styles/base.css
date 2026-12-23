@@ -8,6 +8,7 @@
 html {
   font-size: calc(16px * var(--text-scale));
   -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
 }
 body {
   font-family: var(--body);
@@ -49,6 +50,13 @@ body {
 }
 #ui > * {
   pointer-events: none;
+}
+/* A thumb held on the screen must not select text or open the phone's copy menu. Menus and cards can still be copied. */
+#view,
+#ui > :not(.dialogs) {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 h1,
 h2,

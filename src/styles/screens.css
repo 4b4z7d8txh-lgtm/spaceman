@@ -431,7 +431,7 @@
   grid-template-columns: 1fr auto;
   gap: 0.35rem 1rem;
 }
-.slider output {
+.slider .num {
   font: 400 0.95rem/1.5 var(--instrument);
   color: var(--ink-2);
 }

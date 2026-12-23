@@ -11,7 +11,7 @@ const STEPS = [
 
 export class FlightStrip {
   constructor(app, { onskip }) {
-    this.clock = h('output.num.clock', 'T−00:11');
+    this.clock = h('div.num.clock', { role: 'timer', 'aria-label': 'Mission clock' }, 'T−00:11'); // not read out every second
     this.alt = h('dd.num');
     this.speed = h('dd.num');
     this.steps = STEPS.map(([, name]) => h('li', name));

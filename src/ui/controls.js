@@ -52,7 +52,7 @@ export function toggle(label, key, note, { get, set } = {}) {
 
 export function slider(label, key, { min = 0, max = 1, step = 0.05, format = (v) => `${Math.round(v * 100)}%` } = {}) {
   const id = `s${++n}`,
-    out = h('output.num', { for: id }, format(settings[key]));
+    out = h('span.num', { 'aria-hidden': 'true' }, format(settings[key]));
   const fill = (v) => (((v - min) / (max - min)) * 100).toFixed(1) + '%';
   return h(
     'div.field.slider',
@@ -66,10 +66,12 @@ export function slider(label, key, { min = 0, max = 1, step = 0.05, format = (v)
       max: String(max),
       step: String(step),
       value: String(settings[key]),
+      'aria-valuetext': format(settings[key]),
       style: { '--v': fill(settings[key]) },
       oninput: (e) => {
         const v = +e.target.value;
         e.target.style.setProperty('--v', fill(v));
+        e.target.setAttribute('aria-valuetext', format(v));
         out.textContent = format(v);
         setSetting(key, v);
       }

@@ -35,6 +35,10 @@ tests/                     content, units, orbits, saved game, keys, read-aloud,
 
 Only `three` is loaded at run time. Vite is used for development and building.
 
+The spacesuit, the star list and the height grids are tables of numbers, compressed and stored as text
+(`loadPacked` in `src/app/assets.js`). Some web hosts offer binary files only as downloads, which would leave the game
+without ground to walk on.
+
 ## Flow
 
 `Director` owns one renderer, one pipeline and one active scene. A scene has `load`, `enter`, `update(dt)`, `layers()`
@@ -95,7 +99,8 @@ help, the sharpness comes back. Worlds load only when they are needed, and textu
 
 `src/app/input.js` turns keyboard, mouse, touch and gamepad into the same actions (`move`, `look`, `jump`,
 `interact`, …), so scenes never ask which device is used. On foot and in the clouds the mouse is captured, which means
-buttons on the screen cannot be clicked. Every action there also has a key.
+buttons on the screen cannot be clicked. Every action there also has a key. Where a browser refuses to hand over the
+mouse, as inside some frames, dragging turns the view instead, and the lessons and the help page say so.
 
 ## Accessibility
 

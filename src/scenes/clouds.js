@@ -406,10 +406,13 @@ export default class CloudScene {
         p.wait = d / 55;
       }
     }
-    if (!n && this.points.some((p) => !p.seen))
+    if (!n) {
+      const left = this.points.some((p) => !p.seen);
       setTimeout(() => {
-        if (!this.gone) this.app.ui.toast('Nothing hidden near here. Try another height.');
+        if (!this.gone)
+          this.app.ui.toast(left ? 'Nothing hidden near here. Try another height.' : 'No hidden points are left here.');
       }, 1700);
+    }
   }
 
   // --- entry ------------------------------------------------------------------------------------

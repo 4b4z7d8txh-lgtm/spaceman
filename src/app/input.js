@@ -104,8 +104,14 @@ export class Input extends Emitter {
   }
 
   _key(e, down) {
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
     const action = KEYS[e.code];
+    if (!down) {
+      // Always let go, whatever else is held. Macs do not report keys that are released while Command is down.
+      if (e.key === 'Meta') this.keys.clear();
+      if (this.keys.delete(action)) this.emit('release', action);
+      return;
+    }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (!action || e.defaultPrevented || (this._typing(e) && e.code !== 'Escape')) return;
     this.lastActive = performance.now();
     // While a dialog is open the browser's own focus and scrolling keys must keep working.
@@ -113,15 +119,9 @@ export class Input extends Emitter {
     const onControl = e.target?.closest?.('button, a, [role="button"], input, select');
     if (onControl && (e.code === 'Enter' || e.code === 'Space')) return;
     if (this.enabled && (e.code === 'Space' || e.code.startsWith('Arrow'))) e.preventDefault();
-    if (down) {
-      if (!e.repeat) {
-        this.keys.add(action);
-        this.emit('press', action);
-      }
-    } else {
-      this.keys.delete(action);
-      this.emit('release', action);
-    }
+    if (e.repeat) return;
+    this.keys.add(action);
+    this.emit('press', action);
   }
 
   _down(e) {
@@ -190,7 +190,7 @@ export class Input extends Emitter {
    */
   _missed() {
     const n = performance.now();
-    if (n - (this._missAt || 0) < 400) return;
+    if (n - (this._missAt ?? -400) < 400) return; // the same refusal, reported twice
     this._missAt = n;
     this._misses++;
     if (this._misses >= 3 || (this._asked && !this._caught)) this._drags(true);

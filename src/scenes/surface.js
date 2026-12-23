@@ -604,10 +604,13 @@ export default class SurfaceScene {
         n++;
         q.wait = Math.hypot(q.x - p.x, q.z - p.z) / 62;
       }
-    if (!n && this.points.some((q) => !q.seen))
+    if (!n) {
+      const left = this.points.some((q) => !q.seen);
       setTimeout(() => {
-        if (!this.gone) this.app.ui.toast('Nothing hidden near here. Try somewhere else.');
+        if (!this.gone)
+          this.app.ui.toast(left ? 'Nothing hidden near here. Try somewhere else.' : 'No hidden points are left here.');
       }, 2100);
+    }
   }
 
   _examine(p) {

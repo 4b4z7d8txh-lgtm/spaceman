@@ -29,7 +29,7 @@ function read() {
     for (const k of Object.keys(out)) if (kind(old[k]) === (k === 'last' ? 'string' : kind(out[k]))) out[k] = old[k];
     for (const k of ['cards', 'visited', 'quiz'])
       out[k] = Object.fromEntries(Object.entries(out[k]).filter(([, v]) => entry(v)));
-    out.log = out.log.filter(entry);
+    out.log = out.log.filter((l) => entry(l) && l.t >= 0 && typeof l.text === 'string');
   } catch {
     /* private mode, blocked storage or unreadable data */
   }

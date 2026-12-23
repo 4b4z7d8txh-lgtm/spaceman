@@ -47,8 +47,8 @@ npm run build
 npm run preview
 ```
 
-`npm run build` writes the game to `dist/`. `npm test` checks the content, units, orbits, saved progress, read-aloud,
-automatic picture quality and files.
+`npm run build` writes the game to `dist/`. `npm test` checks the content, units, orbits, saved progress, keys,
+read-aloud, automatic picture quality and files.
 
 ## Controls
 

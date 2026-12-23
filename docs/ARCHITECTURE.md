@@ -30,7 +30,7 @@ src/
   styles/                  design tokens and components
 tools/assets/              scripts that made the maps, terrain, textures and suit (Python)
 tools/cards/               the studio that photographs the card pictures inside the engine
-tests/                     content, units, orbits, saved game, read-aloud, picture quality and files (node --test)
+tests/                     content, units, orbits, saved game, keys, read-aloud, picture quality and files (node --test)
 ```
 
 Only `three` is loaded at run time. Vite is used for development and building.

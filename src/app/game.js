@@ -199,12 +199,12 @@ export class Game {
     return this._menu('scale');
   }
 
-  /** One at a time: a second press while the file is still on its way must not open the menu twice. */
   /** A menu that stops the game is open, or on its way. */
   get held() {
     return this._opening || this.app.ui.blocking;
   }
 
+  /** One at a time: a second press while the file is still on its way must not open the menu twice. */
   async _menu(name, ...args) {
     if (this._opening) return;
     this._opening = true;

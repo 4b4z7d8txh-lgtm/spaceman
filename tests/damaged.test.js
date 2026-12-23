@@ -12,7 +12,7 @@ localStorage.setItem(
     visited: { mars: 1, moon: { orbit: 2, surface: 1 } },
     cards: { 'mars-olympus': { at: 5 }, broken: null },
     quiz: { mars: 'all', io: { explorer: { score: 3, total: 4 } } },
-    log: ['text', { text: 'Fine', who: 'Commander', met: 3 }, null],
+    log: ['text', { t: 3, text: 'Fine', who: 'Commander' }, { text: 'No time' }, { t: 4 }, null],
     unknown: 1
   })
 );

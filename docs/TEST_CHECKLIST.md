@@ -8,13 +8,18 @@ drawn in software at a few frames a second. Looks and behaviour could be judged 
 
 ## 1. Automatic checks
 
-- [x] `npm test`: all 52 checks pass (content, units, orbits, saved progress, damaged saves, read-aloud, automatic
-      picture quality, files)
+- [x] `npm test`: all 63 checks pass (content, units, orbits, saved progress, damaged saves, keys, read-aloud, automatic
+      picture quality, keeping the screen on, shaders, icons, files and packed data)
 - [x] `npm run build` finishes, and the built game runs from a sub-folder of a plain file server
 - [x] The built game asks no other server for anything
 - [x] Accessibility audit (axe-core, WCAG 2.2 A and AA) of the title, orbit read-outs, every menu, a card and a quiz, at
       laptop, phone and sideways-phone size: no violations. It cannot judge text that stands over the 3D picture, so
       that contrast was checked by eye.
+- [x] A simulated strict graphics chip, which answers "not a number" wherever the shader language leaves a result open, as
+      Macs, iPhones and Windows PCs do: not one broken pixel in over 1,000 pictures of the launch, the 23 worlds, the
+      20 landing sites and the 4 cloud flights
+- [x] No material asks for more than every WebGL 2 chip offers. Simulated chips with little or no anti-aliasing draw the
+      game, and one that cannot draw it at all gets a clear message.
 
 ## 2. Launch
 
@@ -63,6 +68,9 @@ orbit.
 | [x] | Pluto     | Sputnik Planitia    | manual landing         |
 | [x] | Charon    | Serenity Chasma     | landing skipped        |
 
+- [x] The sites marked "landing skipped" were also flown all the way down on their own: a soft touchdown on the marked
+      spot each time
+
 ## 5. Cloud flights
 
 At each planet: reach level flight, steer, boost, dive to the depth limit, collect a card on the way and the hidden one at
@@ -74,6 +82,8 @@ the bottom, read why there is no landing, climb back to orbit.
 | [x] | Saturn  | entry skipped  |
 | [x] | Uranus  | entry skipped  |
 | [x] | Neptune | entry skipped  |
+
+- [x] The entries marked "entry skipped" were also flown completely on their own, ending in level flight
 
 ## 6. Cards, album and quizzes
 
@@ -87,29 +97,43 @@ the bottom, read why there is no landing, climb back to orbit.
 ## 7. Reading and accessibility
 
 - [x] Every menu, quiz and card at text sizes from 0.9 to 1.45, on phone and laptop sizes: nothing is cut off
+- [x] Read-outs, captions and lessons at the largest text on phones (upright and sideways), tablets and a laptop: they
+      never cover a button. On the smallest phones a long line of radio hides some read-outs until it has been spoken.
 - [x] The same with the dyslexia-friendly typeface
-- [x] Read aloud at both levels with a stand-in voice: pauses, speed, switching level while it speaks, stopping
+- [x] Read aloud at both levels with a stand-in voice: pauses, speed, switching level while it speaks, stopping, and
+      the rule of Apple devices that the first line must begin with a tap
 - [x] Captions for every spoken line
 - [x] Whole visits with "Reduce motion"
 - [x] Metric and imperial units in cards, read-outs and telemetry
 - [x] Menus by keyboard alone: order of focus, Escape, focus returns to where it was
+- [x] High contrast mode as in Windows, dark and light, and "Increase contrast" as on Apple devices, both simulated: what
+      is chosen, switched on or in focus can be seen in the title, orbit, settings, album, star map, card and quiz
+- [x] What the browser hands to a screen reader for the launch read-out and the volume sliders
 - [ ] Real screen reader (VoiceOver, NVDA or TalkBack)
 
 ## 8. Controls
 
 - [x] Keyboard and mouse, including mouse capture and its release
+- [x] Keys work by their place on the keyboard, and the printed letters also work on a French one (simulated)
+- [x] Where the browser refuses to capture the mouse, dragging turns the view, and the lesson and the help page say so
 - [x] Touch: left pad, looking around, every button
 - [x] Full screen from the title and the pause menu
+- [x] The Back gesture of Android closes one menu at a time. In play the first one pauses the game and the next one leaves
+      it (simulated).
+- [x] The screen stays on for five minutes after the last touch, and a refusal is taken quietly (simulated)
+- [ ] Back gesture, screen staying on and Home Screen icon on a real phone
 - [x] Gamepad with a stand-in device: walk, turn, jump, pause
 - [ ] Real gamepad
 
 ## 9. Screens and browsers
 
-- [x] Title and menus from 390 × 664 (phone) and 812 × 331 (phone held sideways) up to 1920 × 1080
+- [x] Title, menus and read-outs from 360 × 600 (small phone) and 667 × 331 (the same held sideways) up to 3840 × 2160
 - [x] Turning the phone and resizing the window during the game
 - [x] Chromium 159: everything on this page
 - [x] Firefox 162 and WebKitGTK 2.52, a relative of Safari: the built game from the title through launch, star map, trip,
       landing on the Moon, walking, survey, album, pause menu, settings and a reload, without errors
+- [x] The built game inside a frame of another site under strict rules (no full screen, no gamepads, with and without
+      mouse capture): title, orbit, walking on the Moon, album, pause and a reload
 - [ ] Real iPhone, iPad, Android phone and tablet
 - [ ] Safari on a Mac
 
@@ -135,6 +159,8 @@ Measured per picture at the High setting. A laptop should have about 16 ms for e
 
 - [x] No memory growth after many changes of scene
 - [x] First download 4 MB, about 23 MB by the time the player stands on the Moon
+- [x] Graphics memory at its peak, on the launch pad: 222 MB on a phone at Low, 396 MB on a phone at Medium, 472 MB on a
+      laptop at High
 - [x] Automatic quality lowers and raises the picture size in a running game, and tests with simulated chips settle at
       60 pictures a second
 - [ ] Real frame rate on a mid-range laptop and on phones

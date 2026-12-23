@@ -2,6 +2,9 @@
 import { settings } from '../app/settings.js';
 import { Emitter } from '../app/events.js';
 
+/** Sentences of a text. A full stop inside a number, such as 5.4, does not end one. */
+export const sentences = (text) => text.match(/\S[\s\S]*?(?:[.!?]+["'’”)\]]*(?=\s|$)|$)/g) || [text];
+
 class Speech extends Emitter {
   constructor() {
     super();
@@ -37,7 +40,7 @@ class Speech extends Emitter {
     if (soft && this.id && this.id !== 'caption') return;
     this.stop();
     // Long passages are split into sentences: some engines cut off after about 15 seconds.
-    const parts = text.match(/[^.!?]+[.!?]+["')\]]*|[^.!?]+$/g) || [text];
+    const parts = sentences(text);
     this.id = id;
     const run = ++this.run || (this.run = 1);
     this.emit('start', id);
@@ -49,7 +52,7 @@ class Speech extends Emitter {
         this.emit('end', id);
         return;
       }
-      const u = new SpeechSynthesisUtterance(part.trim());
+      const u = new SpeechSynthesisUtterance(part);
       if (this.voice) {
         u.voice = this.voice;
         u.lang = this.voice.lang;

@@ -24,12 +24,6 @@
   font-display: swap;
 }
 @font-face {
-  font-family: 'B612 Mono';
-  src: url('/fonts/b612-mono-400.woff2') format('woff2');
-  font-weight: 400;
-  font-display: swap;
-}
-@font-face {
   font-family: 'OpenDyslexic';
   src: url('/fonts/opendyslexic-400.woff2') format('woff2');
   font-weight: 400;
@@ -60,7 +54,6 @@
   --display: 'Archivo', system-ui, sans-serif;
   --body: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
   --instrument: 'B612', system-ui, sans-serif;
-  --mono: 'B612 Mono', ui-monospace, monospace;
   --ease: cubic-bezier(0.22, 0.7, 0.2, 1);
   --r: 5px;
   --safe-t: env(safe-area-inset-top, 0px);
@@ -73,5 +66,4 @@
   --display: 'OpenDyslexic', system-ui, sans-serif;
   --body: 'OpenDyslexic', system-ui, sans-serif;
   --instrument: 'OpenDyslexic', system-ui, sans-serif;
-  --mono: 'OpenDyslexic', ui-monospace, monospace;
 }

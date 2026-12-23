@@ -303,7 +303,7 @@ label,
 .third {
   position: absolute;
   left: calc(var(--gut) + var(--safe-l));
-  bottom: clamp(120px, 24vh, 230px);
+  bottom: max(clamp(120px, 24vh, 230px), var(--over, 0px));
   max-width: min(40rem, 86vw);
   opacity: 0;
   transition: opacity 0.6s;

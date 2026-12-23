@@ -27,12 +27,30 @@ export const DEFAULTS = {
 
 const media = matchMedia('(prefers-reduced-motion: reduce)');
 
+const CHOICES = {
+  level: ['explorer', 'scientist', 'auto'],
+  units: ['metric', 'imperial'],
+  quality: ['auto', 'low', 'medium', 'high', 'ultra'],
+  textSize: [0.9, 1, 1.2, 1.45],
+  font: ['standard', 'dyslexia'],
+  reduceMotion: ['system', 'on', 'off'],
+  view: ['third', 'first']
+};
+
+/** Values that make no sense, from a damaged or hand-edited entry, fall back to the default. */
 function read() {
+  const out = { ...DEFAULTS };
   try {
-    return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) || '{}') };
+    const old = JSON.parse(localStorage.getItem(KEY) || '{}');
+    for (const k of Object.keys(out)) {
+      const v = old[k];
+      if (typeof v !== typeof out[k] || (CHOICES[k] && !CHOICES[k].includes(v))) continue;
+      if (typeof v !== 'number' || (v >= 0 && v <= 4)) out[k] = v;
+    }
   } catch {
-    return { ...DEFAULTS };
+    /* private mode, blocked storage or unreadable data */
   }
+  return out;
 }
 
 export const settings = read();

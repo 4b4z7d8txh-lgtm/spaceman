@@ -199,6 +199,6 @@ landing sites, all rocks, clouds, smoke and close-up ground, the rocket, ship, s
 the cards, and all music and sound. The mission patch is invented.
 
 **Software and fonts.** [Three.js](https://threejs.org) (MIT, includes fflate) and [Vite](https://vite.dev) (MIT, only for
-building). Archivo, Atkinson Hyperlegible Next, B612, B612 Mono and OpenDyslexic, all under the SIL Open Font Licence 1.1.
+building). Archivo, Atkinson Hyperlegible Next, B612 and OpenDyslexic, all under the SIL Open Font Licence 1.1.
 
 **The code of this game** has no licence yet. Until its owner adds one, others may read it but not reuse it.

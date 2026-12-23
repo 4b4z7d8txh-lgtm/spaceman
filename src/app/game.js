@@ -17,6 +17,7 @@ const MENUS = {
   log: [() => import('../ui/log.js'), 'showLog'],
   settings: [() => import('../ui/settings.js'), 'showSettings'],
   pause: [() => import('../ui/pause.js'), 'showPause'],
+  card: [() => import('../ui/card.js'), 'showCard'],
   finale: [() => import('../ui/finale.js'), 'showFinale'],
   help: [help, 'showHelp'],
   credits: [help, 'showCredits'],
@@ -112,7 +113,7 @@ export class Game {
       this.app.audio.play('card', { rarity: card.rarity });
       this.log(`Card collected: ${card.title}`, 'Discovery');
     }
-    if (!quiet) import('../ui/card.js').then(({ showCard }) => showCard(this.app, card, { fresh }));
+    if (!quiet) this._menu('card', card, { fresh });
     else if (fresh) this.app.ui.toast(`New card: ${card.title}`);
     if (fresh) this._milestones(card.world);
     return fresh;
@@ -132,11 +133,11 @@ export class Game {
   /** The album is full. Say so once the last card has been read. */
   _finale() {
     this.log(`All ${data.total} cards found. Outstanding work.`);
-    const off = bus.on('dialog', (open) => {
-      if (open) return;
-      off();
-      setTimeout(() => this._menu('finale'), 900);
-    });
+    const show = () => {
+      if (this._opening || this.app.ui.stack.length) setTimeout(show, 900);
+      else this._menu('finale');
+    };
+    setTimeout(show, 900);
   }
 
   found(world) {
@@ -197,15 +198,20 @@ export class Game {
     return this._menu('scale');
   }
 
-  async _menu(name, arg) {
+  /** One at a time: a second press while the file is still on its way must not open the menu twice. */
+  async _menu(name, ...args) {
+    if (this._opening) return;
+    this._opening = true;
     const [load, show] = MENUS[name];
     try {
       const module = await load();
-      this.app.audio.play('open');
-      module[show](this.app, arg);
+      if (name !== 'card') this.app.audio.play('open'); // cards bring their own sound
+      module[show](this.app, ...args);
     } catch (err) {
       console.error(err);
       this.app.ui.toast('That menu could not be opened. Check your connection.');
+    } finally {
+      this._opening = false;
     }
   }
 

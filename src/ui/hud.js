@@ -465,7 +465,7 @@ export class Hud {
    */
   _fitCaptions(rem, edge, set, box) {
     if (this.app.ui.root.classList.contains('touching')) {
-      for (const name of ['--mid', '--room', '--foot']) set(name, null);
+      for (const name of ['--mid', '--room', '--foot', '--over']) set(name, null);
       return;
     }
     const W = innerWidth,
@@ -495,6 +495,7 @@ export class Hud {
     if (to - from < 15 * rem) [from, to] = [edge, W - edge];
     const full = Math.min(44 * rem, W - 2 * edge),
       centred = (W - full) / 2 >= from && (W + full) / 2 <= to;
+    set('--over', W <= 760 && top < H ? H - top + 14 : null); // arrival titles on a phone
     set('--mid', centred ? null : (from + to) / 2);
     set('--room', centred ? null : to - from);
     set('--foot', foot);
@@ -516,7 +517,7 @@ export class Hud {
     this.offs.forEach((f) => f());
     this.watch.disconnect();
     cancelAnimationFrame(this._ar);
-    for (const name of ['--foot', '--mid', '--room', '--head', '--tele-h', '--suit-w', '--compass-w', '--compass-x'])
+    for (const name of ['--foot', '--mid', '--room', '--over', '--head', '--tele-h', '--suit-w', '--compass-w', '--compass-x'])
       this.app.ui.root.style.removeProperty(name);
     this.el.remove();
   }

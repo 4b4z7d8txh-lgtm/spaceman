@@ -18,14 +18,18 @@ const fresh = () => ({
   last: null // last world visited
 });
 
-const kind = (v) => (Array.isArray(v) ? 'list' : typeof v);
+const kind = (v) => (Array.isArray(v) ? 'list' : v === null ? 'nothing' : typeof v);
+const entry = (v) => kind(v) === 'object';
 
-/** Damaged or hand-edited entries fall back to an empty one, so a bad file never stops the game. */
+/** Damaged or hand-edited entries are left out, so a bad file never stops the game. */
 function read() {
   const out = fresh();
   try {
     const old = JSON.parse(localStorage.getItem(KEY) || '{}');
-    for (const k of Object.keys(out)) if (old[k] != null && (k === 'last' || kind(old[k]) === kind(out[k]))) out[k] = old[k];
+    for (const k of Object.keys(out)) if (kind(old[k]) === (k === 'last' ? 'string' : kind(out[k]))) out[k] = old[k];
+    for (const k of ['cards', 'visited', 'quiz'])
+      out[k] = Object.fromEntries(Object.entries(out[k]).filter(([, v]) => entry(v)));
+    out.log = out.log.filter(entry);
   } catch {
     /* private mode, blocked storage or unreadable data */
   }

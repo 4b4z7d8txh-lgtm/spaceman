@@ -124,7 +124,7 @@ Archivo: Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-
 Atkinson Hyperlegible Next: Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors
 (https://github.com/googlefonts/atkinson-hyperlegible-next)
 
-B612 and B612 Mono: Copyright 2012 The B612 Project Authors (https://github.com/polarsys/b612)
+B612: Copyright 2012 The B612 Project Authors (https://github.com/polarsys/b612)
 
 OpenDyslexic: Copyright (c) 2019-07-29, Abbie Gonzalez (https://abbiecod.es|support@abbiecod.es),
 with Reserved Font Name OpenDyslexic. Copyright (c) 12/2012 - 2019

@@ -827,7 +827,11 @@ export default class LaunchScene {
     this.clouds.forEach((c) => {
       c.object.visible = false;
     });
-    this.earth.u.uMs.value = [0, 0, 0];
+    const e = this.earth.u;
+    e.uMs.value = [0, 0, 0];
+    // Blue haze over orange desert turns mauve. A yellower map keeps Arabia the colour of sand.
+    e.uTint.value.setRGB(0.96, 0.96, 0.64);
+    e.uMapGain.value = 1.2;
   }
 
   // --- cameras -------------------------------------------------------------------------------

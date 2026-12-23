@@ -70,7 +70,6 @@ if [[ -z $FILTER || packages == *"$FILTER"* ]]; then
   done <<'LIST'
 @fontsource/b612@5.3.1 b612-latin-400-normal.woff2 b612-400.woff2
 @fontsource/b612@5.3.1 b612-latin-700-normal.woff2 b612-700.woff2
-@fontsource/b612-mono@5.3.1 b612-mono-latin-400-normal.woff2 b612-mono-400.woff2
 @fontsource-variable/archivo@5.3.1 archivo-latin-wdth-normal.woff2 archivo-var.woff2
 @fontsource-variable/atkinson-hyperlegible-next@5.3.1 atkinson-hyperlegible-next-latin-wght-normal.woff2 atkinson-next-var.woff2
 @fontsource/opendyslexic@5.3.1 opendyslexic-latin-400-normal.woff2 opendyslexic-400.woff2

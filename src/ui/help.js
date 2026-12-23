@@ -180,7 +180,7 @@ const CREDITS = [
     'Software and fonts',
     [
       ['Three.js', 'MIT licence.'],
-      ['Archivo, Atkinson Hyperlegible Next, B612, B612 Mono, OpenDyslexic', 'SIL Open Font Licence 1.1.']
+      ['Archivo, Atkinson Hyperlegible Next, B612, OpenDyslexic', 'SIL Open Font Licence 1.1.']
     ]
   ]
 ];

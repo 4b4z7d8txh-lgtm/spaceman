@@ -625,11 +625,11 @@ button.mark.left .txt {
 
 @media (max-height: 700px) and (min-width: 900px) {
   .tele {
-    width: 30rem;
+    width: min(30rem, calc(50% - var(--gut) - var(--safe-r) - 2.4rem)); /* never over the middle of the view */
   }
   .tele .groups {
     columns: 2;
-    column-gap: 1.8rem;
+    column-gap: 1.4rem;
   }
   .tele section {
     break-inside: avoid;

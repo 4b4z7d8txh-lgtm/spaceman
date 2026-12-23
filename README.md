@@ -37,7 +37,14 @@ npm install
 npm run dev
 ```
 
-Open the address it prints. For a finished version that any static web host can serve:
+Open the address it prints. To play on a phone or tablet in the same Wi-Fi network, start it like this instead and open
+the network address:
+
+```bash
+npm run dev -- --host
+```
+
+For a finished version that any static web host can serve:
 
 ```bash
 npm run build

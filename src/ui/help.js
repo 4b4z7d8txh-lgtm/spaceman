@@ -5,6 +5,7 @@ import { data } from '../app/data.js';
 import { pick } from '../app/level.js';
 import { render } from '../app/units.js';
 import { url } from '../app/assets.js';
+import { canPin } from '../app/screen.js';
 
 const K = (...k) => k.map((x) => h('span.key', x));
 
@@ -121,7 +122,13 @@ export function showHelp(app) {
     h(
       'p.note',
       'A gamepad also works for walking and flying: sticks to move and look, A to jump, X to examine, Y for a survey pulse, Start to pause.'
-    )
+    ),
+    isTouch && canPin()
+      ? h(
+          'p.note',
+          'To play without the browser bars, open the Share menu of your browser and choose Add to Home Screen. The game saves its progress separately there.'
+        )
+      : null
   );
   entry = app.ui.open(panel('Controls and help', body, { cls: 'mid', onclose: () => entry.close() }), {
     label: 'Controls and help'

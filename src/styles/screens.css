@@ -538,6 +538,9 @@
 .keys + .note {
   margin-top: 1.4rem;
 }
+.keys ~ .note + .note {
+  margin-top: 0.9rem;
+}
 .credits li {
   padding: 0.55rem 0;
   border-top: 1px solid var(--line);

@@ -65,6 +65,20 @@ test('packed files open and hold what they promise', () => {
   assert.equal(suit.length, 4 + n + info.vertices * 32 + info.triangles * 6);
 });
 
+test('the page and its Home Screen icons are complete', () => {
+  const page = readFileSync(fileURLToPath(new URL('index.html', root)), 'utf8'),
+    app = JSON.parse(readFileSync(path.join(pub, 'manifest.json'), 'utf8'));
+  for (const [, f] of page.matchAll(/(?:href|src)="\.\/([^"]+)"/g))
+    assert.ok(existsSync(path.join(pub, f)) || existsSync(fileURLToPath(new URL(f, root))), f);
+  for (const { src: f, sizes, type } of app.icons) {
+    const b = readFileSync(path.join(pub, f));
+    if (type === 'image/png') assert.equal(`${b.readUInt32BE(16)}x${b.readUInt32BE(20)}`, sizes, f);
+    else assert.match(b.toString('utf8'), /^<svg /, f);
+  }
+  // Addresses must stay relative, so the game runs from any folder.
+  for (const u of [app.id, app.start_url, app.scope, ...app.icons.map((i) => i.src)]) assert.doesNotMatch(u, /^\/|:/);
+});
+
 test('the download stays reasonable', () => {
   const files = walk(pub),
     size = files.reduce((n, f) => n + statSync(f).size, 0) / 1e6;

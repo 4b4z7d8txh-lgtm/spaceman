@@ -116,6 +116,7 @@ export class Input extends Emitter {
     this.lastActive = performance.now();
     // While a dialog is open the browser's own focus and scrolling keys must keep working.
     if (!this.enabled && action !== 'pause') return;
+    if (!this.enabled && e.code === 'Escape') e.preventDefault(); // or the browser would close a second menu
     const onControl = e.target?.closest?.('button, a, [role="button"], input, select');
     if (onControl && (e.code === 'Enter' || e.code === 'Space')) return;
     if (this.enabled && (e.code === 'Space' || e.code.startsWith('Arrow'))) e.preventDefault();

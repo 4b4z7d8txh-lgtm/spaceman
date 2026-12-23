@@ -10,6 +10,7 @@ import { Game } from './app/game.js';
 import { Shell } from './ui/shell.js';
 import { AudioEngine } from './audio/engine.js';
 import { applySettings } from './app/settings.js';
+import { stayAwake } from './app/screen.js';
 import { speech } from './audio/speech.js';
 
 const boot = document.getElementById('boot');
@@ -43,6 +44,7 @@ function start() {
   }
   const app = { canvas: document.getElementById('view') };
   app.input = new Input(app.canvas);
+  stayAwake(app.input);
   app.ui = new Shell(document.getElementById('ui'));
   app.ui.input = app.input;
   app.audio = new AudioEngine();

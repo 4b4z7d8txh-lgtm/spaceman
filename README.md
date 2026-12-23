@@ -73,10 +73,13 @@ read-aloud, automatic picture quality, shaders and files.
 | Clouds                  | W A S D, Shift, H to leave | Left pad, Boost            |
 | Map, cards, log         | M, B, L                    | Top right                  |
 | Telemetry, sound, pause | T, N, Esc                  | Pause menu                 |
-| Full screen             | Title screen or pause menu | Same, but not on an iPhone |
+| Full screen             | Title screen or pause menu | Same, see below for iPhone |
 
 A gamepad works for walking and flying. Menus need a keyboard, a mouse or touch. The full list is in the game under
 Pause, Controls and help.
+
+An iPhone cannot fill the screen from a web page. Add the game to the Home Screen from the Share menu instead, and it
+opens without the browser bars. It keeps its own saved progress there.
 
 ## What is in it
 
@@ -181,6 +184,7 @@ public/textures       planet and moon maps, ground, smoke
 public/terrain        measured ground of three landing sites
 public/cards          pictures on the cards
 public/worlds         small pictures for the star map
+public/icons          icons for the Home Screen
 src/app               settings, saved game, input, reading levels, units
 src/render            Three.js pipeline: planets, Sun, terrain, smoke, clouds
 src/worlds            what each world and landing site looks like

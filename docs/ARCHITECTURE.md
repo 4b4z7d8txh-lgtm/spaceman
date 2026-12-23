@@ -110,6 +110,11 @@ help, the sharpness comes back. Worlds load only when they are needed, and textu
 buttons on the screen cannot be clicked. Every action there also has a key. Where a browser refuses to hand over the
 mouse, as inside some frames, dragging turns the view instead, and the lessons and the help page say so.
 
+On phones the Back gesture closes the top menu, through the browser's `CloseWatcher` where it exists. `src/app/screen.js`
+keeps the screen on for five minutes after the last touch, because a launch takes longer than most phones wait before
+they go dark. `public/manifest.json` and `public/icons` let players add the game to the Home Screen; `tools/icons.cjs`
+draws the icons.
+
 ## Accessibility
 
 - Menus are real HTML dialogs with labels, focus order, focus trapping and Escape.

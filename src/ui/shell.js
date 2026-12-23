@@ -211,10 +211,16 @@ export class Shell {
     if (below) below.box.inert = true;
     this.stack.push(entry);
     this._syncInert();
-    if (!sticky)
+    if (!sticky) {
       box.addEventListener('pointerdown', (e) => {
         if (e.target === box) this.close(entry);
       });
+      // On Android the Back gesture closes the menu instead of leaving the game.
+      if (this.input?.isTouch && window.CloseWatcher) {
+        entry.watch = new CloseWatcher();
+        entry.watch.onclose = () => this.close(entry);
+      }
+    }
     requestAnimationFrame(() => {
       box.classList.add('on');
       shade?.classList.add('on');
@@ -231,6 +237,7 @@ export class Shell {
     const i = this.stack.indexOf(entry);
     if (i < 0) return;
     this.stack.splice(i, 1);
+    entry.watch?.destroy();
     entry.box.classList.remove('on');
     entry.shade?.classList.remove('on');
     entry.box.inert = true;

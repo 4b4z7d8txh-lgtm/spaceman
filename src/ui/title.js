@@ -117,7 +117,11 @@ export async function showTitle(app, game) {
 
   const ready = () => {
     audio.mood('title');
-    status.textContent = back ? 'The rocket is on the pad if you want to fly it again.' : 'The rocket is fuelled and ready.';
+    status.textContent = director.quality.software
+      ? 'This browser draws without the graphics chip, so movement will be slow. Turn on graphics acceleration in its settings.'
+      : back
+        ? 'The rocket is on the pad if you want to fly it again.'
+        : 'The rocket is fuelled and ready.';
     go.disabled = false;
     if (again) again.disabled = false;
     if (document.activeElement === document.body) go.focus({ preventScroll: true });

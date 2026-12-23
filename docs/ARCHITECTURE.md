@@ -88,7 +88,8 @@ Scientist texts or passed Scientist quizzes. It never asks for an age.
 
 `src/app/quality.js` has four presets that set resolution, samples, terrain density, rock count, smoke count, shadow
 size and ray steps. On Auto the game picks a preset from the graphics hardware and lowers or raises the resolution to
-hold the frame time. Worlds load only when they are needed, and textures are released when the player leaves.
+hold the frame time. If the smallest picture is still too slow, a lighter preset takes over. If fewer pixels do not
+help, the sharpness comes back. Worlds load only when they are needed, and textures are released when the player leaves.
 
 ## Input
 

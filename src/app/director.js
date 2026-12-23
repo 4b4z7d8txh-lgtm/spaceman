@@ -203,6 +203,9 @@ export class Director {
       this.pipeline.render(scene.layers(), this.time);
       this.dirty = false;
     }
-    if (!paused && !this.switching && this.quality.sample(raw)) this.resize();
+    if (paused || this.switching) return;
+    const change = this.quality.sample(raw);
+    if (change === 'tier') this.applyQuality();
+    else if (change) this.resize();
   }
 }

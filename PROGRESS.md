@@ -30,14 +30,14 @@ Status key: `[x]` done, `[ ]` pending.
 - [x] Discovery points and knowledge cards
 
 ## Milestone 4: every other world
-- [ ] Mercury, Venus, Earth
-- [ ] Phobos, Deimos
-- [ ] Jupiter cloud flight, Io, Europa, Ganymede, Callisto
-- [ ] Saturn cloud flight, Titan, Enceladus
-- [ ] Uranus cloud flight, Titania, Miranda
-- [ ] Neptune cloud flight, Triton
-- [ ] Pluto, Charon
-- [ ] Sun observation orbit
+- [x] Mercury, Venus, Earth
+- [x] Phobos, Deimos
+- [x] Jupiter cloud flight, Io, Europa, Ganymede, Callisto
+- [x] Saturn cloud flight, Titan, Enceladus
+- [x] Uranus cloud flight, Titania, Miranda
+- [x] Neptune cloud flight, Triton
+- [x] Pluto, Charon
+- [x] Sun observation orbit
 
 ## Milestone 5: album, quizzes, audio, accessibility, settings, polish
 - [ ] Collection album (filters, search, rarity, progress, flip)

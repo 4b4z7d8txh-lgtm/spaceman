@@ -153,7 +153,7 @@ export class CloudSea {
     this.frame = 0;
     this.eye = V3([0, look.start, 0]);
     this.at = { sun: 1, fog: 0, open: 1, near: 0 };
-    this.bolts = Array.from({ length: BOLTS }, () => new THREE.Vector4());
+    this.bolts = Array.from({ length: BOLTS }, () => new THREE.Vector4(0, 0, 0, 0)); // place in km, and brightness
     const D = Math.PI / 180,
       [az, el] = look.sun,
       sun = V3([Math.sin(az * D) * Math.cos(el * D), Math.sin(el * D), -Math.cos(az * D) * Math.cos(el * D)]),

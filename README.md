@@ -166,7 +166,7 @@ tests                 automatic checks
 ## Credits and licences
 
 Spaceman is not made or endorsed by NASA, ESA or any other space agency. The complete licence texts are in
-[`public/licences.txt`](public/licences.txt), and in the game under Pause, Credits.
+[`public/licences.txt`](public/licences.txt), and in the game under Pause, Credits and sources.
 
 **Planet and moon maps.** Most come from the public archive of the USGS Astrogeology Science Center. NASA and USGS
 material is generally free of copyright. All maps were cropped, recoloured, filled in or resized.
@@ -194,7 +194,7 @@ terrain models made for Perseverance (NASA, JPL-Caltech, USGS).
 **Sky.** Star list: Hipparcos catalogue from [d3-celestial](https://github.com/ofrohn/d3-celestial) (BSD 3-clause).
 Milky Way: rebuilt from the Tycho-2 sky map of the NASA Goddard Scientific Visualization Studio, files from CesiumJS.
 
-**Made for this game by code.** The maps of the Sun, Saturn, Uranus, Neptune, Titania and Miranda, the haze of Titan, 16
+**Made for this game by code.** The maps of the Sun, Saturn, Uranus, Neptune, Titania and Miranda, the haze of Titan, 17
 landing sites, all rocks, clouds, smoke and close-up ground, the rocket, ship, spacesuit and other hardware, the pictures on
 the cards, and all music and sound. The mission patch is invented.
 

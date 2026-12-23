@@ -56,7 +56,10 @@ export function applySettings() {
   root.style.setProperty('--text-scale', settings.textSize);
   root.dataset.font = settings.font;
   root.dataset.motion = reducedMotion() ? 'reduced' : 'full';
+  // Large text on a narrow phone: read-outs then grow less than captions, lessons and cards do.
+  root.classList.toggle('tight', innerWidth < 336 * settings.textSize);
 }
+addEventListener('resize', applySettings);
 
 export function setSetting(key, value) {
   if (settings[key] === value) return;

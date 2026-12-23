@@ -29,6 +29,7 @@ export function showPause(app) {
     item('log', 'Mission Control log', () => game.openLog()),
     item('settings', 'Settings', () => game.openSettings()),
     item('help', 'Controls and help', () => game.openHelp()),
+    item('info', 'Credits and sources', () => game.openCredits()),
     scene === 'surface' || scene === 'clouds'
       ? item(
           'up',

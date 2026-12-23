@@ -213,8 +213,12 @@ export class Rocket {
     const H = 5.9;
     for (let i = 0; i < 4; i++) {
       const p = new Kit();
-      const mat = i % 2 ? M.white : M.white;
-      p.cyl(mat, R - 0.1, 2.17, H, 0, H / 2, 0, { seg: 24, open: true, arc: Math.PI / 2 - 0.012, start: (i * Math.PI) / 2 });
+      p.cyl(M.white, R - 0.1, 2.17, H, 0, H / 2, 0, {
+        seg: 24,
+        open: true,
+        arc: Math.PI / 2 - 0.012,
+        start: (i * Math.PI) / 2
+      });
       p.cyl(M.dark, R - 0.16, 2.12, H, 0, H / 2, 0, {
         seg: 24,
         open: true,

@@ -70,7 +70,6 @@ export class Pad {
     }
     k.box(M.grey, 13, 0.5, 17, -9.5, 7.6, 0);
     k.box(M.grey, 13, 0.5, 17, 9.5, 7.6, 0);
-    this.clamps = [];
     // Service tower.
     const tx = 0,
       tz = -15.5,

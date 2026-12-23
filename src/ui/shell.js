@@ -125,6 +125,13 @@ export class Shell {
     this.root.style.setProperty('--cap', on ? `${this.capText.offsetHeight + 12}px` : '0px');
   }
 
+  /** A line is up, and the screen of a phone has no room for a lesson as well. */
+  get crowded() {
+    const tight = document.documentElement.classList.contains('tight'),
+      small = innerWidth < innerHeight ? innerHeight < 800 || tight : innerHeight < 420;
+    return small && this.capText.classList.contains('on');
+  }
+
   // --- arrival title ---
   /** True from the moment a title is asked for until it has gone. */
   get titled() {

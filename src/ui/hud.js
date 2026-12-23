@@ -402,7 +402,33 @@ export class Hud {
       };
     set('--head', this.head.getBoundingClientRect().bottom);
     if (this.compass) this._fitCompass(edge, set);
+    this._fitTelemetry(set, box);
+    this._fitSuit(edge, set, box);
     this._fitCaptions(rem, edge, set, box);
+  }
+
+  /** On a phone the cloud flight has buttons beside the read-outs, which then make do with the space that is left. */
+  _fitSuit(edge, set, box) {
+    const suit = innerWidth <= 760 ? box(this.suit) : null;
+    let to = Infinity;
+    if (suit)
+      for (const e of this.actions.querySelectorAll('.btn')) {
+        const b = box(e);
+        if (b && b.left > innerWidth * 0.4 && b.bottom > suit.top && b.top < suit.bottom) to = Math.min(to, b.left);
+      }
+    set('--suit-w', to < Infinity ? to - 8 - edge : null);
+  }
+
+  /** The telemetry panel ends above the buttons that stand below it. */
+  _fitTelemetry(set, box) {
+    const tele = this.tele.hidden ? null : box(this.tele);
+    let low = Infinity;
+    if (tele)
+      for (const e of this.actions.querySelectorAll('.btn, .hint')) {
+        const b = box(e);
+        if (b && b.top > tele.top + 60 && b.right > tele.left && b.left < tele.right) low = Math.min(low, b.top);
+      }
+    set('--tele-h', low < Infinity ? low - tele.top - 12 : null);
   }
 
   /** The compass sits in the middle of the window unless a long name or the menu needs the room. */
@@ -490,7 +516,7 @@ export class Hud {
     this.offs.forEach((f) => f());
     this.watch.disconnect();
     cancelAnimationFrame(this._ar);
-    for (const name of ['--foot', '--mid', '--room', '--head', '--compass-w', '--compass-x'])
+    for (const name of ['--foot', '--mid', '--room', '--head', '--tele-h', '--suit-w', '--compass-w', '--compass-x'])
       this.app.ui.root.style.removeProperty(name);
     this.el.remove();
   }

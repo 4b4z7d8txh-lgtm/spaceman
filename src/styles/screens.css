@@ -238,6 +238,29 @@
   color: var(--ink-2);
 }
 
+/* Short windows: closer rows, and two columns on phones held sideways. */
+@media (max-height: 760px) {
+  .pause {
+    padding-top: calc(1.4rem + var(--safe-t));
+  }
+  .menu {
+    margin-top: 0.9rem;
+  }
+  .menu button {
+    min-height: 44px;
+  }
+}
+@media (max-height: 460px) and (min-width: 560px) {
+  .pause {
+    width: min(42rem, 100%);
+  }
+  .menu {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 0.8rem;
+  }
+}
+
 /* Settings */
 .panel.mid {
   width: min(47rem, 100%);

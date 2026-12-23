@@ -169,7 +169,7 @@
   right: calc(var(--gut) + var(--safe-r));
   top: calc(70px + var(--safe-t));
   width: 17rem;
-  max-height: calc(100% - 200px);
+  max-height: min(calc(100% - 200px), var(--tele-h, 100%));
   overflow: auto;
   background: rgba(8, 9, 11, 0.84);
   border: 1px solid var(--line);
@@ -557,19 +557,22 @@ button.mark.left .txt {
   }
   .suit {
     top: max(calc(112px + var(--safe-t)), calc(var(--head, 0px) + 10px));
-    width: 10.8rem;
+    width: min(10.8rem, var(--suit-w, 100%));
   }
   .gauges {
     font-size: 0.85rem;
     gap: 0.2rem;
   }
+  .gauges > div {
+    column-gap: 0.35rem;
+  }
   .hud:not(.surface) .suit {
     top: max(calc(104px + var(--safe-t)), calc(var(--head, 0px) + 10px));
   }
   .tele {
-    top: max(calc(212px + var(--safe-t)), calc(var(--head, 0px) + 112px));
+    top: max(calc(212px + var(--safe-t)), calc(var(--head, 0px) + max(112px, 5.2rem + 20px)));
     width: 14rem;
-    max-height: 29%;
+    max-height: min(29%, var(--tele-h, 100%));
   }
   .iconbtn {
     width: 42px;
@@ -605,6 +608,14 @@ button.mark.left .txt {
     font-size: 2.6rem;
   }
 }
+@media (max-height: 400px) {
+  .third h2 {
+    font-size: 2rem;
+  }
+  .third i {
+    margin-block: 0.5rem;
+  }
+}
 
 @media (max-height: 700px) and (min-width: 900px) {
   .tele {
@@ -625,7 +636,7 @@ button.mark.left .txt {
 
 /* Thumbs on the glass: everything else keeps clear of the lower corners. */
 #ui.touching {
-  --foot: 74px;
+  --foot: max(74px, calc(var(--low) + 2.4rem + 8px));
   --low: 18px;
 }
 .touching .captions,
@@ -701,10 +712,21 @@ button.mark.left .txt {
     padding: 0.6rem 0.8rem;
   }
 }
+/* The telemetry panel can reach behind the radio line. */
+.touching:has(.tele:not([hidden])) .captions p {
+  background: rgba(6, 7, 9, 0.95);
+}
 @media (max-aspect-ratio: 1 / 1) {
   #ui.touching {
-    --foot: 266px;
+    --foot: 212px;
     --low: 206px;
+  }
+  /* Lines and lessons make room when there is something to examine. */
+  #ui.touching:has(.prompt.on) {
+    --foot: calc(var(--low) + max(46px, 2.4rem) + 10px);
+  }
+  .touching .captions p {
+    background: rgba(6, 7, 9, 0.86);
   }
   .touching .captions,
   .touching .tutor {
@@ -719,12 +741,73 @@ button.mark.left .txt {
   }
   .touching .toasts,
   .touching .tele {
-    top: max(calc(272px + var(--safe-t)), calc(var(--head, 0px) + 162px));
+    --from: max(calc(272px + var(--safe-t)), calc(var(--head, 0px) + 162px));
+    top: var(--from);
   }
   .touching .tele {
-    max-height: 25%;
+    max-height: min(25%, calc(100% - var(--from) - var(--low) - 8px));
   }
   .titled .tele {
     visibility: hidden;
   }
+}
+@media (pointer: coarse) and (max-aspect-ratio: 1 / 1) and (max-height: 800px) {
+  .titled .suit {
+    opacity: 0;
+  }
+  .third h2 {
+    font-size: 2.2rem;
+  }
+}
+
+/* Large text on a narrow phone (see settings.js). What is read as a sentence keeps its size, labels shrink a little. */
+.tight .place h1 {
+  font-size: 1rem;
+}
+.tight .place p,
+.tight .gauges,
+.tight .descent {
+  font-size: 0.76rem;
+}
+.tight .suit,
+.tight .descent {
+  width: min(9.6rem, var(--suit-w, 100%));
+}
+.tight .titled .suit {
+  opacity: 0;
+}
+.tight .actions .btn {
+  padding: 0.4em 0.7em;
+  gap: 0.5em;
+  font-size: 0.85rem;
+}
+.tight .touching .actions .btn {
+  font-size: 0.76rem;
+}
+.tight .touching .tele {
+  max-height: min(17%, calc(100% - var(--from) - var(--low) - 8px));
+}
+.tight .third h2 {
+  font-size: 1.75rem;
+}
+.tight .third p {
+  font-size: 1rem;
+}
+.tight .tutor {
+  gap: 0.4rem;
+  padding: 0.5rem 0.4rem 0.5rem 0.8rem;
+  font-size: 1rem;
+  line-height: 1.3;
+}
+.tight .tutor .ic {
+  display: none;
+}
+.tight .tutor .btn {
+  padding-inline: 0.5em;
+  font-size: 0.9rem;
+}
+.tight .captions p {
+  padding-inline: 0.6em;
+  font-size: 1rem;
+  line-height: 1.35;
 }

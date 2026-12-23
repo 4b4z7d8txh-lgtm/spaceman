@@ -33,8 +33,8 @@ export class Tutor {
       this.wait -= dt;
       return;
     }
-    // One thing at a time: lessons wait for the arrival title to clear.
-    if (this.app.ui.titled) {
+    // One thing at a time: lessons wait for the arrival title to clear, and on small phones for the radio too.
+    if (this.app.ui.titled || this.app.ui.crowded) {
       if (this.cur) {
         this._hide();
         this.cur = null;

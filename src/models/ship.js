@@ -183,7 +183,6 @@ export class Ship {
     );
     for (let i = 1; i < 6; i++) k.torus(M.steel, 0.3 + i * 0.078, 0.012, 0, y0 - 0.55 - i * 0.165, 0, { seg: 40, tube: 5 });
     // Attitude thruster quads.
-    this.rcs = [];
     for (let i = 0; i < 4; i++) {
       const a = (i * Math.PI) / 2 + Math.PI / 8,
         R = SM_R + 0.12,
@@ -199,7 +198,6 @@ export class Ship {
       ])
         k.cyl(M.nozzle, 0.035, 0.085, 0.16, dx, dy, 0.05, { seg: 14, open: true, rz });
       k.up();
-      this.rcs.push(new THREE.Vector3(x * R, y1 - 0.62, z * R));
     }
     // Capsule: heat shield, conical pressure hull, windows, hatch, docking ring.
     const c0 = y1 + 0.12;

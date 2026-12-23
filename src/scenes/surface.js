@@ -449,7 +449,7 @@ export default class SurfaceScene {
     ui.title(place.name, render(pick(place.note)));
     game.log(`Outside on ${world.id === 'moon' ? 'the Moon' : world.name}. All suit systems are good.`, 'Suit');
     setTimeout(() => {
-      if (!this.gone) game.say(this.line('arrive'));
+      if (!this.gone && this.phase === 'walk') game.say(this.line('arrive'));
     }, 6800);
     this.wantLock = true;
     input.wantLock = true;

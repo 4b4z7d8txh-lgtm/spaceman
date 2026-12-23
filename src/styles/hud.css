@@ -607,12 +607,12 @@ button.mark.left .txt {
   .minilog {
     display: none;
   }
-  .third h2 {
+  .third strong {
     font-size: 2.6rem;
   }
 }
 @media (max-height: 400px) {
-  .third h2 {
+  .third strong {
     font-size: 2rem;
   }
   .third i {
@@ -762,7 +762,7 @@ button.mark.left .txt {
   .titled .suit {
     opacity: 0;
   }
-  .third h2 {
+  .third strong {
     font-size: 2.2rem;
   }
 }
@@ -794,7 +794,7 @@ button.mark.left .txt {
 .tight .touching .tele {
   max-height: min(17%, calc(100% - var(--from) - var(--low) - 8px));
 }
-.tight .third h2 {
+.tight .third strong {
   font-size: 1.75rem;
 }
 .tight .third p {

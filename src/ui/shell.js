@@ -12,7 +12,7 @@ export class Shell {
     this.layer = h('div.layer');
     this.capText = h('p');
     this.captions = h('div.captions', { role: 'status', 'aria-live': 'polite' }, this.capText);
-    this.thirdTitle = h('h2');
+    this.thirdTitle = h('strong');
     this.thirdSub = h('p');
     this.thirdEl = h('div.third', { role: 'status' }, this.thirdTitle, h('i'), this.thirdSub);
     this.toasts = h('div.toasts', { role: 'status', 'aria-live': 'polite' });

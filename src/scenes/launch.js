@@ -250,30 +250,63 @@ export default class LaunchScene {
     this.near.environmentIntensity = 1;
   }
 
-  /** Distant towns along the coast: warm points that prick the dark land. */
+  /** Lights on the dark land: a row of older launch pads up and down the coast, and towns inland with streets. */
   _townLights() {
-    const n = 900,
-      pos = new Float32Array(n * 3),
-      col = new Float32Array(n * 3);
-    for (let i = 0; i < n; i++) {
-      const c = i % 7,
-        d = 6500 + c * 2600 + Math.random() * 1600,
-        a = Math.PI + (c - 3) * 0.3 + (Math.random() - 0.5) * 0.24;
-      const x = Math.cos(a) * d,
-        z = Math.sin(a) * d,
-        r2 = x * x + z * z;
-      pos[i * 3] = x;
-      pos[i * 3 + 1] = 4 + Math.random() * 14 - r2 / (2 * RE);
-      pos[i * 3 + 2] = z;
-      const w = Math.random(),
-        k = 0.35 + Math.random() * Math.random() * 1.9;
-      col[i * 3] = k;
-      col[i * 3 + 1] = k * (0.62 + w * 0.3);
-      col[i * 3 + 2] = k * (0.28 + w * 0.5);
+    const pos = [],
+      col = [];
+    const gauss = () => Math.random() + Math.random() + Math.random() - 1.5;
+    const light = (x, z, k, w = Math.random()) => {
+      pos.push(x, 4 + Math.random() * 12 - (x * x + z * z) / (2 * RE), z);
+      col.push(k, k * (0.62 + w * 0.3), k * (0.28 + w * 0.5));
+    };
+    // [distance east, distance south, shape]
+    for (const [x, z, kind] of [
+      [-60, -5300, 1],
+      [-90, -3700, 0],
+      [-40, -1900, 2],
+      [-120, 2150, 0],
+      [-30, 3350, 1],
+      [-100, 5200, 2]
+    ]) {
+      const turn = Math.random() * 3,
+        c = Math.cos(turn),
+        s = Math.sin(turn);
+      for (let i = 0; i < 15; i++) {
+        // A ring road, rows of sheds, or two clusters of masts.
+        const a = (i / 15) * Math.PI * 2,
+          u = [Math.cos(a) * 125, ((i % 5) - 2) * 52, (i % 2 ? 90 : -70) + gauss() * 46][kind] + gauss() * 9,
+          v = [Math.sin(a) * 125, (Math.floor(i / 5) - 1) * 74, gauss() * 60][kind] + gauss() * 9;
+        light(x + u * c - v * s, z + u * s + v * c, 0.45 + Math.random() * 0.8);
+      }
+      for (let i = 0; i < 3; i++) light(x + gauss() * 30, z + gauss() * 30, 2.2, 1);
+    }
+    // [distance west, distance south, size, lights, turn of the street grid]
+    for (const [x, z, size, n, turn] of [
+      [-4300, -1500, 520, 130, 0.12],
+      [-6900, 2900, 900, 260, 0.5],
+      [-9800, -5200, 1300, 330, -0.35],
+      [-12500, 900, 1500, 300, 0.2],
+      [-15500, 8200, 1900, 260, 0.75],
+      [-17500, -9000, 2100, 240, -0.1],
+      [-5200, 9600, 800, 150, 1.1],
+      [-4800, -10800, 900, 150, -0.6]
+    ]) {
+      const c = Math.cos(turn),
+        s = Math.sin(turn);
+      for (let i = 0; i < n; i++) {
+        // Most lights stand along streets, which thin out towards the edge of the town.
+        let u = gauss() * size * 1.25,
+          v = gauss() * size * 0.8;
+        const street = Math.random();
+        if (street < 0.4) v = Math.round(v / 170) * 170 + gauss() * 14;
+        else if (street < 0.75) u = Math.round(u / 240) * 240 + gauss() * 14;
+        else if (street < 0.85) v = gauss() * 12 + u * u * 0.00004;
+        light(x + u * c - v * s, z + u * s + v * c, 0.3 + Math.random() * Math.random() * 1.7);
+      }
     }
     const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
     this.towns = new THREE.Points(
       g,
       new THREE.PointsMaterial({
@@ -460,6 +493,10 @@ export default class LaunchScene {
         : lerp(46, 5, ss(6000, 60000, h)) * lerp(1, 0.62, ss(90000, 300000, h));
     const e = this.earth.u;
     e.uSunE.value = 3.1 * g;
+    // Exposed for the rocket, the shadowed air low over the horizon turns slate blue, not neon.
+    const calm = this.phase === 'orbit' ? 0 : ss(900, 9000, h);
+    this.ms ??= [...e.uMs.value];
+    e.uMs.value = this.ms.map((v, i) => v * lerp(1, [3.4, 1.0, 0.72][i], calm));
     this.stars.set(
       lerp(0.1, 0.55, ss(9000, 45000, h)) * (this.phase === 'orbit' ? 0.6 : 1),
       lerp(0.02, 0.28, ss(15000, 60000, h)) * (this.phase === 'orbit' ? 0.5 : 1),
@@ -488,6 +525,8 @@ export default class LaunchScene {
     su.uSkyCol.value.setRGB(0.1 + 0.2 * near, 0.115 + 0.17 * near, 0.16 + 0.12 * near);
     su.uGroundCol.value.setRGB(0.05 + 0.1 * near, 0.045 + 0.08 * near, 0.045 + 0.05 * near);
     const cu = this.coast.u;
+    // While the camera on the rocket looks straight down, its exposure is set for the coast below.
+    cu.uAmb.value.setRGB(0.4, 0.46, 0.7).multiplyScalar(ss(700, 2400, h) * (1 - ss(5600, 9000, h)));
     cu.uSunDir.value.copy(this.sunDir);
     cu.uFade.value = 1 - ss(9000, 26000, this.cam.position.y);
     this.coast.object.visible = this.frame === 'pad' && cu.uFade.value > 0.01;

@@ -28,7 +28,8 @@ npm run build
 npm run preview
 ```
 
-`npm run build` writes the game to `dist/`. `npm test` checks the content, the units, the orbits and the save data.
+`npm run build` writes the game to `dist/`. `npm test` checks the content, units, orbits, saved progress, read-aloud,
+automatic picture quality and files.
 
 ## Controls
 
@@ -145,9 +146,10 @@ and that the simple texts stay simple.
 ```
 index.html            page shell and first paint
 public/data           worlds, cards and quizzes
-public/worlds         planet and moon maps
+public/textures       planet and moon maps, ground, smoke
 public/terrain        measured ground of three landing sites
 public/cards          pictures on the cards
+public/worlds         small pictures for the star map
 src/app               settings, saved game, input, reading levels, units
 src/render            Three.js pipeline: planets, Sun, terrain, smoke, clouds
 src/worlds            what each world and landing site looks like

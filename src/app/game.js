@@ -27,6 +27,7 @@ const MENUS = {
 export class Game {
   constructor(app) {
     this.app = app;
+    this._opening = false;
     this.where = null; // world the player is at
     app.input.on('press', (a) => this._action(a));
     app.input.on('lockLost', () => {
@@ -148,17 +149,17 @@ export class Game {
   // --- menus ----------------------------------------------------------------------------------
 
   _action(a) {
-    const { ui } = this.app;
+    const { ui, director } = this.app;
     if (a === 'pause') {
       if (ui.back()) return;
-      if (this.app.director.scene && !this.titleUp) this.openPause();
+      if (director.scene && !director.switching && !this.titleUp) this.openPause();
       return;
     }
     if (a === 'mute') {
       this.toggleMute();
       return;
     }
-    if (this.titleUp || this.app.director.switching) return;
+    if (this.titleUp || director.switching) return;
     if (a === 'map') this.openMap();
     else if (a === 'album') this.openAlbum();
     else if (a === 'log') this.openLog();
@@ -199,12 +200,19 @@ export class Game {
   }
 
   /** One at a time: a second press while the file is still on its way must not open the menu twice. */
+  /** A menu that stops the game is open, or on its way. */
+  get held() {
+    return this._opening || this.app.ui.blocking;
+  }
+
   async _menu(name, ...args) {
     if (this._opening) return;
     this._opening = true;
     const [load, show] = MENUS[name];
     try {
       const module = await load();
+      // The scene may have started to change while the menu was on its way.
+      if (this.app.director.switching && !this.titleUp && name !== 'card' && name !== 'finale') return;
       if (name !== 'card') this.app.audio.play('open'); // cards bring their own sound
       module[show](this.app, ...args);
     } catch (err) {

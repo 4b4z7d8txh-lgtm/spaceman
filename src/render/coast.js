@@ -46,19 +46,21 @@ void main() {
   vec3 gl = uGlowPos - vW; float gd2 = dot(gl, gl) + 60.0; vec3 gd = gl / sqrt(gd2); E += uGlowCol * 3.0 * max(gd.y, 0.02) / gd2;
   E += uSunCol * max(uSunDir.y, 0.0);
   // Land.
-  float n1 = fbm(p * 0.028), n2 = fbm(p * 0.21 + 3.0), n3 = vnoise(p * 1.9);
+  float high = smoothstep(700.0, 2600.0, dist); // from high up, marsh and woods read as broad patches
+  float n1 = fbm(p * 0.028), n2 = fbm(p * 0.21 + 3.0), n3 = vnoise(p * 1.9); n1 = mix(n1, 0.72 * fbm(p * 0.0031 + 9.0) + 0.28 * n1, high); n2 = mix(n2, 0.5, high * 0.8);
   float fine = 1.0 - smoothstep(200.0, 1600.0, dist);
   vec3 scrub = mix(vec3(0.055, 0.062, 0.034), vec3(0.115, 0.105, 0.062), smoothstep(0.3, 0.68, n1 + (n2 - 0.5) * 0.7));
-  scrub *= 0.62 + 0.76 * mix(0.5, n3 * n2 * 2.0, fine);
+  scrub *= 0.62 + 0.76 * mix(0.5, n3 * n2 * 2.0, fine); scrub = mix(scrub, scrub * vec3(0.74, 0.80, 1.05), high);
   vec3 sand = vec3(0.36, 0.315, 0.245) * (0.8 + 0.4 * n2);
   float beach = smoothstep(46.0, 9.0, shore - p.x + (n1 - 0.5) * 40.0); vec3 alb = mix(scrub, sand, beach);
   vec3 conc = vec3(0.25, 0.243, 0.228) * (0.82 + 0.36 * n2) * (1.0 - 0.35 * smoothstep(0.96, 1.0, max(fract(p.x / 9.0), fract(p.y / 9.0))) * fine);
   float apron = smoothstep(118.0, 112.0, r + (n1 - 0.5) * 10.0); alb = mix(alb, conc, apron);
   float rd = roadDist(p); alb = mix(alb, vec3(0.19, 0.18, 0.165) * (0.8 + 0.4 * n2), smoothstep(11.0, 9.5, rd));
   // Road lamps every 60 m.
-  float along = p.x < -46.0 && abs(p.y) < 40.0 ? p.x : p.y; float lamp = exp(-pow((fract(along / 60.0) - 0.5) * 5.4, 2.0)) * exp(-rd * rd * 0.0035) * smoothstep(60.0, 90.0, r) * exp(-r * 0.0007);
+  float along = p.x < -46.0 && abs(p.y) < 40.0 ? p.x : p.y; float lamp = exp(-pow((fract(along / 60.0) - 0.5) * 5.4, 2.0)) * exp(-rd * rd * 0.0035) * smoothstep(60.0, 90.0, r) * exp(-r * 0.0007) * smoothstep(0.38, 0.58, vnoise(vec2(along * 0.0024, 7.0)) + step(r, 420.0));
   E += vec3(1.0, 0.72, 0.42) * lamp * 1.6;
   vec3 col = alb * E * 0.3183;
+  float steep = smoothstep(0.2, 0.8, v.y) * smoothstep(500.0, 2200.0, dist);
   if (water > 0.01) {
     float rough; vec2 g = waves(p, dist, rough); vec3 n = normalize(vec3(-g.x, 1.0, -g.y));
     vec3 rf = reflect(-v, n); rf.y = abs(rf.y) + 0.004; float cosv = max(dot(n, v), 0.0);
@@ -73,12 +75,15 @@ void main() {
     vec3 deep = vec3(0.004, 0.012, 0.018) * E * 0.5;
     vec3 w = deep + sky * F + uGlowCol * sp * F * 0.16 / sqrt(gd2);
     // Surf line.
-    float surf = smoothstep(16.0, 2.0, abs(p.x - shore - 9.0 - 5.0 * sin(uTime * 0.33 + p.y * 0.02))) * smoothstep(0.50, 0.76, fbm(p * vec2(0.16, 0.05) + uTime * 0.05)) * sea * smoothstep(1600.0, 200.0, dist);
+    float foam = mix(smoothstep(0.50, 0.76, fbm(p * vec2(0.16, 0.05) + uTime * 0.05)), 0.35 + 0.5 * vnoise(p * 0.011), smoothstep(500.0, 1800.0, dist));
+    float surf = smoothstep(16.0, 2.0, abs(p.x - shore - 9.0 - 5.0 * sin(uTime * 0.33 + p.y * 0.02))) * foam * sea * max(smoothstep(1600.0, 200.0, dist), steep);
     w = mix(w, vec3(0.8) * E * 0.3183, surf * 0.7);
     col = mix(col, w, water);
   }
   // Air between here and the camera, from the same model as the sky.
   vec3 o = cameraPosition / uRadius + vec3(0.0, 1.0, 0.0), T; vec3 L = scatter(o, -v, 0.0, dist / uRadius, uSunDir, 7, 0.5, T);
+  // Straight below, a camera set for the ground sees through most of the blue haze.
+  L = mix(L, dot(L, vec3(0.3, 0.59, 0.11)) * vec3(0.72, 0.96, 1.5), 0.7 * steep) * (1.0 - 0.45 * steep);
   col = col * T + L * uSunE;
   gl_FragColor = vec4(col, uFade * smoothstep(82000.0, 46000.0, r));
 }`;

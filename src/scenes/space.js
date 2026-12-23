@@ -632,7 +632,13 @@ export default class SpaceScene {
     }
     this.gDist = 1.12;
     this.hud.show(false);
-    setTimeout(() => this.app.game.land(this.focus, site.id), reducedMotion() ? 200 : 1300);
+    const land = () => {
+      if (this.gone) return;
+      if (this.app.game.held)
+        setTimeout(land, 250); // paused on the way down
+      else this.app.game.land(this.focus, site.id);
+    };
+    setTimeout(land, reducedMotion() ? 200 : 1300);
   }
 
   // --- travel ---------------------------------------------------------------------------------

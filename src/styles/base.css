@@ -320,7 +320,8 @@ label,
   opacity: 1;
   transition-duration: 1.1s;
 }
-.third h2 {
+.third strong {
+  display: block;
   font: 620 clamp(2.6rem, 7.4vw, 5.6rem)/0.96 var(--display);
   font-stretch: 118%;
   letter-spacing: -0.02em;

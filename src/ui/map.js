@@ -38,7 +38,6 @@ export function showMap(app, { select } = {}) {
         class: w.parent ? 'moon' : '',
         dataset: { id },
         'aria-pressed': 'false',
-        'aria-label': `${w.name}${w.parent ? `, moon of ${data.worlds[w.parent].name}` : ''}${id === here ? `, ${mark.toLowerCase()}` : ''}`,
         style: { '--accent': w.accent },
         onclick: () => choose(id, true)
       },
@@ -54,21 +53,15 @@ export function showMap(app, { select } = {}) {
           decoding: 'async'
         })
       ),
-      h('span.name', w.name),
-      h('span.got', { 'aria-hidden': 'true' }, id === here ? mark : got ? `${got}/${all}` : '')
+      h('span.name', w.name, w.parent ? h('span.sr', `, moon of ${data.worlds[w.parent].name}`) : null),
+      id === here ? h('span.got', mark) : h('span.got', { 'aria-hidden': 'true' }, got ? `${got}/${all}` : '')
     );
     buttons.set(id, b);
     return b;
   };
   const sun = h(
     'button.sunlimb',
-    {
-      type: 'button',
-      dataset: { id: 'sun' },
-      'aria-pressed': 'false',
-      'aria-label': `Sun${here === 'sun' ? `, ${mark.toLowerCase()}` : ''}`,
-      onclick: () => choose('sun', true)
-    },
+    { type: 'button', dataset: { id: 'sun' }, 'aria-pressed': 'false', onclick: () => choose('sun', true) },
     h('span.name', 'Sun'),
     h('span.got', here === 'sun' ? mark : '')
   );

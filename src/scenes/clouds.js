@@ -304,7 +304,7 @@ export default class CloudScene {
     ui.title(place.name, render(pick(place.note)));
     game.log(`Flying level in the clouds of ${world.name}. Wings are out.`, 'Flight');
     setTimeout(() => {
-      if (!this.gone) game.say(place.arrive);
+      if (!this.gone && this.phase === 'fly') game.say(place.arrive);
     }, 6200);
     this.wantLock = true;
     input.wantLock = true;

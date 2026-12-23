@@ -140,7 +140,7 @@ export class Hud {
     let g = this.gauges.get(id);
     if (!g) {
       g = { v: h('dd.num'), bar: bar != null ? h('i') : null, l: h('dt', label) };
-      g.row = h('div', null, g.l, g.v, g.bar ? h('span.meter', g.bar) : null);
+      g.row = h('div', null, g.l, g.v, g.bar ? h('dd.meter', { 'aria-hidden': 'true' }, g.bar) : null);
       this.gaugeBox.append(g.row);
       this.gauges.set(id, g);
     }

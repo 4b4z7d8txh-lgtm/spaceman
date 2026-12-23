@@ -86,14 +86,7 @@ export function showAlbum(app, { world = null } = {}) {
       w = data.worlds[card.world];
     const b = h(
       'button.mini',
-      {
-        type: 'button',
-        class: `${card.rarity} ${have ? 'have' : 'locked'}`,
-        style: { '--accent': w.accent },
-        'aria-label': have
-          ? `${card.title}, ${RARITY[card.rarity]}`
-          : `Locked card, ${w.name}, ${RARITY[card.rarity]}. ${render(card.hint)}`
-      },
+      { type: 'button', class: `${card.rarity} ${have ? 'have' : 'locked'}`, style: { '--accent': w.accent } },
       h(
         'span.pic',
         null,

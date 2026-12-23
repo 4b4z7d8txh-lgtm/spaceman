@@ -2,11 +2,18 @@
 import './setup.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-const { Quality, detectTier, isSoftware } = await import('../src/app/quality.js'),
+const { Quality, detectTier, isSoftware, mostSamples } = await import('../src/app/quality.js'),
   { settings } = await import('../src/app/settings.js');
 
 settings.quality = 'auto';
-const chip = (name) => ({ getExtension: () => null, getParameter: () => name, RENDERER: 1 });
+const chip = (name, samples = [8, 4, 2]) => ({
+  getExtension: () => null,
+  getParameter: () => name,
+  getInternalformatParameter: (target, format) => (format === 'bright' ? samples : [8, 4, 2]),
+  RENDERER: 1,
+  RGBA16F: 'bright',
+  DEPTH_COMPONENT24: 'depth'
+});
 
 /** Runs the control loop. cost(quality) gives milliseconds of work per frame; screens refresh every `refresh` ms. */
 function play(q, cost, seconds, { refresh = 1000 / 60, noise = 0 } = {}) {
@@ -104,4 +111,12 @@ test('a preset chosen by hand is left alone', () => {
   assert.equal(play(q, () => 60, 30).changes, 0);
   assert.equal(q.tier.name, 'high');
   settings.quality = 'auto';
+});
+
+test('samples per pixel follow what the chip allows in bright pictures', () => {
+  assert.equal(mostSamples(chip('any')), 8);
+  assert.equal(mostSamples(chip('any', [16, 8])), 8, 'depth allows no more');
+  assert.equal(mostSamples(chip('any', [4])), 4);
+  assert.equal(mostSamples(chip('any', [])), 0);
+  assert.equal(mostSamples(chip('any', null)), 0, 'the format is unknown to this chip');
 });

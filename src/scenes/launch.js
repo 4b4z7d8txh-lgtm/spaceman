@@ -154,7 +154,7 @@ export default class LaunchScene {
   }
 
   async load(progress) {
-    const { renderer, tier, pipeline } = this.app.director,
+    const { renderer, tier, pipeline, quality } = this.app.director,
       depth = pipeline.depth;
     this.tier = tier;
     this.earth = new Planet(
@@ -178,7 +178,11 @@ export default class LaunchScene {
     await document.fonts.load('600 40px Archivo').catch(() => {});
     this.rocket = new Rocket();
     this.pad = new Pad(DECK + this.rocket.hatchY);
-    this.coast = new Coast(renderer, this.earth, { mirror: tier.name !== 'low', size: tier.name === 'medium' ? 512 : 768 });
+    this.coast = new Coast(renderer, this.earth, {
+      mirror: tier.name !== 'low',
+      size: tier.name === 'medium' ? 512 : 768,
+      samples: Math.min(2, quality.samples)
+    });
     this.coast.u.uFloods.value = this.pad.floods;
     this.near.add(this.coast.object, this.pad.object, this.rocket.object, this.smoke.object);
     this.plume1 = new Plume(renderer, {

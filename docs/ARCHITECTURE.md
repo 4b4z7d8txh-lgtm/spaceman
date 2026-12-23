@@ -87,11 +87,14 @@ Scientist texts or passed Scientist quizzes. It never asks for an age.
 - **Light.** One analytic sky per site lights the ground, the rocks, the haze and every model, so they always agree.
 - **Giant planets.** Three cloud decks are ray-marched in kilometres at reduced resolution and accumulated over
   several frames. Rings, moons and the Sun are drawn sharp behind them.
-- **Strict mathematics.** GLSL leaves some results open, such as the power of a negative number. Many graphics chips
-  give a sensible value, but Apple's answer "not a number", and bloom would spread one such pixel over the whole
-  picture. So the base of every `pow` is written so that it cannot fall below zero, which `npm test` checks. As a safety
-  net, bloom, the Sun flare, the final pass and the cloud history skip a broken pixel (`BROKEN` in
+- **Strict mathematics.** GLSL leaves some results open, such as the power of a negative number. Some drivers give a
+  sensible value, but Apple's Metal and Direct3D on Windows answer "not a number", and bloom would spread one such pixel
+  over the whole picture. So the base of every `pow` is written so that it cannot fall below zero, which `npm test`
+  checks. As a safety net, bloom, the Sun flare, the final pass and the cloud history skip a broken pixel (`BROKEN` in
   `src/render/glsl.js`).
+- **Small hardware.** No material asks for more than WebGL 2 guarantees. The ground uses all 16 textures a shader may
+  read, so a new one there has to share a channel. The number of samples per pixel is asked for the half-float format
+  itself, because some chips allow fewer there, or none.
 
 ## Speed
 

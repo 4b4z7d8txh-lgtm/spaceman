@@ -359,7 +359,11 @@ export class Pipeline {
     camera.layers.set(0);
     scene.matrixWorldAutoUpdate = auto;
     this.over.uniforms.tSoft.value = this.soft.texture;
+    // On a chip without anti-aliasing the depth belongs to the picture being drawn, which cannot be read meanwhile.
+    const { tDepth } = this.depth;
+    if (!this.samples) tDepth.value = null;
     this._pass(this.over, this.hdr);
+    tDepth.value = this.hdr.depthTexture;
     r.setRenderTarget(this.hdr);
   }
 

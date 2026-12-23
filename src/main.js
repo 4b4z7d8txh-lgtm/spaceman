@@ -31,7 +31,15 @@ function start() {
     );
     return;
   }
+  const bright = probe.getExtension('EXT_color_buffer_float') || probe.getExtension('EXT_color_buffer_half_float');
   probe.getExtension('WEBGL_lose_context')?.loseContext();
+  if (!bright) {
+    fail(
+      'This device cannot draw the game',
+      'Its graphics chip cannot draw pictures with a wide range of brightness, which Spaceman needs. Try a newer phone, tablet or computer.'
+    );
+    return;
+  }
   const app = { canvas: document.getElementById('view') };
   app.input = new Input(app.canvas);
   app.ui = new Shell(document.getElementById('ui'));

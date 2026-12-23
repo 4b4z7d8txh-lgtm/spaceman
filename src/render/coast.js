@@ -94,7 +94,7 @@ void main() {
 
 export class Coast {
   /** planet lends its atmosphere, so distant ground and sky always agree. */
-  constructor(renderer, planet, { mirror = true, size = 512 } = {}) {
+  constructor(renderer, planet, { mirror = true, size = 512, samples = 0 } = {}) {
     this.renderer = renderer;
     this.u = {
       tSky: { value: null },
@@ -148,7 +148,7 @@ export class Coast {
     this.object.frustumCulled = false;
     this.object.renderOrder = -5;
     if (mirror) {
-      this.rt = new THREE.WebGLRenderTarget(size * 2, size, { type: THREE.HalfFloatType, samples: 2 });
+      this.rt = new THREE.WebGLRenderTarget(size * 2, size, { type: THREE.HalfFloatType, samples });
       this.cam = new THREE.PerspectiveCamera();
       this.u.tMirror.value = this.rt.texture;
     }

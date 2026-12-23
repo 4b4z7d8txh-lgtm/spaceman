@@ -76,11 +76,7 @@ export class Director {
       size: Math.min(t.tex, this.renderer.capabilities.maxTextureSize),
       aniso: Math.min(t.aniso, this.renderer.capabilities.getMaxAnisotropy())
     });
-    this.pipeline.setQuality({
-      samples: Math.min(t.samples, this.renderer.capabilities.maxSamples),
-      levels: t.levels,
-      soft: t.soft
-    });
+    this.pipeline.setQuality({ samples: Math.min(t.samples, this.quality.samples), levels: t.levels, soft: t.soft });
     this.resize();
   }
 

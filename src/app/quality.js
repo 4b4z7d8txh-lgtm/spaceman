@@ -91,9 +91,16 @@ function chipName(gl) {
   }
 }
 
+/** Most samples per pixel in a picture with a wide range of brightness. Some phones allow fewer there than elsewhere. */
+export function mostSamples(gl) {
+  const most = (format) => Math.max(0, ...(gl.getInternalformatParameter(gl.RENDERBUFFER, format, gl.SAMPLES) || []));
+  return Math.min(most(gl.RGBA16F), most(gl.DEPTH_COMPONENT24));
+}
+
 export class Quality {
   constructor(gl, isTouch) {
     const name = chipName(gl);
+    this.samples = mostSamples(gl);
     this.software = isSoftware(name);
     this.auto = detectTier(name, isTouch);
     this.slow = 0;

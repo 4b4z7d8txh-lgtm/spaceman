@@ -110,6 +110,7 @@ These are the facts most likely to change. They were looked up in December 2026:
 | --- | --- |
 | Moons: Jupiter 115, Saturn 293, Uranus 29 | [NASA APOD, August 2026](https://science.nasa.gov/image-article/apod/apod-2026-august-11-six-moons-of-saturn/), [EarthSky](https://earthsky.org/space/more-moons-for-jupiter-and-saturn-total-satellite-discoveries/), [NASA Webb](https://science.nasa.gov/blogs/webb/2025/08/19/new-moon-discovered-orbiting-uranus-using-nasas-webb-telescope) |
 | Artemis II, April 2026, 406,771 km from Earth | [Boeing](https://www.boeing.com/features/2026/04/artemis-ii-crew-back-on-earth-after-historic-lunar-flyby) |
+| Air pressure on the summit of Olympus Mons, 72 Pa | [Wikipedia](https://en.wikipedia.org/wiki/Olympus_Mons) |
 | BepiColombo in orbit around Mercury since November 2026 | [ESA](https://www.esa.int/Science_Exploration/Space_Science/BepiColombo/Latest_updates_BepiColombo_s_arrival_at_Mercury) |
 | Perseverance holds the driving record | [NASA JPL](https://www.jpl.nasa.gov/news/nasas-perseverance-sets-off-world-record-for-total-distance-driven/) |
 | Parker Solar Probe, 6.2 million km from the Sun | [NASA](https://science.nasa.gov/blogs/parker-solar-probe/2026/12/09/nasas-parker-solar-probe-marks-30th-solar-encounter/) |

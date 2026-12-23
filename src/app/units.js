@@ -87,8 +87,12 @@ function sigFigs(s) {
 }
 
 export function formatNumber(n, maxDecimals = 2) {
-  return n.toLocaleString('en-GB', { maximumFractionDigits: maxDecimals });
+  const s = n.toLocaleString('en-GB', { maximumFractionDigits: maxDecimals });
+  return s === '-0' ? '0' : s.replace('-', '−');
 }
+/** Rounded to a number of figures, and never written as 1.67e+3. */
+export const figures = (n, sig = 3) =>
+  n ? formatNumber(roundSig(n, sig), Math.max(0, sig - 1 - Math.floor(Math.log10(Math.abs(n))))) : '0';
 
 function roundSig(n, sig) {
   if (!n) return 0;
@@ -194,6 +198,18 @@ export const fmt = {
   },
   accel(g) {
     return imperial() ? `${formatNumber(g * 3.28084, 2)} ft/s²` : `${formatNumber(g, g < 0.1 ? 4 : 2)} m/s²`;
+  },
+  force(n) {
+    return imperial() ? `${figures(n * 0.224809)} lb` : `${figures(n)} N`;
+  },
+  /** Gases in kilograms per cubic metre, rock in grams per cubic centimetre. */
+  density(d) {
+    if (imperial()) return `${figures(d * 0.062428)} lb/ft³`;
+    return d >= 500 ? `${figures(d / 1000, 4)} g/cm³` : `${figures(d)} kg/m³`;
+  },
+  /** Change of temperature with depth, from kelvins per kilometre. */
+  lapse(k) {
+    return imperial() ? `${figures(k * 1.8 * 1.609344, 2)} °F per mi` : `${figures(k, 2)} °C per km`;
   },
   pressure(pa) {
     if (pa <= 0) return 'Vacuum';

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { content } from './setup.js';
 const { settings } = await import('../src/app/settings.js'),
-  { render, fmt } = await import('../src/app/units.js');
+  { figures, render, fmt } = await import('../src/app/units.js');
 const plain = (s) => s.replace(/\u00a0/g, ' '),
   as = (units, text, mode) => {
     settings.units = units;
@@ -59,6 +59,24 @@ test('live read-outs switch units', () => {
   assert.equal(fmt.temp(0), '32 °F');
   assert.match(fmt.length(1609.344 * 2), /^2 mi$/);
   settings.units = 'metric';
+});
+
+test('weights, densities and warming read as plain numbers in both systems', () => {
+  settings.units = 'metric';
+  assert.equal(fmt.force(170 * 9.81), '1,670 N');
+  assert.equal(fmt.force(170 * 0.0057), '0.969 N');
+  assert.equal(fmt.density(5513), '5.513 g/cm³');
+  assert.equal(fmt.density(0.1634), '0.163 kg/m³');
+  assert.equal(fmt.lapse(2), '2 °C per km');
+  assert.equal(figures(40000), '40,000');
+  assert.equal(figures(0.0581), '0.0581');
+  settings.units = 'imperial';
+  assert.equal(fmt.force(170 * 9.81), '375 lb');
+  assert.equal(fmt.density(1000), '62.4 lb/ft³');
+  assert.equal(fmt.lapse(2), '5.8 °F per mi');
+  settings.units = 'metric';
+  assert.equal(fmt.length(-1.24), '−1.2 m');
+  assert.equal(fmt.length(-0.01), '0 m');
 });
 
 test('durations never read 60 minutes or 60 seconds', () => {

@@ -164,6 +164,7 @@ export const SITES = {
     approach: 118,
     step: 'rock',
     temp: -75,
+    pressure: 72, // the summit stands above most of the air
     wind: [0.12, 'thin'],
     entry: 0.45,
     sky: {

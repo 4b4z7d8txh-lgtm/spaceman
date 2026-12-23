@@ -14,7 +14,7 @@ import { layout, realDistance, D0 } from '../worlds/orbits.js';
 import { data, moonsOf, collected } from '../app/data.js';
 import { save, hasCard } from '../app/store.js';
 import { bus } from '../app/events.js';
-import { fmt, render } from '../app/units.js';
+import { figures, fmt, render } from '../app/units.js';
 import { pick } from '../app/level.js';
 import { reducedMotion } from '../app/settings.js';
 import { Hud } from '../ui/hud.js';
@@ -1327,14 +1327,14 @@ export default class SpaceScene {
       hud.gauge('o2', 'Oxygen', '100%', 1);
       hud.gauge('a', 'To go', fmt.km(tr.km * (1 - this._along())));
       hud.gauge('b', 'Signal to Earth', signalDelay(realDistance(tr.t < 0.5 ? tr.A : tr.B, 'earth')));
-      hud.gauge('c', 'Sunlight', this._sunlight(tr.t < 0.5 ? tr.A : tr.B));
+      hud.gauge('c', 'Sunlight', this._sunlight(this.sys[tr.t < 0.5 ? tr.A : tr.B].au));
       hud.telemetry(() => [
         'Transit',
         ['Leg', tr.A === tr.B ? `Back to ${data.worlds[tr.B].name}` : `${data.worlds[tr.A].name} to ${data.worlds[tr.B].name}`],
         ['Distance today', fmt.km(tr.km)],
         ['Light travel time', signalDelay(tr.km)],
         ['Average speed', `${Math.round((kmh / C) * 10) / 10} × light`],
-        ['At 17 km/s (Voyager 1)', this._years(tr.km / 17)],
+        [`At ${fmt.speed(17000)} (Voyager 1)`, this._years(tr.km / 17)],
         'Destination',
         ['Escape speed', fmt.speed(data.worlds[tr.B].facts.escape * 1000)],
         ['Surface gravity', fmt.accel(data.worlds[tr.B].facts.gravity)]
@@ -1351,7 +1351,7 @@ export default class SpaceScene {
       hud.telemetry(() => [
         'Position',
         ['From the Sun', `${au.toFixed(2)} AU`],
-        ['Sunlight', `${(100 / au / au).toPrecision(3)}% of Earth’s`],
+        ['Sunlight', this._sunlight(au)],
         ['Height above ecliptic', `${((this.farCam.position.y / D0) * Math.sqrt(au)).toFixed(3)} AU`],
         ['Light time to Sun', signalDelay(au * AU)],
         ['Drawn speed', `${this.vel.toFixed(1)} Earth radii/s`]
@@ -1374,7 +1374,7 @@ export default class SpaceScene {
     hud.gauge('o2', 'Oxygen', '100%', 1);
     hud.gauge('a', this.focus === 'sun' ? 'Distance' : 'Altitude', fmt.km(alt));
     hud.gauge('b', 'Signal to Earth', this.focus === 'earth' ? 'Direct' : signalDelay(far));
-    hud.gauge('c', 'Sunlight', this.focus === 'sun' ? 'Extreme' : this._sunlight(this.focus));
+    hud.gauge('c', 'Sunlight', this.focus === 'sun' ? 'Extreme' : this._sunlight(this.sys[this.focus].au));
     hud.telemetry(() => [
       'Orbit',
       ['Altitude', fmt.km(alt)],
@@ -1386,7 +1386,7 @@ export default class SpaceScene {
       ['Radius', fmt.km(R)],
       ['Gravity', fmt.accel(f.gravity)],
       ['Escape speed', fmt.speed(f.escape * 1000)],
-      ['Mean density', `${f.density} g/cm³`],
+      ['Mean density', fmt.density(f.density * 1000)],
       ...(f.year ? [['Year', `${f.year.toLocaleString('en-GB')} days`]] : f.period ? [['Orbits in', `${f.period} days`]] : []),
       ...(this.sys[this.focus].au
         ? [
@@ -1396,11 +1396,11 @@ export default class SpaceScene {
         : [])
     ]);
   }
-  _sunlight(id) {
-    const au = this.sys[id].au;
+  /** Strength of sunlight compared with that at Earth, from the distance to the Sun. */
+  _sunlight(au) {
     if (!au) return 'Extreme';
     const p = 100 / au / au;
-    return `${p > 150 ? `${(p / 100).toFixed(1)} × Earth` : p > 10 ? `${Math.round(p)}%` : `${p.toPrecision(2)}%`}`;
+    return p > 150 ? `${figures(p / 100, 2)} × Earth` : `${figures(p, 2)}%`;
   }
   _years(s) {
     const d = s / 86400;

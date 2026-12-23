@@ -25,7 +25,7 @@ import { loadJSON } from '../app/assets.js';
 import { hasCard } from '../app/store.js';
 import { bus } from '../app/events.js';
 import { pick } from '../app/level.js';
-import { fmt, render } from '../app/units.js';
+import { figures, fmt, render } from '../app/units.js';
 import { setSetting, reducedMotion } from '../app/settings.js';
 import { Hud } from '../ui/hud.js';
 import { Tutor } from '../ui/tutor.js';
@@ -1118,13 +1118,13 @@ export default class SurfaceScene {
         ['Speed', fmt.speed(w.speed)],
         'Gravity',
         ['Local', fmt.accel(g)],
-        ['Of Earth’s', `${((g / 9.81) * 100).toPrecision(3)}%`],
-        ['You and suit weigh', `${(m * g).toPrecision(3)} N`],
-        ['Jump height', fmt.length(jump)],
+        ['Of Earth’s', `${figures((g / 9.81) * 100)}%`],
+        ['You and suit weigh', fmt.force(m * g)],
+        w.floaty ? ['Hover height', fmt.length(w.lift)] : ['Jump height', fmt.length(jump)],
         [`Fall from ${fmt.length(10)}`, fmt.duration(Math.sqrt(20 / g))],
         ['Escape velocity', fmt.speed((f.escape || Math.sqrt(2 * g * f.radius * 1000) / 1000) * 1000)],
         'Surroundings',
-        ['Pressure', fmt.pressure(f.pressure || 0)],
+        ['Pressure', fmt.pressure(this.site.pressure ?? f.pressure ?? 0)],
         ['Sun height', `${sun[1].toFixed(0)}°`],
         ['Sun direction', `${sun[0].toFixed(0)}°`],
         ['Horizon', fmt.length(Math.sqrt(2 * f.radius * 1000 * 1.7))]

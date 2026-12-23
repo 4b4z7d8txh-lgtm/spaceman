@@ -122,9 +122,11 @@ the bottom, read why there is no landing, climb back to orbit.
       it (simulated).
 - [x] The screen stays on for five minutes after the last touch, and a refusal is taken quietly (simulated)
 - [ ] Back gesture, screen staying on and Home Screen icon on a real phone
-- [x] Playing offline, with the web server switched off: title and Earth's orbit after one visit, a landing on the Moon after
-      the full download, and a clear message for a place that is not saved
-- [x] The full download stops at a missing file, keeps what arrived and resumes. A new version installs and keeps it complete.
+- [x] Everything loads before the title: no request to the server afterwards while visiting the Moon, Mars, Jupiter and Saturn
+- [x] The first load stops when files cannot be fetched, keeps what arrived and goes on with Try again
+- [x] Playing offline: after one visit the page starts again without a connection
+- [x] Graphics reset while Jupiter is being built: it is built again. If that keeps happening, a message offers a way out.
+- [ ] Landing on Jupiter on a real iPhone
 - [ ] Installing the app, and playing it in flight mode, on a real phone, tablet and computer
 - [x] Gamepad with a stand-in device: walk, turn, jump, pause
 - [ ] Real gamepad

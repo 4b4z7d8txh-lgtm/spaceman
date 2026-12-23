@@ -202,6 +202,14 @@ export class Quality {
     return this._set(Math.max(min, this.scale * Math.max(0.78, Math.min(0.94, Math.sqrt(16 / ms)))));
   }
 
+  /** The graphics gave up while drawing: ask less of them. Says whether there was a lighter preset. */
+  relieve() {
+    if (settings.quality !== 'auto' || !LIGHTER[this.auto]) return false;
+    this.auto = LIGHTER[this.auto];
+    this.reset();
+    return true;
+  }
+
   /** Still slow at the smallest picture: move to the next lighter preset, at about the same sharpness. */
   _lighter() {
     const next = LIGHTER[this.auto];

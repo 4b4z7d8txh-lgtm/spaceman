@@ -13,6 +13,7 @@ import { applySettings } from './app/settings.js';
 import { stayAwake } from './app/screen.js';
 import { speech } from './audio/speech.js';
 import { start as keepOffline } from './app/offline.js';
+import { preload } from './app/preload.js';
 
 const boot = document.getElementById('boot');
 
@@ -24,7 +25,38 @@ function fail(title, text) {
   boot.classList.add('failed');
 }
 
-function start() {
+/** Fetch the whole game, with a line that shows how far it is. If the connection breaks, the player can go on from there. */
+async function fetchAll() {
+  const mb = (n) => Math.round(n / 1e6),
+    fill = document.createElement('i'),
+    bar = document.createElement('div'),
+    note = document.createElement('p');
+  bar.className = 'bar';
+  bar.setAttribute('role', 'progressbar');
+  bar.setAttribute('aria-label', 'Loading');
+  bar.append(fill);
+  const show = () => boot.replaceChildren('Loading Spaceman', bar, note);
+  show();
+  for (const face of document.fonts || []) face.load().catch(() => {});
+  for (;;)
+    try {
+      return await preload((have, total) => {
+        fill.style.transform = `scaleX(${have / total})`;
+        bar.setAttribute('aria-valuenow', String(Math.floor((have / total) * 100)));
+        note.textContent = `${mb(have)} of ${mb(total)} MB. After this, nothing more has to load.`;
+      });
+    } catch (err) {
+      console.error(err);
+      fail('The game did not load completely', 'Check your connection. What has arrived is kept.');
+      const again = Object.assign(document.createElement('button'), { type: 'button', className: 'btn', textContent: 'Try again' });
+      boot.append(again);
+      await new Promise((r) => again.addEventListener('click', r, { once: true }));
+      boot.classList.remove('failed');
+      show();
+    }
+}
+
+async function start() {
   applySettings();
   const probe = document.createElement('canvas').getContext('webgl2');
   if (!probe) {
@@ -43,6 +75,7 @@ function start() {
     );
     return;
   }
+  await fetchAll();
   const app = { canvas: document.getElementById('view') };
   app.input = new Input(app.canvas);
   stayAwake(app.input);
@@ -58,15 +91,14 @@ function start() {
   app.onGraphicsBack = () => app.game.graphicsLost(false);
   if (import.meta.env.DEV) window.__app = app;
   app.game
-    .start()
-    .then(() => {
+    .start(() => {
       boot.classList.add('off');
       setTimeout(() => boot.remove(), 700);
-      keepOffline();
     })
+    .then(keepOffline)
     .catch((err) => {
       console.error(err);
-      fail('The game data did not load', 'Check your connection, then reload the page.');
+      fail('The game could not start', 'Reload the page to try again.');
     });
 }
 

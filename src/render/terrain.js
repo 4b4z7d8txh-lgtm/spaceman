@@ -2,6 +2,7 @@
 // at your feet and a mountain range on the horizon. Heights, slopes and shadows come from the terrain workers.
 import * as THREE from 'three';
 import { loadTexture, loadHeights } from '../app/assets.js';
+import TerrainWorker from '../workers/terrain.worker.js?worker&inline'; // part of the bundle, so it is never fetched
 import { SKY_GLSL, SHADE_GLSL } from './daylight.js';
 import { SHADOW_GLSL } from './shadow.js';
 
@@ -113,7 +114,7 @@ export async function shapeGround(site, sun, step = () => {}) {
     })
   );
   step(1);
-  const make = () => new Worker(new URL('../workers/terrain.worker.js', import.meta.url), { type: 'module' });
+  const make = () => new TerrainWorker();
   const run = (w, msg, move = []) =>
     new Promise((ok, no) => {
       w.onmessage = ({ data }) => {

@@ -45,8 +45,16 @@ without ground to walk on.
 
 `Director` owns one renderer, one pipeline and one active scene. A scene has `load`, `enter`, `update(dt)`, `layers()`
 (what to draw, back to front), `resize` and `exit`. To change scene, the director fades to black, disposes of the old
-scene, loads what the next one needs behind a progress line, draws one hidden frame so that every shader is ready, then
-fades up. While a dialog is open the scene stops.
+scene, builds the next one behind a progress line, compiles its shaders, then fades up. While a dialog is open the scene
+stops.
+
+Nothing is fetched while playing. All code is in the first bundle, the terrain worker included, and `src/app/preload.js`
+fetches every file before the title appears and keeps it in memory, still compressed. Building a place unpacks what it needs,
+because all maps unpacked at once would not fit into the memory of a phone.
+
+A switch never waits for ever. If the device resets the graphics meanwhile, which phones do when memory runs short, the
+director builds the place again with a lighter preset. After three tries, or a minute without progress, the player gets a
+message with a way out. Some drivers never report that a shader is ready, so that wait ends after 15 seconds.
 
 ```
 title -> launch -> space (orbit of Earth)
@@ -104,7 +112,7 @@ Scientist texts or passed Scientist quizzes. It never asks for an age.
 `src/app/quality.js` has four presets that set resolution, samples, terrain density, rock count, smoke count, shadow
 size and ray steps. On Auto the game picks a preset from the graphics hardware and lowers or raises the resolution to
 hold the frame time. If the smallest picture is still too slow, a lighter preset takes over. If fewer pixels do not
-help, the sharpness comes back. Worlds load only when they are needed, and textures are released when the player leaves.
+help, the sharpness comes back. Maps are unpacked only when they are needed, and textures are released when the player leaves.
 
 ## Input
 
@@ -127,14 +135,14 @@ phones wait before they go dark. `public/manifest.json` and `public/icons` let p
 
 `src/sw.js` is a service worker that answers every request for a file of the game from the device, and saves what it has to
 fetch. `tools/offline.js` runs at the end of `npm run build` and writes it to `dist/sw.js` with a list of all files: path,
-fingerprint, size, and whether the file is saved on the first visit. That first part is the code, the menus, the launch and
-Earth's orbit. If Earth's orbit ever needs another texture, add it to `FIRST` in `tools/offline.js`. `npm run dev` does not
-use the worker.
+fingerprint, size, and who saves it. The worker saves the program and its fonts. Everything else is fetched by the page
+at the start, which hands it to the store once the title is up, so nothing is downloaded twice. The same script gives the page
+its list, as the module `virtual:files`. `npm run dev` does not use the worker.
 
 Saved files carry their fingerprint in the address (`?v=…`), so two versions can lie side by side. A new version fetches only
 what changed, including worlds the player had saved, and waits until the old one is closed everywhere or the player asks for
 it. Code and content therefore always belong together. `src/app/offline.js` does the rest in the page: installing,
-downloading everything, resuming, and freeing the space. The player sees it in `src/ui/offline.js`.
+saving everything, and resuming. The player sees it in `src/ui/offline.js`.
 
 ## Read-outs
 

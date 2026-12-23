@@ -1,6 +1,6 @@
 // Service worker: keeps the game's files on the device, so that it starts and plays without a connection.
 // tools/offline.js puts the list of files in when the game is built. The development server does not use this worker.
-const FILES = self.__FILES__; // { path: [fingerprint, bytes, 1 if saved on the first visit] }
+const FILES = self.__FILES__; // { path: [fingerprint, bytes, 1 if saved by this worker, 0 if by the page] }
 const HOME = self.registration.scope;
 // One store per address, because several games can share a host. Fingerprints keep versions apart inside it.
 const STORE = `spaceman ${HOME}`;
@@ -70,7 +70,7 @@ self.addEventListener('fetch', (e) => {
   const { method, url, headers } = e.request;
   if (method !== 'GET' || !url.startsWith(HOME) || headers.has('range')) return;
   const { pathname, searchParams } = new URL(url);
-  if (searchParams.has('v')) return; // the page is downloading the whole game and saves the files itself
+  if (searchParams.has('v')) return; // the page is saving the whole game and stores the files itself
   const path = decodeURIComponent(pathname.slice(new URL(HOME).pathname.length)) || 'index.html';
   if (Object.hasOwn(FILES, path)) e.respondWith(answer(e, path));
 });

@@ -404,6 +404,13 @@ export class CloudSea {
     r.autoClear = auto;
   }
 
+  /** Materials that no scene layer shows, for compiling ahead. */
+  tools() {
+    const scene = new THREE.Scene();
+    for (const m of [this.march, this.blend, this.probe]) scene.add(new THREE.Mesh(this.quad, m));
+    return { scene, camera: this.cam };
+  }
+
   dispose() {
     this._drop();
     this.dot.dispose();

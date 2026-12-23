@@ -1,6 +1,6 @@
-// Settings, Offline: install the game as an app and download all of it.
+// Settings, Offline: install the game as an app, and see whether all of it is on the device.
 import { h } from './dom.js';
-import { state, onChange, install, byHand, count, download, cancel, remove, update } from '../app/offline.js';
+import { state, onChange, install, byHand, count, download, update } from '../app/offline.js';
 
 const mb = (bytes) => `${Math.round(bytes / 1e6)} MB`;
 const HOW = {
@@ -29,12 +29,10 @@ export function offlinePage(app) {
   const note = h('p.note', { role: 'status' }),
     figure = h('p.note'),
     fill = h('i'),
-    bar = h('div.meter', { role: 'progressbar', 'aria-label': 'Download', 'aria-valuemin': '0', 'aria-valuemax': '100' }, fill);
-  const get = button('Download the whole game', async () => {
+    bar = h('div.meter', { role: 'progressbar', 'aria-label': 'Saved', 'aria-valuemin': '0', 'aria-valuemax': '100' }, fill);
+  const get = button('Try again', async () => {
     if (await download()) app.ui.toast('The whole game is on this device.');
   });
-  const stop = button('Stop the download', cancel),
-    drop = button('Remove the download', remove);
   const filePart = h(
     'div.field.stack',
     null,
@@ -42,7 +40,7 @@ export function offlinePage(app) {
     note,
     bar,
     figure,
-    h('div.row', null, get, stop, drop)
+    h('div.row', null, get)
   );
 
   const text = (el, s) => {
@@ -50,7 +48,6 @@ export function offlinePage(app) {
   };
   const show = () => {
     const { phase, bytes, saved, problem } = state,
-      held = document.activeElement,
       loading = phase === 'loading',
       partial = phase === 'partial';
     fresh.hidden = !state.update;
@@ -64,22 +61,18 @@ export function offlinePage(app) {
     text(
       note,
       phase === 'starting'
-        ? 'Saving the start of the game on this device.'
+        ? 'Getting ready to save the game on this device.'
         : phase === 'failed'
           ? 'This browser could not save the game. Check your connection, then reload the page. Private windows often do not allow it.'
           : loading
-            ? 'Downloading. You can go on playing.'
+            ? 'Saving the game on this device. You can go on playing.'
             : phase === 'complete'
               ? 'The whole game is on this device. It works without a connection.'
               : problem === 'space'
                 ? 'There is not enough free space on this device for the whole game.'
                 : problem
-                  ? 'The download stopped. Check your connection and try again. What has arrived is kept.'
-                  : `The launch and Earth's orbit work without a connection, and so do places you have visited. Download the rest to go anywhere.${
-                      hand === 'apple' && !state.installed
-                        ? ' Add the game to the Home Screen first and download it there, because the app keeps its own files.'
-                        : ''
-                    }`
+                  ? 'Saving stopped. Check your connection and try again. What has arrived is kept.'
+                  : 'Part of the game is not on this device yet.'
     );
     const part = bytes ? saved / bytes : 0;
     bar.hidden = figure.hidden = !(loading || partial);
@@ -87,10 +80,6 @@ export function offlinePage(app) {
     fill.style.transform = `scaleX(${part})`;
     text(figure, `${mb(saved)} of ${mb(bytes)} on this device`);
     get.hidden = !partial;
-    stop.hidden = !loading;
-    drop.hidden = !(phase === 'complete' || (partial && state.extra));
-    // The button in use may just have gone. Keep the keyboard in the same place.
-    if (held?.hidden && filePart.contains(held)) [get, stop, drop].find((b) => !b.hidden)?.focus();
   };
   show();
   const off = onChange(show);

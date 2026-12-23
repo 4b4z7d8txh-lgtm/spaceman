@@ -1,9 +1,32 @@
-// Lazy, cached texture and data loading with progress. Worlds load only when the player heads for them.
+// Textures and data, made from the files that preload.js fetched at the start. Pictures are unpacked only when the player
+// heads for a world, because all of them at once would not fit into the memory of a phone.
 import * as THREE from 'three';
 import { unzlibSync } from 'three/addons/libs/fflate.module.js';
 
 const base = new URL('./', document.baseURI).href;
 export const url = (path) => new URL(path, base).href;
+
+const files = new Map(); // path -> Blob
+const addresses = new Map(); // path -> address of the blob, for <img>
+
+export const hasFile = (path) => files.has(path);
+export const keepFile = (path, blob) => void files.set(path, blob);
+
+/** A file of the game. It comes from memory, or from the network if it was not preloaded. */
+export async function readFile(path) {
+  const kept = files.get(path);
+  if (kept) return kept;
+  const res = await fetch(url(path));
+  if (!res.ok) throw new Error(`${res.status} ${path}`);
+  return res.blob();
+}
+
+/** Address of a picture for an <img>. */
+export function fileUrl(path) {
+  if (!files.has(path)) return url(path);
+  if (!addresses.has(path)) addresses.set(path, URL.createObjectURL(files.get(path)));
+  return addresses.get(path);
+}
 
 const cache = new Map(); // key -> { promise, texture, users }
 let maxSize = 4096;
@@ -14,14 +37,8 @@ export function configureTextures({ size, aniso }) {
   if (aniso) anisotropy = aniso;
 }
 
-async function fetchBlob(path) {
-  const res = await fetch(url(path));
-  if (!res.ok) throw new Error(`${res.status} ${path}`);
-  return res.blob();
-}
-
 async function decode(path, limit) {
-  const blob = await fetchBlob(path);
+  const blob = await readFile(path);
   if (typeof createImageBitmap === 'function') {
     try {
       const bmp = await createImageBitmap(blob, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
@@ -103,9 +120,7 @@ export function releaseTexture(texture) {
 
 /** Read bytes written by write_packed in tools/assets/common.py: compressed, then stored as base64 text. */
 export async function loadPacked(path) {
-  const res = await fetch(url(path));
-  if (!res.ok) throw new Error(`${res.status} ${path}`);
-  const text = atob(await res.text()),
+  const text = atob(await (await readFile(path)).text()),
     packed = new Uint8Array(text.length);
   for (let i = 0; i < text.length; i++) packed[i] = text.charCodeAt(i);
   const bytes = unzlibSync(packed);
@@ -135,9 +150,7 @@ export async function loadHeights(path) {
 }
 
 export async function loadJSON(path) {
-  const res = await fetch(url(path));
-  if (!res.ok) throw new Error(`${res.status} ${path}`);
-  return res.json();
+  return JSON.parse(await (await readFile(path)).text());
 }
 
 /** Tracks a set of weighted async jobs and reports overall progress from 0 to 1. */

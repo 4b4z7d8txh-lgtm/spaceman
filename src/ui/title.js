@@ -139,7 +139,7 @@ export async function showTitle(app, game) {
     if (again) again.disabled = false;
     if (document.activeElement === document.body) go.focus({ preventScroll: true });
   };
-  // When loading fails the player gets a message with a retry button, and the title waits for that.
+  // When the launch pad fails the player gets a message with a retry button, and the title waits for that.
   if (await director.go('launch', {}, { quick: true })) ready();
   else bus.once('scene', ready);
 }

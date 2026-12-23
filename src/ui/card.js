@@ -3,12 +3,12 @@ import { h, icon, iconButton, clear } from './dom.js';
 import { data } from '../app/data.js';
 import { cardLevel, chooseCardLevel, pick } from '../app/level.js';
 import { render } from '../app/units.js';
-import { url } from '../app/assets.js';
+import { fileUrl } from '../app/assets.js';
 import { speech } from '../audio/speech.js';
 import { bus } from '../app/events.js';
 
 export const RARITY = { common: 'Common', rare: 'Rare', legendary: 'Legendary' };
-export const imageOf = (card) => url(card.image || `cards/${card.id}.webp`);
+export const imageOf = (card) => fileUrl(card.image || `cards/${card.id}.webp`);
 
 /** Fetch a card's picture before the card is shown. */
 export function preload(card) {

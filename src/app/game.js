@@ -250,7 +250,7 @@ export class Game {
     this._darkNote = showProblem(
       this.app,
       'The picture has stopped',
-      'Your device switched the graphics off. If the picture does not come back by itself, reload the page. Your cards are saved.',
+      'Your device switched the graphics off. If the picture does not come back by itself, reload the page. After trouble among the clouds they are drawn in a simpler way. Your cards are saved.',
       () => location.reload(),
       { label: 'Reload the page', title: false }
     );

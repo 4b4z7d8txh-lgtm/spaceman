@@ -14,6 +14,7 @@ import { bus } from '../app/events.js';
 import { pick } from '../app/level.js';
 import { fmt, render } from '../app/units.js';
 import { setSetting, settings, reducedMotion } from '../app/settings.js';
+import { skyLevel, skyBusy } from '../app/sky.js';
 import { Hud } from '../ui/hud.js';
 import { Tutor } from '../ui/tutor.js';
 import { TouchControls } from '../ui/touch.js';
@@ -77,6 +78,7 @@ export default class CloudScene {
     const ring = LOOKS[this.world.id].ring;
     this.sea = new CloudSea(renderer, look, tier, {
       lat: this.place.lat,
+      level: skyLevel(app.input.isTouch),
       ring: this.world.id === 'saturn' ? { texture: ring.texture(), range: ring.range, gain: 0.06 } : null
     });
     this.far.add(this.sea.object);
@@ -704,6 +706,8 @@ export default class CloudScene {
   // --- every frame ------------------------------------------------------------------------------
 
   update(dt) {
+    if (!this.t) skyBusy(true);
+    if (this.t < 8 && this.t + dt >= 8) skyBusy(false); // the graphics have coped
     this.t += dt;
     const { app, look } = this,
       pipe = app.director.pipeline,
@@ -718,7 +722,7 @@ export default class CloudScene {
     const { cam, pos } = this,
       depth = ss(look.start * 0.4, look.floor, pos.y);
     this.sea.render(cam, _a.copy(cam.position).multiplyScalar(0.001).add(pos), this.t, this.nose);
-    this.veilU.tCloud.value = this.sea.keep[0].texture;
+    this.veilU.tCloud.value = this.sea.picture;
     this.veilU.uA.value = 1 - Math.exp(-(at.fog * 0.1 + look.fog[0] * Math.exp(-pos.y / look.fog[1]) * 0.08));
     this.veil.visible = this.veilU.uA.value > 0.01 && this.ship.object.visible;
     // Hull light follows the cloud overhead; lightning throws a blue flash.
@@ -946,6 +950,7 @@ export default class CloudScene {
 
   exit() {
     this.gone = true;
+    skyBusy(false);
     this.unbind.forEach((f) => f());
     const { input, director, audio } = this.app;
     input.wantLock = false;

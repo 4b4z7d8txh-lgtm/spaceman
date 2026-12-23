@@ -56,9 +56,35 @@ async function fetchAll() {
     }
 }
 
+/**
+ * Asking for the graphics can hang when the device has only just switched them off. So say what is happening first. The hint
+ * fades in by itself, even while the page hangs.
+ */
+async function graphics() {
+  const hint = Object.assign(document.createElement('p'), {
+    className: 'hint',
+    textContent: 'If nothing happens, close the browser or the app completely and open the game again. Your cards are saved.'
+  });
+  boot.replaceChildren('Starting the graphics', hint);
+  // Wait for that to be on the screen, but not in a hidden tab, where no frame ever comes.
+  await Promise.race([
+    new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+    new Promise((r) => setTimeout(r, 500))
+  ]);
+  // The renderer gets this same context later, so no second one is needed for the check.
+  return document.getElementById('view').getContext('webgl2', {
+    alpha: true,
+    antialias: false,
+    depth: false,
+    stencil: false,
+    powerPreference: 'high-performance'
+  });
+}
+
 async function start() {
   applySettings();
-  const probe = document.createElement('canvas').getContext('webgl2');
+  await fetchAll();
+  const probe = await graphics();
   if (!probe) {
     fail(
       'This browser cannot draw the game',
@@ -67,7 +93,6 @@ async function start() {
     return;
   }
   const bright = probe.getExtension('EXT_color_buffer_float') || probe.getExtension('EXT_color_buffer_half_float');
-  probe.getExtension('WEBGL_lose_context')?.loseContext();
   if (!bright) {
     fail(
       'This device cannot draw the game',
@@ -75,7 +100,6 @@ async function start() {
     );
     return;
   }
-  await fetchAll();
   const app = { canvas: document.getElementById('view') };
   app.input = new Input(app.canvas);
   stayAwake(app.input);

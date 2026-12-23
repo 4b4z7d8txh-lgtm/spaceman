@@ -103,7 +103,8 @@ Pause, Controls and help.
 - Text can be made larger, set in a dyslexia-friendly typeface, and read aloud at both levels with the voices built
   into the device.
 - Nothing can go wrong for good. The ship always lands softly, oxygen never runs out, and quizzes can be tried again.
-- "Reduce motion" removes camera shake, speed effects and card flips. It follows the device setting by default.
+- "Reduce motion" removes camera shake, speed effects and card flips. It follows the device setting by default. The
+  game also follows the system settings for high contrast.
 - Progress is saved in this browser only, and can be erased under Settings, Progress.
 
 ## Design decisions

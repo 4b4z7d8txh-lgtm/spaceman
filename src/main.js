@@ -3,6 +3,7 @@ import './styles/base.css';
 import './styles/screens.css';
 import './styles/hud.css';
 import './styles/cards.css';
+import './styles/contrast.css';
 import { Input } from './app/input.js';
 import { Director } from './app/director.js';
 import { Game } from './app/game.js';

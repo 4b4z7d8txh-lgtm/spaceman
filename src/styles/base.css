@@ -486,10 +486,3 @@ label,
     background: rgba(8, 9, 11, 0.96);
   }
 }
-@media (forced-colors: active) {
-  .btn,
-  .iconbtn,
-  .panel {
-    border: 1px solid ButtonText;
-  }
-}

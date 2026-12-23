@@ -118,3 +118,6 @@ mouse, as inside some frames, dragging turns the view instead, and the lessons a
 - Everything on the glass grows with large windows, so it stays readable on a television. The style sheets use `--px` in
   place of a pixel for that.
 - "Reduce motion" follows the device setting and removes shake, speed effects, lightning flicker and card flips.
+- `contrast.css` serves Windows' high contrast mode, where the browser replaces all colours and drops gradients and
+  shadows, and "Increase contrast" on Apple devices. A new control that shows its state by background alone needs a rule
+  there.

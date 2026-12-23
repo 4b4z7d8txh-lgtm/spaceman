@@ -1277,7 +1277,9 @@ export default class SpaceScene {
       hud.aim(this.examining ? 'on' : hot ? 'on hot' : 'on');
       if (!this.examining)
         app.ui.prompt(
-          hot && !app.input.isTouch ? `${hot.done ? 'Read' : 'Examine'}: ${hot.find.name || hot.card.title}` : null,
+          hot && !app.input.isTouch && !app.ui.titled
+            ? `${hot.done ? 'Read' : 'Examine'}: ${hot.find.name || hot.card.title}`
+            : null,
           'interact',
           'E'
         );

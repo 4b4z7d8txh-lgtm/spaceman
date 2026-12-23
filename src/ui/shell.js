@@ -36,6 +36,8 @@ export class Shell {
     this.loader = h('div.loader', { hidden: true }, this.loadTitle, this.loadNote, this.loadMeter);
     this.dialogs = h('div.dialogs');
     root.append(this.layer, this.thirdEl, this.captions, this.promptEl, this.toasts, this.loader, this.dialogs);
+    // A line takes another height when the phone is turned or the text size changes while it is up.
+    new ResizeObserver(() => this.capText.classList.contains('on') && this._room(true)).observe(this.capText);
     addEventListener('keydown', (e) => this._trap(e));
   }
 
@@ -124,21 +126,26 @@ export class Shell {
   _room(on) {
     clearTimeout(this._roomTimer);
     const set = (px) => this.root.style.setProperty('--cap', `${px}px`);
-    if (on) set(this.crowded ? 0 : this.capText.offsetHeight + 12);
+    if (on) set(this._small ? 0 : this.capText.offsetHeight + 12);
     else this._roomTimer = setTimeout(set, 260, 0);
   }
 
-  /** A line is up, and the screen of a phone has no room for a lesson as well. */
-  get crowded() {
-    const tight = document.documentElement.classList.contains('tight'),
-      small = innerWidth < innerHeight ? innerHeight < 800 || tight : innerHeight < 420;
-    return small && this.capText.classList.contains('on');
+  /** The screen of a phone has no room for a line and a lesson at once. */
+  get _small() {
+    const tight = document.documentElement.classList.contains('tight');
+    return innerWidth < innerHeight ? innerHeight < 800 || tight : innerHeight < 420;
+  }
+  /** A line is up, and a lesson of this height does not fit between it and the name of the place. */
+  crowded(height) {
+    if (!this.capText.classList.contains('on')) return false;
+    const head = parseFloat(this.root.style.getPropertyValue('--head')) || 0;
+    return this._small || this.captions.getBoundingClientRect().top - 12 - height() < head;
   }
 
   // --- arrival title ---
-  /** True from the moment a title is asked for until it has gone. */
+  /** True from the moment a title is asked for until it has faded away. */
   get titled() {
-    return !!this._titled;
+    return !!this._titled || performance.now() < this._fading;
   }
   /** Name a place in large letters. A line that is still being read may finish first. */
   title(main, sub, hold = 6.5) {
@@ -164,6 +171,7 @@ export class Shell {
     this.root.classList.remove('titled');
     if (!this._titled) return;
     this._titled = false;
+    this._fading = performance.now() + 600;
     if (!this._capTimer && this.captionQueue.length) this._capTimer = setTimeout(() => this._nextCaption(), 850);
   }
 

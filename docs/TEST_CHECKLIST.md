@@ -129,6 +129,8 @@ the bottom, read why there is no landing, climb back to orbit.
 
 - [x] Title, menus and read-outs from 360 × 600 (small phone) and 667 × 331 (the same held sideways) up to 3840 × 2160
 - [x] Turning the phone and resizing the window during the game
+- [x] A prompt, a radio line and a lesson at the same time in nine window shapes from 360 × 640 to 1280 × 720, in orbit, on
+      foot and in the clouds: none covers another or a button
 - [x] Chromium 159: everything on this page
 - [x] Firefox 162 and WebKitGTK 2.52, a relative of Safari: the built game from the title through launch, star map, trip,
       landing on the Moon, walking, survey, album, pause menu, settings and a reload, without errors

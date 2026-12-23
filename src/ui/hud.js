@@ -476,8 +476,10 @@ export class Hud {
    * the style sheet keeps the middle free.
    */
   _fitCaptions(rem, edge, set, box) {
-    if (this.app.ui.root.classList.contains('touching')) {
-      for (const name of ['--mid', '--room', '--foot', '--over']) set(name, null);
+    const { classList } = this.app.ui.root;
+    if (classList.contains('touching')) {
+      for (const name of ['--mid', '--room', '--low', '--over']) set(name, null);
+      classList.remove('above');
       return;
     }
     const W = innerWidth,
@@ -523,7 +525,8 @@ export class Hud {
     set('--over', meet && top < H ? H - top + 14 : null);
     set('--mid', centred ? null : (from + to) / 2);
     set('--room', centred ? null : to - from);
-    set('--foot', foot);
+    set('--low', foot);
+    classList.toggle('above', foot != null);
   }
 
   accent(color) {
@@ -542,8 +545,10 @@ export class Hud {
     this.offs.forEach((f) => f());
     this.watch.disconnect();
     cancelAnimationFrame(this._ar);
-    for (const name of ['--foot', '--mid', '--room', '--over', '--head', '--tele-h', '--suit-w', '--compass-w', '--compass-x'])
-      this.app.ui.root.style.removeProperty(name);
+    const { style, classList } = this.app.ui.root;
+    for (const name of ['--low', '--mid', '--room', '--over', '--head', '--tele-h', '--suit-w', '--compass-w', '--compass-x'])
+      style.removeProperty(name);
+    classList.remove('above');
     this.el.remove();
   }
 }

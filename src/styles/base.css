@@ -267,6 +267,13 @@ label,
 }
 
 /* Captions and prompts */
+/* No room beside the buttons: all of it goes above them, and lines make room when there is something to examine. */
+#ui.above {
+  --foot: var(--low);
+}
+#ui.above:has(.prompt.on) {
+  --foot: calc(var(--low) + max(46 * var(--px), 2.4rem) + 6px);
+}
 .captions {
   position: absolute;
   left: var(--mid, 50%);

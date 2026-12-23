@@ -25,20 +25,16 @@ export class Tutor {
 
   update(dt) {
     if (!settings.hints || !this.steps.length) {
-      if (this.cur) this._hide();
+      this._drop(0);
       return;
     }
     if (this.wait > 0) {
       this.wait -= dt;
       return;
     }
-    // One thing at a time: lessons wait for the arrival title to clear, and on small phones for the radio too.
-    if (this.app.ui.titled || this.app.ui.crowded) {
-      if (this.cur) {
-        this._hide();
-        this.cur = null;
-      }
-      this.wait = 0.8;
+    // One thing at a time: lessons wait for the arrival title to clear, and for the radio where there is no room for both.
+    if (this.app.ui.titled || this.app.ui.crowded(this._height)) {
+      this._drop(0.8);
       return;
     }
     if (!this.cur) {
@@ -53,13 +49,14 @@ export class Tutor {
       }
       return;
     }
-    if (this.text.textContent !== this._words()) this._show();
+    if (this.text.textContent !== this._words()) {
+      this._show();
+      return;
+    }
     this.ok.hidden = this.app.input.locked; // a captured mouse cannot press it; doing the thing is enough
     this.t += dt;
     if (this.cur.when && !this.cur.when() && !this.cur.done?.()) {
-      this._hide();
-      this.cur = null;
-      this.wait = 0.6;
+      this._drop(0.6);
       return;
     }
     if (this.cur.done?.() && this.t > (this.cur.least ?? 1.6)) this._finish();
@@ -70,14 +67,31 @@ export class Tutor {
       s = this.cur;
     return (isTouch ? s.touch : lockFailed && s.drag) || s.text;
   }
+  /** Known exactly while a lesson is up. Before that the last one has to do. */
+  _height = () => {
+    if (!this.el.hidden) this._last = this.el.offsetHeight;
+    return this._last || 0;
+  };
   _show() {
     const s = this.cur,
       t = this._words();
     this.text.textContent = t;
     this.ic.replaceChildren(icon(s.icon || 'info'));
     this.el.hidden = false;
-    requestAnimationFrame(() => this.el.classList.add('on'));
+    if (this.app.ui.crowded(this._height)) {
+      this._drop(0.8);
+      return;
+    }
+    requestAnimationFrame(() => {
+      if (this.cur === s) this.el.classList.add('on');
+    });
     if (settings.autoRead) speech.speak(t, { id: 'tutor', soft: true });
+  }
+  /** Take a lesson away without counting it as learnt. It comes back when its time comes again. */
+  _drop(wait) {
+    if (this.cur) this._hide();
+    this.cur = null;
+    this.wait = wait;
   }
   _hide() {
     this.el.classList.remove('on');

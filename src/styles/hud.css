@@ -528,7 +528,8 @@ button.mark.left .txt {
   background: rgba(236, 232, 225, 0.32);
 }
 
-@media (pointer: coarse) {
+/* Thumbs or a narrow window: the read-outs go under the name of the place. */
+@media (pointer: coarse), (max-width: 760px) {
   .hud::before {
     --shade-y: 11rem;
   }
@@ -585,6 +586,10 @@ button.mark.left .txt {
     top: max(calc(212px + var(--safe-t)), calc(var(--head, 0px) + max(112px, 5.2rem + 20px)));
     width: 14rem;
     max-height: min(29%, var(--tele-h, 100%));
+  }
+  /* In orbit and in the clouds the list of read-outs is longer. */
+  :root:not(.tight) #ui:not(.touching) .hud:not(.surface) .tele {
+    top: max(calc(212px + var(--safe-t)), calc(var(--head, 0px) + 8.4rem + 24px));
   }
   .iconbtn {
     width: 42px;

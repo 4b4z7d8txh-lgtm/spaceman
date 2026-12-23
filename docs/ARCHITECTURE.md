@@ -121,6 +121,21 @@ the browser's `CloseWatcher` it closes the top menu. With no menu open it pauses
 phones wait before they go dark. `public/manifest.json` and `public/icons` let players add the game to the Home Screen;
 `tools/icons.cjs` draws the icons.
 
+## Read-outs
+
+`src/ui/hud.js` holds the instruments of every scene, `src/ui/shell.js` the radio line, the prompt and the arrival title,
+and `src/ui/tutor.js` the lessons. They share one window from a small phone to a television, so `Hud._arrange()` measures
+what is on screen and hands the style sheets a few lengths on `#ui`:
+
+- `--mid` and `--room`: middle and width of the free column between the instruments and the buttons. Line, prompt and
+  lesson stand in it.
+- `--low`: height of the prompt. Without room beside the buttons the class `above` lifts it, and all the rest, over them.
+- `--foot`: height of the line, above a prompt if there is one. `--cap` lifts the lesson by the height of the line.
+- `--head`: lower edge of the name of the place. A lesson that would reach it waits until the line has been spoken.
+
+`#ui.touching` keeps the lower corners free for the thumbs. On `<html>`, `tight` stands for large text on a narrow phone
+and `short` for a phone held sideways (`settings.js`).
+
 ## Accessibility
 
 - Menus are real HTML dialogs with labels, focus order, focus trapping and Escape.

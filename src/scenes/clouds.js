@@ -858,7 +858,7 @@ export default class CloudScene {
     }
     hud.sweep();
     this.hot = this.gaze ? null : hot;
-    ui.prompt(this.hot ? `Examine: ${this.hot.name}` : null, 'interact', 'E');
+    ui.prompt(this.hot && !ui.titled ? `Examine: ${this.hot.name}` : null, 'interact', 'E');
     hud.aim(this.first ? (this.hot ? 'on hot' : 'on') : '');
     this._ct = (this._ct || 0) - dt;
     if (this._ct <= 0) {

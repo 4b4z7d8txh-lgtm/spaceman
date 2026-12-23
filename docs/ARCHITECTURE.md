@@ -110,6 +110,9 @@ help, the sharpness comes back. Worlds load only when they are needed, and textu
 buttons on the screen cannot be clicked. Every action there also has a key. Where a browser refuses to hand over the
 mouse, as inside some frames, dragging turns the view instead, and the lessons and the help page say so.
 
+Keys are read by position, so W, A, S and D lie together on every keyboard. A key without a job answers to the letter
+printed on it, which makes M and the rest work as written on French keyboards.
+
 On Android a drag from the edge of the screen is the Back gesture, which happens by accident while looking around. Through
 the browser's `CloseWatcher` it closes the top menu. With no menu open it pauses the game, and one more leaves the page.
 

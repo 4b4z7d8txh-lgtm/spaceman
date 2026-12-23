@@ -32,6 +32,15 @@ const KEYS = {
   KeyX: 'skip'
 };
 
+// Keys count by where they are, so that W, A, S and D stay together on every keyboard. A key without a job answers to
+// the letter printed on it: a French keyboard has M, W and A elsewhere.
+const LETTERS = Object.fromEntries(
+  Object.entries(KEYS)
+    .filter(([code]) => code.startsWith('Key'))
+    .map(([code, action]) => [code.slice(3).toLowerCase(), action])
+);
+const actionOf = (e) => KEYS[e.code] ?? LETTERS[e.key?.toLowerCase()];
+
 export class Input extends Emitter {
   constructor(surface) {
     super();
@@ -104,7 +113,7 @@ export class Input extends Emitter {
   }
 
   _key(e, down) {
-    const action = KEYS[e.code];
+    const action = actionOf(e);
     if (!down) {
       // Always let go, whatever else is held. Macs do not report keys that are released while Command is down.
       if (e.key === 'Meta') this.keys.clear();

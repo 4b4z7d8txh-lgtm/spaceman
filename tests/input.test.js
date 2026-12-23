@@ -51,6 +51,20 @@ test('browser shortcuts do nothing in the game', () => {
   assert.deepEqual(seen, ['map']);
 });
 
+test('letters that sit elsewhere on a French keyboard work as printed', () => {
+  const input = new Input(surface()),
+    seen = [];
+  input.on('press', (a) => seen.push(a));
+  key('keydown', 'Semicolon', { key: 'm' });
+  key('keydown', 'KeyZ', { key: 'w' });
+  assert.deepEqual(seen, ['map', 'fwd']);
+  input.poll();
+  assert.equal(input.move.y, 1);
+  key('keyup', 'KeyZ', { key: 'W' });
+  input.poll();
+  assert.equal(input.move.y, 0);
+});
+
 test('a click that the browser refuses switches to dragging at once', async () => {
   const input = new Input(surface());
   input.wantLock = true;

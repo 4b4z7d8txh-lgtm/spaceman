@@ -1,6 +1,6 @@
 # Architecture
 
-Spaceman is a static web app: ES modules, Three.js and Vite. There is no backend, account or analytics, and no network
+Starman is a static web app: ES modules, Three.js and Vite. There is no backend, account or analytics, and no network
 request beyond the app's own files.
 
 ## Layout

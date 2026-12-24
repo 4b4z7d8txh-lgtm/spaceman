@@ -1,6 +1,6 @@
 """Samples two very large Moon data sets over the network, so that nobody has to download 28 GB.
 
-    SPACEMAN_RAW=/path/to/raw python tools/assets/fetch_moon.py [wac] [terrain]
+    STARMAN_RAW=/path/to/raw python tools/assets/fetch_moon.py [wac] [terrain]
 
 wac       reads evenly spaced rows of the LROC WAC global mosaic (100 m per pixel, 6 GB) and averages them
           into moon_wac_6144.npy, used for crater sharpness in the Moon map.
@@ -23,7 +23,7 @@ if os.environ.get('HTTPS_PROXY'):
 import rasterio  # noqa: E402  (reads the settings above when it is imported)
 from rasterio.windows import Window  # noqa: E402
 
-RAW = os.environ.get('SPACEMAN_RAW', 'raw')
+RAW = os.environ.get('STARMAN_RAW', 'raw')
 BUCKET = 'https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/'
 WAC = BUCKET + 'Lunar_LRO_LROC-WAC_Mosaic_global_100m_June2013.tif'
 TERRAIN = BUCKET + 'LolaKaguya_Topo/Lunar_LRO_LOLAKaguya_DEMmerge_60N60S_512ppd.tif'

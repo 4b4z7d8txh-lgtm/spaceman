@@ -1,4 +1,4 @@
-# Spaceman
+# Starman
 
 A space exploration game for ages 7 to adult. Launch from Earth at dusk, fly to every planet, walk on 20 landing
 sites, fly through the clouds of the four giant planets, and collect 184 knowledge cards along the way.
@@ -223,7 +223,7 @@ tests                 automatic checks
 
 ## Credits and licences
 
-Spaceman is not made or endorsed by NASA, ESA or any other space agency. The complete licence texts are in
+Starman is not made or endorsed by NASA, ESA or any other space agency. The complete licence texts are in
 [`public/licences.txt`](public/licences.txt), and in the game under Pause, Credits and sources.
 
 **Planet and moon maps.** Most come from the public archive of the USGS Astrogeology Science Center. NASA and USGS

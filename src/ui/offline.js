@@ -23,7 +23,7 @@ export function offlinePage(app) {
   );
 
   const appNote = h('p.note'),
-    add = button('Install Spaceman', () => install(), '.primary');
+    add = button('Install Starman', () => install(), '.primary');
   const appPart = h('div.field.stack', null, h('h3', 'Install as an app'), appNote, add);
 
   const note = h('p.note', { role: 'status' }),
@@ -54,7 +54,7 @@ export function offlinePage(app) {
     text(
       appNote,
       state.installed
-        ? 'Spaceman is installed on this device.'
+        ? 'Starman is installed on this device.'
         : `The game gets its own icon and opens without the browser bars. ${state.prompt ? '' : HOW[hand]}`.trim()
     );
     add.hidden = state.installed || !state.prompt;

@@ -16,7 +16,7 @@ from PIL import Image, ImageDraw, ImageFont
 from common import write_packed
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
-CACHE = os.environ.get('SPACEMAN_RAW', '.')
+CACHE = os.environ.get('STARMAN_RAW', '.')
 rng = np.random.default_rng(7)
 V = lambda *a: np.array(a, np.float32)
 

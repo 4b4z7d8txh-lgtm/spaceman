@@ -39,7 +39,7 @@ export const pageFiles = (dir) =>
 export function files() {
   let dir;
   return {
-    name: 'spaceman-files',
+    name: 'starman-files',
     configResolved: (c) => {
       dir = c.publicDir;
     },
@@ -52,7 +52,7 @@ export function files() {
 export function offline() {
   let out;
   return {
-    name: 'spaceman-offline',
+    name: 'starman-offline',
     apply: 'build',
     configResolved: (c) => {
       out = path.resolve(c.root, c.build.outDir);

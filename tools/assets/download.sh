@@ -77,4 +77,4 @@ if [[ -z $FILTER || packages == *"$FILTER"* ]]; then
 LIST
 fi
 
-echo "Ready in $RAW. Next: SPACEMAN_RAW=$RAW python tools/assets/fetch_moon.py"
+echo "Ready in $RAW. Next: STARMAN_RAW=$RAW python tools/assets/fetch_moon.py"

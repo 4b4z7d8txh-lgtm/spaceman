@@ -2,6 +2,7 @@
 // tools/offline.js puts the list of files in when the game is built. The development server does not use this worker.
 const FILES = self.__FILES__; // { path: [fingerprint, bytes, 1 if saved by this worker, 0 if by the page] }
 const HOME = self.registration.scope;
+// It keeps the game's first name, Spaceman, so an update reuses the files already on the device.
 // One store per address, because several games can share a host. Fingerprints keep versions apart inside it.
 const STORE = `spaceman ${HOME}`;
 

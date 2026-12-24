@@ -1,6 +1,7 @@
 // Player settings, stored separately from progress so a reset never touches accessibility choices.
 import { bus } from './events.js';
 
+// The keys keep the game's first name, Spaceman: a new key would lose what players have saved.
 const KEY = 'spaceman.settings.v1';
 
 export const DEFAULTS = {

@@ -57,7 +57,7 @@ function hull(h, { name = false, frost = 0.35, frostTop = 0.06, seed = 1, bands 
         c.font = `640 ${Math.round(2.35 * m)}px Archivo, sans-serif`;
         c.textAlign = 'center';
         c.textBaseline = 'middle';
-        c.fillText('SPACEMAN', 0, 0);
+        c.fillText('STARMAN', 0, 0);
         c.restore();
       }
       const pc = patchCanvas(512),

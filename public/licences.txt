@@ -1,6 +1,6 @@
-SPACEMAN: LICENCES OF THE MATERIAL INSIDE THIS GAME
+STARMAN: LICENCES OF THE MATERIAL INSIDE THIS GAME
 
-Spaceman is a learning game. It is not made or endorsed by NASA, ESA or any other space agency.
+Starman is a learning game. It is not made or endorsed by NASA, ESA or any other space agency.
 The full list of credits is in the game (Credits and sources) and in the project README.
 
 ==============================================================================

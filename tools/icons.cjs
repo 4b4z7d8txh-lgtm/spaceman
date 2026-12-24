@@ -4,24 +4,24 @@ const { chromium } = require('playwright'),
   fs = require('fs'),
   path = require('path');
 const pub = path.resolve(__dirname, '../public'),
-  drawing = fs.readFileSync(path.join(pub, 'icon.svg'), 'utf8').match(/<\/?rect[^>]*>([\s\S]*)<\/svg>/)[1];
-// Apple rounds the corners itself. Android may cut a "maskable" icon down to a circle, so its drawing keeps clear of the edge.
+  drawing = fs.readFileSync(path.join(pub, 'icon.svg'), 'utf8').replace(' clip-path="url(#corners)"', '');
+// Apple rounds the corners itself. Android may cut a "maskable" icon down to a circle, so more sky is shown around that
+// one: the drawing goes on for 128 units outside its 512 unit frame.
 const ICONS = [
-  { file: 'icon-180.png', size: 180, corner: 0, scale: 0.86 },
-  { file: 'icon-192.png', size: 192, corner: 12, scale: 1 },
-  { file: 'icon-512.png', size: 512, corner: 12, scale: 1 },
-  { file: 'icon-mask.png', size: 512, corner: 0, scale: 0.7 }
+  { file: 'icon-180.png', size: 180, corner: 0, extra: 0 },
+  { file: 'icon-192.png', size: 192, corner: 0.2, extra: 0 },
+  { file: 'icon-512.png', size: 512, corner: 0.2, extra: 0 },
+  { file: 'icon-mask.png', size: 512, corner: 0, extra: 48 }
 ];
 (async () => {
   const browser = await chromium.launch(),
     page = await browser.newPage();
-  for (const { file, size, corner, scale } of ICONS) {
-    const shift = 32 * (1 - scale);
+  for (const { file, size, corner, extra } of ICONS) {
+    const side = 512 + 2 * extra;
     await page.setViewportSize({ width: size, height: size });
     await page.setContent(
-      `<body style="margin:0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" style="display:block">
-        <rect width="64" height="64" rx="${corner}" fill="#07080a"/>
-        <g transform="translate(${shift} ${shift}) scale(${scale})">${drawing}</g></svg>`
+      `<style>body { margin: 0 } svg { display: block; width: ${size}px; height: ${size}px; border-radius: ${corner * size}px }</style>` +
+        drawing.replace('viewBox="0 0 512 512"', `viewBox="${-extra} ${-extra} ${side} ${side}"`)
     );
     await page.screenshot({ path: path.join(pub, 'icons', file), omitBackground: true });
   }

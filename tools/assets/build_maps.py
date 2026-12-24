@@ -1,7 +1,7 @@
 """Builds the global planet and moon maps in public/textures.
 
 Inputs are NASA/USGS mosaics (see tools/assets/README.md for the list and the download
-script). Run with:  SPACEMAN_RAW=/path/to/raw python tools/assets/build_maps.py [world ...]
+script). Run with:  STARMAN_RAW=/path/to/raw python tools/assets/build_maps.py [world ...]
 """
 import sys
 

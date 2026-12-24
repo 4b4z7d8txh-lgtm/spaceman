@@ -76,7 +76,7 @@ export async function showTitle(app, game) {
     h(
       'div.title-body',
       null,
-      h('h1', 'Spaceman'),
+      h('h1', 'Starman'),
       h('p.lede', 'Leave the coast at dusk. Fly to every planet. Walk on ground mapped by real missions.'),
       levels,
       h(

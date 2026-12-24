@@ -1,6 +1,7 @@
 // Progress, saved on this device only. If storage is unavailable the game still runs in memory.
 import { bus } from './events.js';
 
+// The keys keep the game's first name, Spaceman: a new key would lose what players have saved.
 const KEY = 'spaceman.save.v1';
 
 const fresh = () => ({

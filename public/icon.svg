@@ -1,1 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#07080a"/><path d="M8 47c13-9 35-9 48 0" fill="none" stroke="#7fa6cc" stroke-width="3"/><path d="M20 53C22 33 31 17 49 9" fill="none" stroke="#ece8e1" stroke-width="3.4" stroke-linecap="round"/><circle cx="49" cy="9" r="4.2" fill="#e0a070"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset=".1" stop-color="#05060d"/><stop offset=".5" stop-color="#0d1433"/><stop offset=".78" stop-color="#234a94"/></linearGradient>
+<radialGradient id="dawn" gradientUnits="userSpaceOnUse" cx="152" cy="400" r="270"><stop offset="0" stop-color="#ffb468" stop-opacity=".95"/><stop offset=".3" stop-color="#f0704e" stop-opacity=".55"/><stop offset=".65" stop-color="#8a3f86" stop-opacity=".22"/><stop offset="1" stop-color="#5b3a9a" stop-opacity="0"/></radialGradient>
+<radialGradient id="air" gradientUnits="userSpaceOnUse" cx="256" cy="940" r="640"><stop offset=".86" stop-color="#6fc0ff" stop-opacity=".9"/><stop offset=".9" stop-color="#3f86ee" stop-opacity=".45"/><stop offset="1" stop-color="#2a50c0" stop-opacity="0"/></radialGradient>
+<radialGradient id="rim" gradientUnits="userSpaceOnUse" cx="152" cy="404" r="330"><stop offset="0" stop-color="#fffaf0"/><stop offset=".25" stop-color="#ffd59a"/><stop offset=".55" stop-color="#9fd6ff"/><stop offset="1" stop-color="#4f9cf5"/></radialGradient>
+<linearGradient id="land" gradientUnits="userSpaceOnUse" x1="0" y1="385" x2="0" y2="520"><stop offset="0" stop-color="#17407f"/><stop offset=".3" stop-color="#0a1c44"/><stop offset="1" stop-color="#040814"/></linearGradient>
+<linearGradient id="fire" gradientUnits="userSpaceOnUse" x1="150" y1="408" x2="384" y2="122"><stop offset="0" stop-color="#ff7a3c"/><stop offset=".35" stop-color="#ffb35c"/><stop offset=".7" stop-color="#ffe9c4"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<radialGradient id="glow" gradientUnits="userSpaceOnUse" cx="384" cy="122" r="120"><stop offset="0" stop-color="#fff3d8" stop-opacity=".9"/><stop offset=".25" stop-color="#ffc98a" stop-opacity=".4"/><stop offset="1" stop-color="#ff9c5c" stop-opacity="0"/></radialGradient>
+<filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="15"/></filter>
+<clipPath id="corners"><rect width="512" height="512" rx="102"/></clipPath>
+</defs>
+<g clip-path="url(#corners)">
+<path fill="url(#sky)" d="M-128-128h768v768h-768z"/>
+<g fill="#dfe8ff"><circle cx="92" cy="112" r="2.6" opacity="0.8"/><circle cx="214" cy="70" r="2" opacity="0.6"/><circle cx="68" cy="236" r="1.8" opacity="0.5"/><circle cx="300" cy="236" r="2.2" opacity="0.6"/><circle cx="442" cy="268" r="2.6" opacity="0.75"/><circle cx="352" cy="330" r="1.6" opacity="0.45"/><circle cx="136" cy="176" r="1.5" opacity="0.5"/><circle cx="456" cy="72" r="1.8" opacity="0.5"/><circle cx="-40" cy="60" r="2.2" opacity="0.6"/><circle cx="560" cy="180" r="2.2" opacity="0.6"/><circle cx="250" cy="-40" r="2" opacity="0.6"/></g>
+<circle cx="256" cy="940" r="640" fill="url(#air)"/>
+<circle cx="152" cy="400" r="270" fill="url(#dawn)"/>
+<path d="M189.5 414.2L191.7 387.8L195.5 362.4L201.1 337.9L208.3 314.3L217.4 291.5L228.3 269.6L241.1 248.6L255.9 228.4L272.6 209.2L291.4 190.9L312.2 173.7L335.1 157.6L360.0 142.7L387.0 129.4L381.0 114.6L352.0 126.2L324.4 138.7L298.3 152.5L273.5 167.6L250.2 184.0L228.3 202.0L207.9 221.4L189.0 242.4L171.7 265.1L156.0 289.3L142.0 315.1L129.7 342.5L119.2 371.4L110.5 401.8Z" fill="#ff8a45" opacity=".75" filter="url(#soft)"/>
+<path d="M176.7 412.2L179.8 385.1L184.7 359.1L191.2 334.1L199.6 310.1L209.6 287.1L221.5 265.0L235.3 243.8L251.0 223.7L268.5 204.6L288.0 186.5L309.5 169.6L332.9 153.8L358.3 139.3L385.7 126.2L382.3 117.8L353.7 129.7L326.6 142.5L301.0 156.6L276.9 171.9L254.3 188.6L233.2 206.7L213.7 226.2L195.8 247.1L179.4 269.6L164.8 293.5L151.8 318.9L140.5 345.8L131.1 374.1L123.3 403.8Z" fill="url(#fire)"/>
+<circle cx="256" cy="940" r="553" fill="url(#land)" stroke="url(#rim)" stroke-width="7"/>
+<circle cx="384" cy="122" r="120" fill="url(#glow)"/>
+<path d="M384 48Q393 113 458 122Q393 131 384 196Q375 131 310 122Q375 113 384 48Z" fill="#fff"/>
+<circle cx="384" cy="122" r="17" fill="#fff"/>
+</g>
+</svg>

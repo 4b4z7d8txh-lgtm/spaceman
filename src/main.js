@@ -35,7 +35,7 @@ async function fetchAll() {
   bar.setAttribute('role', 'progressbar');
   bar.setAttribute('aria-label', 'Loading');
   bar.append(fill);
-  const show = () => boot.replaceChildren('Loading Spaceman', bar, note);
+  const show = () => boot.replaceChildren('Loading Starman', bar, note);
   show();
   for (const face of document.fonts || []) face.load().catch(() => {});
   for (;;)
@@ -88,7 +88,7 @@ async function start() {
   if (!probe) {
     fail(
       'This browser cannot draw the game',
-      'Spaceman needs WebGL 2. Try the latest version of Chrome, Edge, Firefox or Safari, or switch on hardware acceleration in the browser settings.'
+      'Starman needs WebGL 2. Try the latest version of Chrome, Edge, Firefox or Safari, or switch on hardware acceleration in the browser settings.'
     );
     return;
   }
@@ -96,7 +96,7 @@ async function start() {
   if (!bright) {
     fail(
       'This device cannot draw the game',
-      'Its graphics chip cannot draw pictures with a wide range of brightness, which Spaceman needs. Try a newer phone, tablet or computer.'
+      'Its graphics chip cannot draw pictures with a wide range of brightness, which Starman needs. Try a newer phone, tablet or computer.'
     );
     return;
   }

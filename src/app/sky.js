@@ -4,6 +4,7 @@ export const FULL = 0, // ray-marched
   LIGHT = 1, // a few samples per pixel
   PLAIN = 2; // haze only, nothing drawn off screen
 
+// The keys keep the game's first name, Spaceman: a new key would lose what players have saved.
 const KEY = 'spaceman.sky',
   BUSY = 'spaceman.sky.busy';
 let memory = 0; // where storage is blocked

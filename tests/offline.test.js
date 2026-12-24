@@ -115,7 +115,7 @@ test('an update fetches only what changed, and keeps downloaded worlds complete'
 });
 
 test('the page and the worker share out all files between them', () => {
-  const dir = mkdtempSync(path.join(tmpdir(), 'spaceman-'));
+  const dir = mkdtempSync(path.join(tmpdir(), 'starman-'));
   try {
     for (const f of [
       'sw.js',

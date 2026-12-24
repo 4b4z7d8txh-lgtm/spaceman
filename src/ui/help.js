@@ -163,7 +163,7 @@ const CREDITS = [
       ],
       ['Tranquility Base, Apollo 11, and the wider Moon', 'Lunar Reconnaissance Orbiter and Kaguya heights. NASA, USGS, JAXA.'],
       ['Jezero crater, Mars', 'Terrain models made for Perseverance. NASA, JPL-Caltech, USGS.'],
-      ['Every other landing site', 'Computer-made for Spaceman, guided by mission data.']
+      ['Every other landing site', 'Computer-made for Starman, guided by mission data.']
     ]
   ],
   [
@@ -181,7 +181,7 @@ const CREDITS = [
     [
       [
         'Maps of Saturn, Uranus, Neptune, Titania and Miranda, the haze of Titan, all clouds, smoke and ground detail, the rocket, the ship and the spacesuit',
-        'Computer-made for Spaceman, guided by mission photographs.'
+        'Computer-made for Starman, guided by mission photographs.'
       ],
       ['Pictures on the cards', 'Photographed inside the game.'],
       ['All music and sound', 'Generated live in your browser.']
@@ -215,7 +215,7 @@ export function showCredits(app) {
   const body = h(
     'div.scroll',
     { tabindex: '0' },
-    h('p', 'Spaceman is a learning game. It is not made or endorsed by NASA, ESA or any other space agency.'),
+    h('p', 'Starman is a learning game. It is not made or endorsed by NASA, ESA or any other space agency.'),
     CREDITS.map(([name, rows]) =>
       h(
         'section.credits',

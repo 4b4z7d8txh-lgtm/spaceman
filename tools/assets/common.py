@@ -1,4 +1,4 @@
-"""Shared helpers for the Spaceman asset pipeline.
+"""Shared helpers for the Starman asset pipeline.
 
 Every map produced here follows one convention: equirectangular, north up,
 longitude -180..+180 (east positive) from left to right.
@@ -18,8 +18,8 @@ from scipy import ndimage as ndi
 
 Image.MAX_IMAGE_PIXELS = None
 
-RAW = os.environ.get('SPACEMAN_RAW', 'raw')
-OUT = os.environ.get('SPACEMAN_OUT', os.path.join(os.path.dirname(__file__), '..', '..', 'public', 'textures'))
+RAW = os.environ.get('STARMAN_RAW', 'raw')
+OUT = os.environ.get('STARMAN_OUT', os.path.join(os.path.dirname(__file__), '..', '..', 'public', 'textures'))
 BUCKET = '/vsicurl/https://asc-pds-services.s3.us-west-2.amazonaws.com/'
 
 

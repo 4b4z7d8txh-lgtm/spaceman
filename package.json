@@ -1,7 +1,7 @@
 {
-  "name": "spaceman",
+  "name": "starman",
   "version": "1.0.0",
-  "description": "Spaceman: a cinematic journey through the solar system for explorers of every age.",
+  "description": "Starman: a cinematic journey through the solar system for explorers of every age.",
   "private": true,
   "type": "module",
   "engines": {

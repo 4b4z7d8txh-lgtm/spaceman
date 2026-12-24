@@ -1,4 +1,4 @@
-# Spaceman: progress
+# Starman: progress
 
 Status key: `[x]` done, `[ ]` pending.
 

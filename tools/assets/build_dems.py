@@ -18,7 +18,7 @@ import scipy.ndimage as ndi
 
 from common import write_heights
 
-RAW = os.environ.get('SPACEMAN_RAW', 'raw')
+RAW = os.environ.get('STARMAN_RAW', 'raw')
 OUT = os.path.join(os.path.dirname(__file__), '..', '..', 'public', 'terrain')
 D = np.pi / 180
 MOON, MARS = 1737400.0, 3396190.0

@@ -18,7 +18,7 @@ tools/assets/download.sh raw
 ```
 
 ```bash
-SPACEMAN_RAW=$PWD/raw python tools/assets/fetch_moon.py
+STARMAN_RAW=$PWD/raw python tools/assets/fetch_moon.py
 ```
 
 `download.sh` skips finished files, and takes a filter as its second argument (`download.sh raw Pluto`).
@@ -27,7 +27,7 @@ of the Moon are read directly over the network by `build_maps.py`.
 
 ## 3. Build
 
-Each script reads `SPACEMAN_RAW` and writes into `public/`. The first four accept names, for example
+Each script reads `STARMAN_RAW` and writes into `public/`. The first four accept names, for example
 `build_maps.py mars pluto`.
 
 | Script | Makes | From |
@@ -43,7 +43,7 @@ Each script reads `SPACEMAN_RAW` and writes into `public/`. The first four accep
 The settings used for the suit in the game:
 
 ```bash
-STEP=0.005 FACES=26000 SPACEMAN_RAW=$PWD/raw python tools/assets/build_astronaut.py
+STEP=0.005 FACES=26000 STARMAN_RAW=$PWD/raw python tools/assets/build_astronaut.py
 ```
 
 ## 4. Conventions

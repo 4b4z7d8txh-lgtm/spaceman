@@ -99,7 +99,7 @@ function cardElement(card, { audio, flipped = false } = {}) {
       theory,
       wow,
       h('p.src', `Source: ${card.source}`),
-      h('p.src', card.credit || 'Picture: made in Spaceman from mission maps.')
+      h('p.src', card.credit || 'Picture: made in Starman from mission maps.')
     )
   );
   const el = h(
